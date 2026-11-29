@@ -5,6 +5,7 @@ import {
   DownloadIcon,
   LanguagesIcon,
   PaletteIcon,
+  WandSparklesIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { ItemImage } from "@/components/catalog/item-image";
@@ -39,6 +40,27 @@ const FEATURES: {
     description: "发型是三视图，姿势是黑线白底白模，原图可直接下载。",
     icon: DownloadIcon,
     title: "参考图下载",
+  },
+];
+
+const TOOLS: {
+  description: string;
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  to: "/tools/color" | "/tools/prompt";
+}[] = [
+  {
+    description: "提取图片主色，对照色相、彩度与明暗块面。图片仅在本机处理。",
+    icon: PaletteIcon,
+    title: "色彩分析",
+    to: "/tools/color",
+  },
+  {
+    description:
+      "按主体、取景、光线、镜头等构成逐块填写，拼出中英文人物提示词。",
+    icon: WandSparklesIcon,
+    title: "提示词构建",
+    to: "/tools/prompt",
   },
 ];
 
@@ -157,23 +179,28 @@ export function HomePage({ data }: { data: HomeData }) {
               verb="浏览姿势"
             />
           </div>
-          <Link
-            className="bg-card ring-foreground/8 can-hover:hover:ring-foreground/20 mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 ring-1 transition-colors"
-            to="/tools/color"
-          >
-            <div className="flex items-start gap-3">
-              <PaletteIcon className="mt-1 size-5 shrink-0" />
-              <div>
-                <h2 className="text-xl font-semibold">色彩分析</h2>
-                <p className="text-muted-foreground mt-2 text-sm">
-                  提取图片主色，对照色相、彩度与明暗块面。图片仅在本机处理。
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-              打开工具 <ArrowRightIcon className="size-4" />
-            </span>
-          </Link>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            {TOOLS.map(({ description, icon: Icon, title, to }) => (
+              <Link
+                className="bg-card ring-foreground/8 can-hover:hover:ring-foreground/20 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 ring-1 transition-colors"
+                key={to}
+                to={to}
+              >
+                <div className="flex items-start gap-3">
+                  <Icon className="mt-1 size-5 shrink-0" />
+                  <div>
+                    <h2 className="text-xl font-semibold">{title}</h2>
+                    <p className="text-muted-foreground mt-2 text-sm">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                  打开工具 <ArrowRightIcon className="size-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">
@@ -181,7 +208,7 @@ export function HomePage({ data }: { data: HomeData }) {
             拿来就能用
           </h2>
           <p className="text-muted-foreground mt-2 mb-8 text-center">
-            素材浏览与色彩分析，无需登录，免费使用。
+            素材浏览、色彩分析与提示词构建，无需登录，免费使用。
           </p>
           <ul className="grid gap-5 md:grid-cols-3">
             {FEATURES.map(({ description, icon: Icon, title }) => (

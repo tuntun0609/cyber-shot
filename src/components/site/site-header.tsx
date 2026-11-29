@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: "发型库", to: "/hair" },
   { label: "姿势库", to: "/pose" },
   { label: "色彩分析", to: "/tools/color" },
+  { label: "提示词构建", to: "/tools/prompt" },
 ] as const;
 
 function SiteAccount() {
