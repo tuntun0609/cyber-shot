@@ -4,6 +4,7 @@ import {
   ClipboardCopyIcon,
   DownloadIcon,
   LanguagesIcon,
+  PaletteIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { ItemImage } from "@/components/catalog/item-image";
@@ -156,6 +157,23 @@ export function HomePage({ data }: { data: HomeData }) {
               verb="浏览姿势"
             />
           </div>
+          <Link
+            className="bg-card ring-foreground/8 can-hover:hover:ring-foreground/20 mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 ring-1 transition-colors"
+            to="/tools/color"
+          >
+            <div className="flex items-start gap-3">
+              <PaletteIcon className="mt-1 size-5 shrink-0" />
+              <div>
+                <h2 className="text-xl font-semibold">色彩分析</h2>
+                <p className="text-muted-foreground mt-2 text-sm">
+                  提取图片主色，对照色相、彩度与明暗块面。图片仅在本机处理。
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+              打开工具 <ArrowRightIcon className="size-4" />
+            </span>
+          </Link>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">
@@ -163,7 +181,7 @@ export function HomePage({ data }: { data: HomeData }) {
             拿来就能用
           </h2>
           <p className="text-muted-foreground mt-2 mb-8 text-center">
-            只做素材库：不生成图片，不需要登录，不收费。
+            素材浏览与色彩分析，无需登录，免费使用。
           </p>
           <ul className="grid gap-5 md:grid-cols-3">
             {FEATURES.map(({ description, icon: Icon, title }) => (

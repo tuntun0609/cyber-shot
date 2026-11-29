@@ -20,6 +20,12 @@ export function SiteFooter() {
           </Link>
           <Link
             className="can-hover:hover:text-foreground transition-colors"
+            to="/tools/color"
+          >
+            色彩分析
+          </Link>
+          <Link
+            className="can-hover:hover:text-foreground transition-colors"
             to="/privacy"
           >
             隐私政策

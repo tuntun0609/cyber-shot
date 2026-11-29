@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { label: "发型库", to: "/hair" },
   { label: "姿势库", to: "/pose" },
+  { label: "色彩分析", to: "/tools/color" },
 ] as const;
 
 function SiteAccount() {
@@ -66,7 +67,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
           {NAV_ITEMS.map((item) => (
             <Link
               activeProps={{ className: "bg-muted text-foreground" }}
-              className="text-muted-foreground can-hover:hover:text-foreground rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+              className="text-muted-foreground can-hover:hover:text-foreground rounded-full px-2 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm"
               key={item.to}
               to={item.to}
             >

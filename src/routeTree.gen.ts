@@ -20,6 +20,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCategoryRouteRouteImport } from './routes/admin/$category/route'
 import { Route as CyberShotSplatRouteImport } from './routes/cyber-shot.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as ToolsColorRouteImport } from './routes/tools/color'
 import { Route as AdminCategoryIndexRouteImport } from './routes/admin/$category/index'
 import { Route as AdminCategoryIdRouteImport } from './routes/admin/$category/$id'
 import { Route as AdminCategoryNewRouteImport } from './routes/admin/$category/new'
@@ -79,6 +80,11 @@ const SignInSplatRoute = SignInSplatRouteImport.update({
   path: '/sign-in/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsColorRoute = ToolsColorRouteImport.update({
+  id: '/tools/color',
+  path: '/tools/color',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminCategoryIndexRoute = AdminCategoryIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/pose': typeof CatalogPoseRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/tools/color': typeof ToolsColorRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/pose': typeof CatalogPoseRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/tools/color': typeof ToolsColorRoute
   '/admin': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/_catalog/pose': typeof CatalogPoseRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/tools/color': typeof ToolsColorRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/pose'
     | '/cyber-shot/$'
     | '/sign-in/$'
+    | '/tools/color'
     | '/admin/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/pose'
     | '/cyber-shot/$'
     | '/sign-in/$'
+    | '/tools/color'
     | '/admin'
     | '/admin/$category/$id'
     | '/admin/$category/new'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/_catalog/pose'
     | '/cyber-shot/$'
     | '/sign-in/$'
+    | '/tools/color'
     | '/admin/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
@@ -207,6 +219,7 @@ export interface RootRouteChildren {
   CategoryIdRoute: typeof CategoryIdRoute
   CyberShotSplatRoute: typeof CyberShotSplatRoute
   SignInSplatRoute: typeof SignInSplatRoute
+  ToolsColorRoute: typeof ToolsColorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in/$'
       fullPath: '/sign-in/$'
       preLoaderRoute: typeof SignInSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/color': {
+      id: '/tools/color'
+      path: '/tools/color'
+      fullPath: '/tools/color'
+      preLoaderRoute: typeof ToolsColorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/$category/': {
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoryIdRoute: CategoryIdRoute,
   CyberShotSplatRoute: CyberShotSplatRoute,
   SignInSplatRoute: SignInSplatRoute,
+  ToolsColorRoute: ToolsColorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

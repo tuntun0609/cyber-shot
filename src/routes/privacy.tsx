@@ -31,13 +31,13 @@ function PrivacyPage() {
             隐私政策
           </h1>
           <p className="text-muted-foreground text-sm">
-            最后更新：<time dateTime="2026-11-27">2026 年 11 月 27 日</time>
+            最后更新：<time dateTime="2026-11-28">2026 年 11 月 28 日</time>
           </p>
         </header>
         <article className="text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
           <p>
             本政策适用于 Cyber Shot（cyber-shot.tuntun.site）
-            人物写真素材库，说明本站在提供素材浏览、提示词复制、参考图下载和账号功能时如何处理个人信息。
+            人物写真素材库与色彩分析工具，说明本站在提供素材浏览、提示词复制、参考图下载、图片分析和账号功能时如何处理个人信息。
             本站由 Cyber Shot 运营者提供服务，隐私相关问题请联系{" "}
             <a href="mailto:tun.nozomi@gmail.com">tun.nozomi@gmail.com</a>。
           </p>
@@ -54,6 +54,11 @@ function PrivacyPage() {
                 访问和安全信息：提供网站和身份认证服务时，托管及认证服务商可能处理
                 IP 地址、浏览器和设备信息、请求时间、访问路径及错误或安全日志，
                 用于响应请求、排查故障和防止滥用。
+              </li>
+              <li>
+                色彩分析图片：你在色彩分析工具中选择、拖拽或粘贴的图片仅在当前浏览器内处理，
+                不上传至本站服务器，也不保存到浏览器的持久存储。关闭或刷新页面后需要重新导入。
+                你主动下载的分析报告保存到本机，由你自行管理。
               </li>
               <li>
                 素材和联系内容：有后台权限的用户可上传图片、填写素材名称、标签和提示词。
