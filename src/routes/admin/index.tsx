@@ -1,12 +1,12 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute("/admin/")({
+export const Route = createFileRoute('/admin/')({
   beforeLoad: () => {
     throw redirect({
-      params: { category: "hair" },
+      params: { category: 'hair' },
       replace: true,
       search: {},
-      to: "/admin/$category",
-    });
+      to: '/admin/$category',
+    })
   },
-});
+})

@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
-import { DownloadIcon, TriangleAlertIcon } from "lucide-react";
-import { useCallback, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Link } from '@tanstack/react-router'
+import { DownloadIcon, TriangleAlertIcon } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
 import {
   Card,
   CardAction,
@@ -10,112 +10,112 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { ItemView } from "@/lib/catalog/view";
-import { CATEGORY_LABELS, GENDER_LABELS } from "@/lib/catalog/view";
-import { cn } from "@/lib/utils";
-import { CopyButton } from "./copy-button";
-import { ItemImage } from "./item-image";
+} from '@/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import type { ItemView } from '@/lib/catalog/view'
+import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
+import { cn } from '@/lib/utils'
+import { CopyButton } from './copy-button'
+import { ItemImage } from './item-image'
 
-type ImageKind = "photo" | "skeleton";
-type PromptLang = "zh" | "en";
+type ImageKind = 'photo' | 'skeleton'
+type PromptLang = 'zh' | 'en'
 
 const PROMPT_LANG_LABELS: Record<PromptLang, string> = {
-  en: "English",
-  zh: "中文",
-};
+  en: 'English',
+  zh: '中文',
+}
 
 // 单选分段控件：忽略取消选中，保证总有一项选中
 function useSegment<T extends string>(initial: T) {
-  const [value, setValue] = useState<T>(initial);
+  const [value, setValue] = useState<T>(initial)
   const onValueChange = useCallback((next: unknown[]) => {
-    const [first] = next;
-    if (typeof first === "string") {
-      setValue(first as T);
+    const [first] = next
+    if (typeof first === 'string') {
+      setValue(first as T)
     }
-  }, []);
-  return { onValueChange, value };
+  }, [])
+  return { onValueChange, value }
 }
 
 function DownloadLink({ href, label }: { href: string; label: string }) {
   return (
     <a
-      className={buttonVariants({ size: "lg", variant: "outline" })}
+      className={buttonVariants({ size: 'lg', variant: 'outline' })}
       download
       href={href}
-      rel="noopener"
+      rel='noopener'
     >
       <DownloadIcon />
       {label}
     </a>
-  );
+  )
 }
 
 function ImagePanel({ item }: { item: ItemView }) {
-  const kind = useSegment<ImageKind>("photo");
-  const aspectRatio = item.imageAspectRatio ?? 4 / 5;
+  const kind = useSegment<ImageKind>('photo')
+  const aspectRatio = item.imageAspectRatio ?? 4 / 5
   const src =
-    kind.value === "skeleton" && item.skeletonSrc
+    kind.value === 'skeleton' && item.skeletonSrc
       ? item.skeletonSrc
-      : item.imageSrc;
+      : item.imageSrc
 
   return (
-    <div className="grid content-start gap-3">
+    <div className='grid content-start gap-3'>
       <div
-        className="bg-muted relative overflow-hidden rounded-2xl"
+        className='bg-muted relative overflow-hidden rounded-2xl'
         style={{ aspectRatio }}
       >
         <ItemImage
-          alt={kind.value === "skeleton" ? `${item.name}骨架图` : item.name}
+          alt={kind.value === 'skeleton' ? `${item.name}骨架图` : item.name}
           aspectRatio={aspectRatio}
-          fit="contain"
+          fit='contain'
           priority
-          sizes="(min-width: 768px) 36rem, 94vw"
+          sizes='(min-width: 768px) 36rem, 94vw'
           src={src}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className='flex flex-wrap items-center justify-between gap-3'>
         {item.skeletonSrc ? (
           <ToggleGroup
-            aria-label="预览图"
+            aria-label='预览图'
             onValueChange={kind.onValueChange}
             spacing={0}
             value={[kind.value]}
-            variant="outline"
+            variant='outline'
           >
-            <ToggleGroupItem value="photo">原图</ToggleGroupItem>
-            <ToggleGroupItem value="skeleton">骨架图</ToggleGroupItem>
+            <ToggleGroupItem value='photo'>原图</ToggleGroupItem>
+            <ToggleGroupItem value='skeleton'>骨架图</ToggleGroupItem>
           </ToggleGroup>
         ) : null}
-        <div className="flex flex-wrap gap-2">
-          <DownloadLink href={item.imageSrc} label="下载原图" />
+        <div className='flex flex-wrap gap-2'>
+          <DownloadLink href={item.imageSrc} label='下载原图' />
           {item.skeletonSrc ? (
-            <DownloadLink href={item.skeletonSrc} label="下载骨架图" />
+            <DownloadLink href={item.skeletonSrc} label='下载骨架图' />
           ) : null}
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function PromptCard({ item }: { item: ItemView }) {
-  const lang = useSegment<PromptLang>("zh");
-  const text = lang.value === "zh" ? item.promptZh : item.promptEn;
+  const lang = useSegment<PromptLang>('zh')
+  const text = lang.value === 'zh' ? item.promptZh : item.promptEn
 
   return (
-    <Card aria-labelledby="prompt-heading" role="region">
+    <Card aria-labelledby='prompt-heading' role='region'>
       <CardHeader>
-        <CardTitle id="prompt-heading">提示词</CardTitle>
+        <CardTitle id='prompt-heading'>提示词</CardTitle>
         <CardAction>
           <ToggleGroup
-            aria-label="提示词语言"
+            aria-label='提示词语言'
             onValueChange={lang.onValueChange}
             spacing={0}
             value={[lang.value]}
-            variant="outline"
+            variant='outline'
           >
-            {(["zh", "en"] as const).map((value) => (
+            {(['zh', 'en'] as const).map((value) => (
               <ToggleGroupItem key={value} value={value}>
                 {PROMPT_LANG_LABELS[value]}
               </ToggleGroupItem>
@@ -126,72 +126,72 @@ function PromptCard({ item }: { item: ItemView }) {
       <CardContent>
         <p
           className={cn(
-            "leading-relaxed",
-            lang.value === "en" ? "text-[15px]" : "text-base"
+            'leading-relaxed',
+            lang.value === 'en' ? 'text-[15px]' : 'text-base'
           )}
-          lang={lang.value === "en" ? "en" : "zh-CN"}
+          lang={lang.value === 'en' ? 'en' : 'zh-CN'}
         >
           {text}
         </p>
       </CardContent>
-      <CardFooter className="flex-wrap gap-2">
+      <CardFooter className='flex-wrap gap-2'>
         <CopyButton
           label={`复制${PROMPT_LANG_LABELS[lang.value]}`}
-          size="lg"
+          size='lg'
           text={text}
-          variant="default"
+          variant='default'
         />
         <CopyButton
-          label="复制中英双语"
-          size="lg"
+          label='复制中英双语'
+          size='lg'
           text={`${item.promptEn}\n${item.promptZh}`}
         />
       </CardFooter>
     </Card>
-  );
+  )
 }
 
 export function ItemDetail({ item }: { item: ItemView }) {
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
+    <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} />
 
-      <div className="grid content-start gap-5">
+      <div className='grid content-start gap-5'>
         {item.deprecated ? (
           <div
-            className="bg-destructive/10 text-destructive flex items-start gap-3 rounded-2xl px-4 py-3 text-sm"
-            role="status"
+            className='bg-destructive/10 text-destructive flex items-start gap-3 rounded-2xl px-4 py-3 text-sm'
+            role='status'
           >
-            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
+            <TriangleAlertIcon className='mt-0.5 size-4 shrink-0' />
             该素材已下架，不再出现在素材库中，仅保留此页面供已有链接访问。
           </div>
         ) : null}
 
-        <div className="grid gap-1.5">
-          <p className="text-muted-foreground text-xs tracking-wide">
+        <div className='grid gap-1.5'>
+          <p className='text-muted-foreground text-xs tracking-wide'>
             {CATEGORY_LABELS[item.category]} / #{item.id}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">
+          <h1 className='text-3xl font-semibold tracking-tight text-balance'>
             {item.name}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className='text-muted-foreground text-sm'>
             适用性别：{GENDER_LABELS[item.gender]}
           </p>
         </div>
 
         {item.tags.length > 0 ? (
-          <ul aria-label="标签" className="flex flex-wrap gap-2">
+          <ul aria-label='标签' className='flex flex-wrap gap-2'>
             {item.tags.map((tag) => (
               <li key={tag}>
                 <Badge
-                  className="h-8 px-3 text-sm"
+                  className='h-8 px-3 text-sm'
                   render={
                     <Link
                       search={{ t: tag }}
-                      to={item.category === "pose" ? "/pose" : "/hair"}
+                      to={item.category === 'pose' ? '/pose' : '/hair'}
                     />
                   }
-                  variant="outline"
+                  variant='outline'
                 >
                   {tag}
                 </Badge>
@@ -203,5 +203,5 @@ export function ItemDetail({ item }: { item: ItemView }) {
         <PromptCard item={item} />
       </div>
     </div>
-  );
+  )
 }

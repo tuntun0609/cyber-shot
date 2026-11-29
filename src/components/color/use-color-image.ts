@@ -1,113 +1,113 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { loadSourceImage } from "@/lib/color/image";
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { loadSourceImage } from '@/lib/color/image'
 import type {
   AnalysisResponse,
   AnalysisSettings,
   Region,
   SourceImage,
-} from "@/lib/color/types";
+} from '@/lib/color/types'
 
 export function useColorImage(settings: AnalysisSettings) {
-  const [source, setSource] = useState<SourceImage | null>(null);
-  const [region, setRegion] = useState<Region | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [source, setSource] = useState<SourceImage | null>(null)
+  const [region, setRegion] = useState<Region | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [response, setResponse] = useState<{
-    key: string;
-    data: AnalysisResponse;
-  } | null>(null);
-  const sourceRef = useRef<SourceImage | null>(null);
-  const generation = useRef(0);
-  const { colors, neutralChroma, highChroma } = settings;
-  const key = `${source?.id}/${colors}/${neutralChroma}/${highChroma}/${JSON.stringify(region)}`;
-  const current = response?.key === key ? response.data : null;
+    key: string
+    data: AnalysisResponse
+  } | null>(null)
+  const sourceRef = useRef<SourceImage | null>(null)
+  const generation = useRef(0)
+  const { colors, neutralChroma, highChroma } = settings
+  const key = `${source?.id}/${colors}/${neutralChroma}/${highChroma}/${JSON.stringify(region)}`
+  const current = response?.key === key ? response.data : null
 
   useEffect(
     () => () => {
-      generation.current += 1;
+      generation.current += 1
       if (sourceRef.current) {
-        URL.revokeObjectURL(sourceRef.current.url);
+        URL.revokeObjectURL(sourceRef.current.url)
       }
     },
     []
-  );
+  )
 
   const loadFile = useCallback(async (file: File) => {
-    generation.current += 1;
-    const ticket = generation.current;
-    setLoading(true);
-    setLoadError(null);
+    generation.current += 1
+    const ticket = generation.current
+    setLoading(true)
+    setLoadError(null)
     try {
-      const image = await loadSourceImage(file);
+      const image = await loadSourceImage(file)
       if (ticket !== generation.current) {
-        URL.revokeObjectURL(image.url);
-        return;
+        URL.revokeObjectURL(image.url)
+        return
       }
       if (sourceRef.current) {
-        URL.revokeObjectURL(sourceRef.current.url);
+        URL.revokeObjectURL(sourceRef.current.url)
       }
-      sourceRef.current = image;
-      setSource(image);
-      setRegion(null);
+      sourceRef.current = image
+      setSource(image)
+      setRegion(null)
     } catch (error) {
       if (ticket === generation.current) {
-        setLoadError(error instanceof Error ? error.message : "读取图片失败。");
+        setLoadError(error instanceof Error ? error.message : '读取图片失败。')
       }
     } finally {
       if (ticket === generation.current) {
-        setLoading(false);
+        setLoading(false)
       }
     }
-  }, []);
+  }, [])
 
   const clear = useCallback(() => {
-    generation.current += 1;
+    generation.current += 1
     if (sourceRef.current) {
-      URL.revokeObjectURL(sourceRef.current.url);
+      URL.revokeObjectURL(sourceRef.current.url)
     }
-    sourceRef.current = null;
-    setSource(null);
-    setRegion(null);
-    setResponse(null);
-    setLoadError(null);
-    setLoading(false);
-  }, []);
+    sourceRef.current = null
+    setSource(null)
+    setRegion(null)
+    setResponse(null)
+    setLoadError(null)
+    setLoading(false)
+  }, [])
 
   useEffect(() => {
     if (!source) {
-      return;
+      return
     }
-    let worker: Worker | undefined;
-    let disposed = false;
-    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let worker: Worker | undefined
+    let disposed = false
+    let deadline: ReturnType<typeof setTimeout> | undefined
     const finish = (data: AnalysisResponse) => {
       if (!disposed) {
-        setResponse({ key, data });
+        setResponse({ key, data })
       }
-      clearTimeout(deadline);
-      worker?.terminate();
-    };
+      clearTimeout(deadline)
+      worker?.terminate()
+    }
     const timer = setTimeout(() => {
       try {
         worker = new Worker(
-          new URL("../../lib/color/analysis.worker.ts", import.meta.url),
-          { type: "module" }
-        );
+          new URL('../../lib/color/analysis.worker.ts', import.meta.url),
+          { type: 'module' }
+        )
         worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
-          finish(event.data);
-        };
+          finish(event.data)
+        }
         worker.onerror = (event) => {
-          event.preventDefault();
+          event.preventDefault()
           finish({
             success: false,
-            error: "分析线程未能运行，请重新选择图片。",
-          });
-        };
+            error: '分析线程未能运行，请重新选择图片。',
+          })
+        }
         deadline = setTimeout(
           () =>
-            finish({ success: false, error: "分析超时，请缩小图片后重试。" }),
+            finish({ success: false, error: '分析超时，请缩小图片后重试。' }),
           30_000
-        );
+        )
         worker.postMessage({
           pixels: {
             width: source.width,
@@ -116,21 +116,21 @@ export function useColorImage(settings: AnalysisSettings) {
           },
           region,
           settings: { colors, neutralChroma, highChroma },
-        });
+        })
       } catch {
         finish({
           success: false,
-          error: "无法启动本地分析，请更换浏览器重试。",
-        });
+          error: '无法启动本地分析，请更换浏览器重试。',
+        })
       }
-    }, 120);
+    }, 120)
     return () => {
-      disposed = true;
-      clearTimeout(timer);
-      clearTimeout(deadline);
-      worker?.terminate();
-    };
-  }, [source, region, key, colors, neutralChroma, highChroma]);
+      disposed = true
+      clearTimeout(timer)
+      clearTimeout(deadline)
+      worker?.terminate()
+    }
+  }, [source, region, key, colors, neutralChroma, highChroma])
 
   return {
     source,
@@ -141,7 +141,7 @@ export function useColorImage(settings: AnalysisSettings) {
     busy: loading || Boolean(source && !current),
     error: loadError ?? (current && !current.success ? current.error : null),
     result: current?.success ? current.result : null,
-  };
+  }
 }
 
-export type ColorImageState = ReturnType<typeof useColorImage>;
+export type ColorImageState = ReturnType<typeof useColorImage>

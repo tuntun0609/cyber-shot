@@ -3,69 +3,69 @@ import {
   LibraryIcon,
   RotateCcwIcon,
   XIcon,
-} from "lucide-react";
-import type { ChangeEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CopyButton } from "@/components/catalog/copy-button";
-import { ItemImage } from "@/components/catalog/item-image";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { GenderFilter } from "@/lib/catalog/search";
-import type { Category, ItemView } from "@/lib/catalog/view";
-import { CATEGORY_LABELS } from "@/lib/catalog/view";
+} from 'lucide-react'
+import type { ChangeEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CopyButton } from '@/components/catalog/copy-button'
+import { ItemImage } from '@/components/catalog/item-image'
+import { SiteFooter } from '@/components/site/site-footer'
+import { SiteHeader } from '@/components/site/site-header'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import type { GenderFilter } from '@/lib/catalog/search'
+import type { Category, ItemView } from '@/lib/catalog/view'
+import { CATEGORY_LABELS } from '@/lib/catalog/view'
 import type {
   PromptFormat,
   PromptState,
   ResolveItem,
   SectionState,
-} from "@/lib/prompt/build";
+} from '@/lib/prompt/build'
 import {
   buildPrompt,
   createDefaultState,
   sanitizeState,
-} from "@/lib/prompt/build";
+} from '@/lib/prompt/build'
 import type {
   ChoiceField,
   Lang,
   PromptSection,
   SectionKey,
-} from "@/lib/prompt/fields";
-import { SECTIONS } from "@/lib/prompt/fields";
-import { CatalogPicker } from "./catalog-picker";
+} from '@/lib/prompt/fields'
+import { SECTIONS } from '@/lib/prompt/fields'
+import { CatalogPicker } from './catalog-picker'
 
 type SectionPatch =
   | Partial<SectionState>
-  | ((prev: SectionState) => Partial<SectionState>);
+  | ((prev: SectionState) => Partial<SectionState>)
 
-const STORAGE_KEY = "cyber-shot:prompt-builder";
+const STORAGE_KEY = 'cyber-shot:prompt-builder'
 
 const LANG_OPTIONS: { label: string; value: Lang }[] = [
-  { label: "中文", value: "zh" },
-  { label: "English", value: "en" },
-];
+  { label: '中文', value: 'zh' },
+  { label: 'English', value: 'en' },
+]
 
 const FORMAT_OPTIONS: { label: string; value: PromptFormat }[] = [
-  { label: "文本", value: "text" },
-  { label: "JSON", value: "json" },
-];
+  { label: '文本', value: 'text' },
+  { label: 'JSON', value: 'json' },
+]
 
 const SELECTED_CHIP =
-  "aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary";
+  'aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary'
 
 function filledCount(state: SectionState): number {
   const choices = Object.values(state.choices).reduce(
     (sum, ids) => sum + ids.length,
     0
-  );
+  )
   return (
     choices +
     (state.itemId === undefined ? 0 : 1) +
     (state.extra.trim() ? 1 : 0)
-  );
+  )
 }
 
 function FieldRow({
@@ -73,29 +73,29 @@ function FieldRow({
   onChange,
   value,
 }: {
-  field: ChoiceField;
-  onChange: (key: string, value: string[]) => void;
-  value: string[];
+  field: ChoiceField
+  onChange: (key: string, value: string[]) => void
+  value: string[]
 }) {
   const handleChange = useCallback(
     (next: string[]) => onChange(field.key, next),
     [field.key, onChange]
-  );
+  )
   return (
-    <div className="grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start">
-      <span className="text-muted-foreground pt-1 text-sm">
+    <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
+      <span className='text-muted-foreground pt-1 text-sm'>
         {field.label}
-        {field.multiple ? <span className="text-xs">（多选）</span> : null}
+        {field.multiple ? <span className='text-xs'>（多选）</span> : null}
       </span>
       <ToggleGroup
         aria-label={field.label}
-        className="flex-wrap"
+        className='flex-wrap'
         multiple={field.multiple}
         onValueChange={handleChange}
-        size="sm"
+        size='sm'
         spacing={1}
         value={value}
-        variant="outline"
+        variant='outline'
       >
         {field.options.map((option) => (
           <ToggleGroupItem
@@ -108,7 +108,7 @@ function FieldRow({
         ))}
       </ToggleGroup>
     </div>
-  );
+  )
 }
 
 function CatalogRow({
@@ -118,40 +118,40 @@ function CatalogRow({
   onClear,
   onPick,
 }: {
-  category: Category;
-  hasItems: boolean;
-  item?: ItemView;
-  onClear: () => void;
-  onPick: (category: Category) => void;
+  category: Category
+  hasItems: boolean
+  item?: ItemView
+  onClear: () => void
+  onPick: (category: Category) => void
 }) {
-  const label = CATEGORY_LABELS[category];
-  const handlePick = useCallback(() => onPick(category), [category, onPick]);
+  const label = CATEGORY_LABELS[category]
+  const handlePick = useCallback(() => onPick(category), [category, onPick])
   return (
-    <div className="grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center">
-      <span className="text-muted-foreground text-sm">{label}素材</span>
+    <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center'>
+      <span className='text-muted-foreground text-sm'>{label}素材</span>
       {item ? (
-        <div className="flex items-center gap-3">
-          <span className="bg-muted ring-foreground/10 relative block aspect-3/4 w-12 shrink-0 overflow-hidden rounded-lg ring-1">
+        <div className='flex items-center gap-3'>
+          <span className='bg-muted ring-foreground/10 relative block aspect-3/4 w-12 shrink-0 overflow-hidden rounded-lg ring-1'>
             <ItemImage
-              alt=""
+              alt=''
               aspectRatio={item.thumbAspectRatio ?? 3 / 4}
-              className={item.category === "pose" ? "bg-white" : undefined}
-              fit={item.category === "pose" ? "contain" : "cover"}
-              sizes="48px"
+              className={item.category === 'pose' ? 'bg-white' : undefined}
+              fit={item.category === 'pose' ? 'contain' : 'cover'}
+              sizes='48px'
               src={item.thumbSrc}
             />
           </span>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <span className='min-w-0 flex-1 truncate text-sm font-medium'>
             {item.name}
           </span>
-          <Button onClick={handlePick} size="sm" variant="outline">
+          <Button onClick={handlePick} size='sm' variant='outline'>
             更换
           </Button>
           <Button
             aria-label={`移除${label}素材`}
             onClick={onClear}
-            size="icon-sm"
-            variant="ghost"
+            size='icon-sm'
+            variant='ghost'
           >
             <XIcon />
           </Button>
@@ -161,16 +161,16 @@ function CatalogRow({
           <Button
             disabled={!hasItems}
             onClick={handlePick}
-            size="sm"
-            variant="outline"
+            size='sm'
+            variant='outline'
           >
             <LibraryIcon />
-            {hasItems ? `从${label}库选择` : "暂无素材"}
+            {hasItems ? `从${label}库选择` : '暂无素材'}
           </Button>
         </div>
       )}
     </div>
-  );
+  )
 }
 
 function SectionCard({
@@ -181,53 +181,53 @@ function SectionCard({
   section,
   state,
 }: {
-  catalogItems: ItemView[];
-  index: number;
-  onChange: (key: SectionKey, patch: SectionPatch) => void;
-  onPick: (category: Category) => void;
-  section: PromptSection;
-  state: SectionState;
+  catalogItems: ItemView[]
+  index: number
+  onChange: (key: SectionKey, patch: SectionPatch) => void
+  onPick: (category: Category) => void
+  section: PromptSection
+  state: SectionState
 }) {
-  const key = section.key as SectionKey;
-  const count = filledCount(state);
+  const key = section.key as SectionKey
+  const count = filledCount(state)
   const handleField = useCallback(
     (fieldKey: string, value: string[]) =>
       onChange(key, (prev) => ({
         choices: { ...prev.choices, [fieldKey]: value },
       })),
     [key, onChange]
-  );
+  )
   const handleExtra = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) =>
       onChange(key, { extra: event.currentTarget.value }),
     [key, onChange]
-  );
+  )
   const handleClear = useCallback(
     () => onChange(key, { itemId: undefined }),
     [key, onChange]
-  );
+  )
   const item = section.catalog
     ? catalogItems.find(
         (candidate) =>
           candidate.category === section.catalog &&
           candidate.id === state.itemId
       )
-    : undefined;
+    : undefined
 
   return (
     <details
-      className="bg-card ring-foreground/8 group rounded-3xl ring-1"
+      className='bg-card ring-foreground/8 group rounded-3xl ring-1'
       open
     >
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-        <span className="text-muted-foreground w-5 text-sm tabular-nums">
+      <summary className='flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden'>
+        <span className='text-muted-foreground w-5 text-sm tabular-nums'>
           {index + 1}
         </span>
-        <h2 className="font-medium">{section.label.zh}</h2>
-        {count > 0 ? <Badge variant="secondary">{count}</Badge> : null}
-        <ChevronDownIcon className="text-muted-foreground ml-auto size-4 transition-transform group-open:rotate-180" />
+        <h2 className='font-medium'>{section.label.zh}</h2>
+        {count > 0 ? <Badge variant='secondary'>{count}</Badge> : null}
+        <ChevronDownIcon className='text-muted-foreground ml-auto size-4 transition-transform group-open:rotate-180' />
       </summary>
-      <div className="space-y-3 px-5 pb-5">
+      <div className='space-y-3 px-5 pb-5'>
         {section.catalog ? (
           <CatalogRow
             category={section.catalog}
@@ -247,11 +247,11 @@ function SectionCard({
             value={state.choices[field.key] ?? []}
           />
         ))}
-        <div className="grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start">
-          <span className="text-muted-foreground pt-2 text-sm">补充</span>
+        <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
+          <span className='text-muted-foreground pt-2 text-sm'>补充</span>
           <Textarea
             aria-label={`${section.label.zh}补充`}
-            className="min-h-10"
+            className='min-h-10'
             onChange={handleExtra}
             placeholder={section.extraPlaceholder}
             value={state.extra}
@@ -259,65 +259,62 @@ function SectionCard({
         </div>
       </div>
     </details>
-  );
+  )
 }
 
 function genderFilter(state: PromptState): GenderFilter {
-  const [gender] = state.subject.choices.gender ?? [];
-  return gender === "female" || gender === "male" ? gender : "all";
+  const [gender] = state.subject.choices.gender ?? []
+  return gender === 'female' || gender === 'male' ? gender : 'all'
 }
 
 export function PromptTool({ items }: { items: ItemView[] }) {
   const catalogItems = useMemo(
     () => items.filter((item) => !item.deprecated),
     [items]
-  );
+  )
   const resolveItem = useCallback<ResolveItem>(
     (category, id) =>
       catalogItems.find((item) => item.category === category && item.id === id),
     [catalogItems]
-  );
-  const [state, setState] = useState<PromptState>(createDefaultState);
-  const [lang, setLang] = useState<Lang>("zh");
-  const [format, setFormat] = useState<PromptFormat>("text");
-  const [loaded, setLoaded] = useState(false);
-  const [picking, setPicking] = useState<Category>();
+  )
+  const [state, setState] = useState<PromptState>(createDefaultState)
+  const [lang, setLang] = useState<Lang>('zh')
+  const [format, setFormat] = useState<PromptFormat>('text')
+  const [loaded, setLoaded] = useState(false)
+  const [picking, setPicking] = useState<Category>()
 
   // 服务端渲染默认状态，挂载后再读取本地保存的表单，避免水合不一致
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-      setState(sanitizeState(saved?.state, resolveItem));
-      if (saved?.lang === "en" || saved?.lang === "zh") {
-        setLang(saved.lang);
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+      setState(sanitizeState(saved?.state, resolveItem))
+      if (saved?.lang === 'en' || saved?.lang === 'zh') {
+        setLang(saved.lang)
       }
-      if (saved?.format === "json" || saved?.format === "text") {
-        setFormat(saved.format);
+      if (saved?.format === 'json' || saved?.format === 'text') {
+        setFormat(saved.format)
       }
     } catch {
       // 存储内容损坏或不可读时使用默认表单
     }
-    setLoaded(true);
-  }, [resolveItem]);
+    setLoaded(true)
+  }, [resolveItem])
 
   useEffect(() => {
     if (!loaded) {
-      return;
+      return
     }
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ format, lang, state })
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ format, lang, state }))
     } catch {
       // 隐私模式或配额不足时仅在本次会话内保留
     }
-  }, [format, lang, loaded, state]);
+  }, [format, lang, loaded, state])
 
   const output = useMemo(
     () => buildPrompt(state, { format, lang, resolveItem }),
     [format, lang, resolveItem, state]
-  );
+  )
 
   const updateSection = useCallback(
     (key: SectionKey, patch: SectionPatch) =>
@@ -325,61 +322,61 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         ...prev,
         [key]: {
           ...prev[key],
-          ...(typeof patch === "function" ? patch(prev[key]) : patch),
+          ...(typeof patch === 'function' ? patch(prev[key]) : patch),
         },
       })),
     []
-  );
-  const handleReset = useCallback(() => setState(createDefaultState()), []);
+  )
+  const handleReset = useCallback(() => setState(createDefaultState()), [])
   const handleLang = useCallback((value: string[]) => {
-    const [next] = value;
-    if (next === "zh" || next === "en") {
-      setLang(next);
+    const [next] = value
+    if (next === 'zh' || next === 'en') {
+      setLang(next)
     }
-  }, []);
+  }, [])
   const handleFormat = useCallback((value: string[]) => {
-    const [next] = value;
-    if (next === "text" || next === "json") {
-      setFormat(next);
+    const [next] = value
+    if (next === 'text' || next === 'json') {
+      setFormat(next)
     }
-  }, []);
-  const handleClosePicker = useCallback(() => setPicking(undefined), []);
+  }, [])
+  const handleClosePicker = useCallback(() => setPicking(undefined), [])
   const handleSelect = useCallback(
     (item: ItemView) => {
       const section = SECTIONS.find(
         (candidate: PromptSection) => candidate.catalog === item.category
-      );
+      )
       if (section) {
-        updateSection(section.key, { itemId: item.id });
+        updateSection(section.key, { itemId: item.id })
       }
-      setPicking(undefined);
+      setPicking(undefined)
     },
     [updateSection]
-  );
+  )
   const pickingSection = SECTIONS.find(
     (candidate: PromptSection) => candidate.catalog === picking
-  );
+  )
 
   return (
     <>
       <SiteHeader wide />
-      <main className="mx-auto max-w-[1600px] px-4 pt-6 pb-24 sm:px-6 lg:pb-10">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <main className='mx-auto max-w-[1600px] px-4 pt-6 pb-24 sm:px-6 lg:pb-10'>
+        <div className='mb-6 flex flex-wrap items-end justify-between gap-4'>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className='text-2xl font-semibold tracking-tight'>
               提示词构建
             </h1>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className='text-muted-foreground mt-1 text-sm'>
               按人物生图提示词的常见构成逐块填写，空着的块不会输出。表单只保存在本机浏览器。
             </p>
           </div>
-          <Button onClick={handleReset} variant="outline">
+          <Button onClick={handleReset} variant='outline'>
             <RotateCcwIcon />
             重置
           </Button>
         </div>
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
-          <div className="space-y-3">
+        <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]'>
+          <div className='space-y-3'>
             {SECTIONS.map((section, index) => (
               <SectionCard
                 catalogItems={catalogItems}
@@ -393,18 +390,18 @@ export function PromptTool({ items }: { items: ItemView[] }) {
             ))}
           </div>
           <aside
-            aria-label="生成结果"
-            className="bg-card ring-foreground/8 grid scroll-mt-20 gap-4 rounded-3xl p-5 ring-1 lg:sticky lg:top-20"
-            id="prompt-result"
+            aria-label='生成结果'
+            className='bg-card ring-foreground/8 grid scroll-mt-20 gap-4 rounded-3xl p-5 ring-1 lg:sticky lg:top-20'
+            id='prompt-result'
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <ToggleGroup
-                aria-label="输出语言"
+                aria-label='输出语言'
                 onValueChange={handleLang}
-                size="sm"
+                size='sm'
                 spacing={1}
                 value={[lang]}
-                variant="outline"
+                variant='outline'
               >
                 {LANG_OPTIONS.map((option) => (
                   <ToggleGroupItem
@@ -417,12 +414,12 @@ export function PromptTool({ items }: { items: ItemView[] }) {
                 ))}
               </ToggleGroup>
               <ToggleGroup
-                aria-label="输出格式"
+                aria-label='输出格式'
                 onValueChange={handleFormat}
-                size="sm"
+                size='sm'
                 spacing={1}
                 value={[format]}
-                variant="outline"
+                variant='outline'
               >
                 {FORMAT_OPTIONS.map((option) => (
                   <ToggleGroupItem
@@ -436,36 +433,36 @@ export function PromptTool({ items }: { items: ItemView[] }) {
               </ToggleGroup>
             </div>
             {output ? (
-              <pre className="bg-muted max-h-[60svh] overflow-auto rounded-2xl p-4 text-sm leading-relaxed break-words whitespace-pre-wrap">
+              <pre className='bg-muted max-h-[60svh] overflow-auto rounded-2xl p-4 text-sm leading-relaxed break-words whitespace-pre-wrap'>
                 {output}
               </pre>
             ) : (
-              <p className="text-muted-foreground bg-muted rounded-2xl p-4 text-sm">
+              <p className='text-muted-foreground bg-muted rounded-2xl p-4 text-sm'>
                 在左侧选择或填写内容后，这里会实时生成提示词。
               </p>
             )}
-            <p className="text-muted-foreground text-xs">
+            <p className='text-muted-foreground text-xs'>
               预设选项与素材提示词会按所选语言输出；补充文本按原样输出，切换语言不会翻译。
             </p>
             {output ? (
-              <CopyButton label="复制提示词" text={output} variant="default" />
+              <CopyButton label='复制提示词' text={output} variant='default' />
             ) : null}
           </aside>
         </div>
       </main>
-      <div className="bg-background/90 fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t p-3 backdrop-blur-md lg:hidden">
+      <div className='bg-background/90 fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t p-3 backdrop-blur-md lg:hidden'>
         <a
-          className="border-input inline-flex h-9 flex-1 items-center justify-center rounded-full border text-sm font-medium"
-          href="#prompt-result"
+          className='border-input inline-flex h-9 flex-1 items-center justify-center rounded-full border text-sm font-medium'
+          href='#prompt-result'
         >
           查看结果
         </a>
         {output ? (
           <CopyButton
-            className="flex-1"
-            label="复制提示词"
+            className='flex-1'
+            label='复制提示词'
             text={output}
-            variant="default"
+            variant='default'
           />
         ) : null}
       </div>
@@ -481,5 +478,5 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         />
       ) : null}
     </>
-  );
+  )
 }

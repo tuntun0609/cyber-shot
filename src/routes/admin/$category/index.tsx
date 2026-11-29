@@ -1,28 +1,28 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
+import { useServerFn } from '@tanstack/react-start'
 import {
   EyeIcon,
   EyeOffIcon,
   PencilIcon,
   PlusIcon,
   SearchIcon,
-} from "lucide-react";
-import type { ChangeEvent } from "react";
-import { useCallback, useMemo } from "react";
-import { toast } from "sonner";
-import { AdminPageHeader } from "@/components/admin/page-header";
-import { ItemImage } from "@/components/catalog/item-image";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from 'lucide-react'
+import type { ChangeEvent } from 'react'
+import { useCallback, useMemo } from 'react'
+import { toast } from 'sonner'
+import { AdminPageHeader } from '@/components/admin/page-header'
+import { ItemImage } from '@/components/catalog/item-image'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -30,30 +30,30 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { loadAdminItems, setDeprecated } from "@/lib/admin/admin.functions";
-import type { AdminSearch, StatusFilter } from "@/lib/admin/search";
+} from '@/components/ui/table'
+import { loadAdminItems, setDeprecated } from '@/lib/admin/admin.functions'
+import type { AdminSearch, StatusFilter } from '@/lib/admin/search'
 import {
   isStatusFilter,
   STATUS_LABELS,
   validateAdminSearch,
-} from "@/lib/admin/search";
-import type { Category, ItemView } from "@/lib/catalog/view";
-import { CATEGORY_LABELS, GENDER_LABELS } from "@/lib/catalog/view";
-import { cn } from "@/lib/utils";
+} from '@/lib/admin/search'
+import type { Category, ItemView } from '@/lib/catalog/view'
+import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
+import { cn } from '@/lib/utils'
 
-export const Route = createFileRoute("/admin/$category/")({
+export const Route = createFileRoute('/admin/$category/')({
   component: AdminCatalogList,
   loader: () => loadAdminItems(),
   validateSearch: validateAdminSearch,
-});
+})
 
-const GENDER_ITEMS = { all: "全部性别", ...GENDER_LABELS };
-const ACTION_BUTTON_CLASS = "w-7 px-0 xl:w-auto xl:min-w-20 xl:px-3";
-const ACTION_LABEL_CLASS = "hidden xl:inline";
-const STATUS_ACTION_BUTTON_CLASS = "min-w-16 px-2 xl:min-w-20 xl:px-3";
+const GENDER_ITEMS = { all: '全部性别', ...GENDER_LABELS }
+const ACTION_BUTTON_CLASS = 'w-7 px-0 xl:w-auto xl:min-w-20 xl:px-3'
+const ACTION_LABEL_CLASS = 'hidden xl:inline'
+const STATUS_ACTION_BUTTON_CLASS = 'min-w-16 px-2 xl:min-w-20 xl:px-3'
 const ACTION_COLUMN_CLASS =
-  "sticky right-0 z-10 w-32 bg-card shadow-[inset_1px_0_0_var(--border)] transition-colors group-hover/row:bg-muted/50 xl:w-48";
+  'sticky right-0 z-10 w-32 bg-card shadow-[inset_1px_0_0_var(--border)] transition-colors group-hover/row:bg-muted/50 xl:w-48'
 
 function matches(
   item: ItemView,
@@ -61,116 +61,116 @@ function matches(
   search: AdminSearch,
   status: StatusFilter
 ) {
-  const query = (search.q ?? "").trim().toLowerCase();
+  const query = (search.q ?? '').trim().toLowerCase()
   if (item.category !== category) {
-    return false;
+    return false
   }
-  if (search.g && search.g !== "all" && item.gender !== search.g) {
-    return false;
+  if (search.g && search.g !== 'all' && item.gender !== search.g) {
+    return false
   }
-  if (status === "live" && item.deprecated) {
-    return false;
+  if (status === 'live' && item.deprecated) {
+    return false
   }
-  if (status === "off" && !item.deprecated) {
-    return false;
+  if (status === 'off' && !item.deprecated) {
+    return false
   }
   if (!query) {
-    return true;
+    return true
   }
   return [item.name, item.promptZh, item.promptEn, ...item.tags].some((text) =>
     text.toLowerCase().includes(query)
-  );
+  )
 }
 
 function ToggleButton({
   item,
   onToggle,
 }: {
-  item: ItemView;
-  onToggle: (item: ItemView) => void;
+  item: ItemView
+  onToggle: (item: ItemView) => void
 }) {
-  const handleClick = useCallback(() => onToggle(item), [item, onToggle]);
-  const Icon = item.deprecated ? EyeIcon : EyeOffIcon;
-  const label = item.deprecated ? "上架" : "下架";
+  const handleClick = useCallback(() => onToggle(item), [item, onToggle])
+  const Icon = item.deprecated ? EyeIcon : EyeOffIcon
+  const label = item.deprecated ? '上架' : '下架'
   const actionToneClass = item.deprecated
-    ? "border-success/30 bg-success/10 text-success hover:bg-success/15 hover:text-success"
-    : "border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-destructive/10";
+    ? 'border-success/30 bg-success/10 text-success hover:bg-success/15 hover:text-success'
+    : 'border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-destructive/10'
   return (
     <Button
       aria-label={label}
       className={cn(STATUS_ACTION_BUTTON_CLASS, actionToneClass)}
       onClick={handleClick}
-      size="sm"
+      size='sm'
       title={label}
-      variant="outline"
+      variant='outline'
     >
       <Icon />
       <span>{label}</span>
     </Button>
-  );
+  )
 }
 
 function AdminCatalogList() {
-  const items = Route.useLoaderData();
-  const search = Route.useSearch();
-  const { category } = Route.useRouteContext();
-  const navigate = Route.useNavigate();
-  const router = useRouter();
-  const changeDeprecated = useServerFn(setDeprecated);
-  const status: StatusFilter = isStatusFilter(search.s) ? search.s : "all";
+  const items = Route.useLoaderData()
+  const search = Route.useSearch()
+  const { category } = Route.useRouteContext()
+  const navigate = Route.useNavigate()
+  const router = useRouter()
+  const changeDeprecated = useServerFn(setDeprecated)
+  const status: StatusFilter = isStatusFilter(search.s) ? search.s : 'all'
   const visible = useMemo(
     () => items.filter((item) => matches(item, category, search, status)),
     [items, category, search, status]
-  );
+  )
 
   const update = useCallback(
     (patch: AdminSearch) =>
       navigate({ replace: true, search: (prev) => ({ ...prev, ...patch }) }),
     [navigate]
-  );
+  )
   const handleQuery = useCallback(
     (event: ChangeEvent<HTMLInputElement>) =>
       update({ q: event.target.value || undefined }),
     [update]
-  );
+  )
   const handleGender = useCallback(
     (value: string | null) =>
-      update({ g: value === "all" ? undefined : (value ?? undefined) }),
+      update({ g: value === 'all' ? undefined : (value ?? undefined) }),
     [update]
-  );
+  )
   const handleStatus = useCallback(
     (value: string | null) =>
-      update({ s: value === "all" ? undefined : (value ?? undefined) }),
+      update({ s: value === 'all' ? undefined : (value ?? undefined) }),
     [update]
-  );
+  )
 
   const toggle = useCallback(
     async (item: ItemView) => {
       try {
         const changed = await changeDeprecated({
           data: { deprecated: !item.deprecated, id: item.id },
-        });
+        })
         if (!changed) {
-          return;
+          return
         }
-        toast.success(item.deprecated ? "已恢复上架" : "已下架");
-        await router.invalidate();
+        toast.success(item.deprecated ? '已恢复上架' : '已下架')
+        await router.invalidate()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "操作失败");
+        toast.error(error instanceof Error ? error.message : '操作失败')
       }
     },
     [changeDeprecated, router]
-  );
+  )
 
-  const total = items.filter((item) => item.category === category).length;
+  const total = items.filter((item) => item.category === category).length
   return (
-    <div className="grid gap-6">
+    <div className='grid gap-6'>
       <AdminPageHeader
         actions={
           <Link
             className={cn(buttonVariants())}
             params={{ category }}
-            to="/admin/$category/new"
+            to='/admin/$category/new'
           >
             <PlusIcon />
             新增素材
@@ -178,31 +178,31 @@ function AdminCatalogList() {
         }
         description={
           <>
-            共 <span className="tabular-nums">{visible.length}</span> 条
+            共 <span className='tabular-nums'>{visible.length}</span> 条
             {visible.length === total ? null : (
               <>
-                （全部 <span className="tabular-nums">{total}</span> 条）
+                （全部 <span className='tabular-nums'>{total}</span> 条）
               </>
             )}
           </>
         }
         title={`${CATEGORY_LABELS[category]}素材`}
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full sm:w-64">
-          <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+      <div className='flex flex-wrap items-center gap-2'>
+        <div className='relative w-full sm:w-64'>
+          <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
           <Input
-            className="pl-8"
+            className='pl-8'
             onChange={handleQuery}
-            placeholder="搜索名称、提示词、标签"
-            type="search"
-            value={search.q ?? ""}
+            placeholder='搜索名称、提示词、标签'
+            type='search'
+            value={search.q ?? ''}
           />
         </div>
         <Select
           items={GENDER_ITEMS}
           onValueChange={handleGender}
-          value={search.g ?? "all"}
+          value={search.g ?? 'all'}
         >
           <SelectTrigger>
             <SelectValue />
@@ -232,29 +232,29 @@ function AdminCatalogList() {
           </SelectContent>
         </Select>
       </div>
-      <Card className="gap-0 py-0">
-        <Table className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4">
+      <Card className='gap-0 py-0'>
+        <Table className='[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4'>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-muted-foreground w-16 text-xs">
+              <TableHead className='text-muted-foreground w-16 text-xs'>
                 图片
               </TableHead>
-              <TableHead className="text-muted-foreground text-xs">
+              <TableHead className='text-muted-foreground text-xs'>
                 名称
               </TableHead>
-              <TableHead className="text-muted-foreground text-xs">
+              <TableHead className='text-muted-foreground text-xs'>
                 性别
               </TableHead>
-              <TableHead className="text-muted-foreground text-xs">
+              <TableHead className='text-muted-foreground text-xs'>
                 标签
               </TableHead>
-              <TableHead className="text-muted-foreground text-xs">
+              <TableHead className='text-muted-foreground text-xs'>
                 状态
               </TableHead>
               <TableHead
                 className={cn(
                   ACTION_COLUMN_CLASS,
-                  "text-muted-foreground text-right text-xs"
+                  'text-muted-foreground text-right text-xs'
                 )}
               >
                 操作
@@ -265,43 +265,43 @@ function AdminCatalogList() {
             {visible.map((item) => (
               <TableRow
                 className={cn(
-                  "group/row",
-                  item.deprecated && "text-muted-foreground"
+                  'group/row',
+                  item.deprecated && 'text-muted-foreground'
                 )}
                 key={`${item.category}-${item.id}`}
               >
                 <TableCell>
                   <div
                     className={cn(
-                      "bg-muted ring-foreground/8 dark:ring-foreground/10 relative size-12 overflow-hidden rounded-2xl ring-1",
-                      item.deprecated && "opacity-60"
+                      'bg-muted ring-foreground/8 dark:ring-foreground/10 relative size-12 overflow-hidden rounded-2xl ring-1',
+                      item.deprecated && 'opacity-60'
                     )}
                   >
                     <ItemImage
                       alt={item.name}
                       aspectRatio={1}
-                      sizes="48px"
+                      sizes='48px'
                       src={item.thumbSrc}
                     />
                   </div>
                 </TableCell>
                 <TableCell>
                   <Link
-                    className="font-medium hover:underline"
+                    className='font-medium hover:underline'
                     params={{ category, id: String(item.id) }}
-                    to="/admin/$category/$id"
+                    to='/admin/$category/$id'
                   >
                     {item.name}
                   </Link>
-                  <div className="text-muted-foreground text-xs tabular-nums">
+                  <div className='text-muted-foreground text-xs tabular-nums'>
                     #{item.id}
                   </div>
                 </TableCell>
                 <TableCell>{GENDER_LABELS[item.gender]}</TableCell>
                 <TableCell>
-                  <div className="flex flex-wrap gap-1">
+                  <div className='flex flex-wrap gap-1'>
                     {item.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary">
+                      <Badge key={tag} variant='secondary'>
                         {tag}
                       </Badge>
                     ))}
@@ -311,25 +311,25 @@ function AdminCatalogList() {
                   <Badge
                     className={cn(
                       item.deprecated
-                        ? "text-muted-foreground"
-                        : "bg-success/10 text-success"
+                        ? 'text-muted-foreground'
+                        : 'bg-success/10 text-success'
                     )}
-                    variant={item.deprecated ? "outline" : "secondary"}
+                    variant={item.deprecated ? 'outline' : 'secondary'}
                   >
-                    {item.deprecated ? "已下架" : "上架中"}
+                    {item.deprecated ? '已下架' : '上架中'}
                   </Badge>
                 </TableCell>
                 <TableCell className={ACTION_COLUMN_CLASS}>
-                  <div className="flex justify-end gap-1.5">
+                  <div className='flex justify-end gap-1.5'>
                     <Link
-                      aria-label="编辑"
+                      aria-label='编辑'
                       className={cn(
-                        buttonVariants({ size: "sm", variant: "secondary" }),
+                        buttonVariants({ size: 'sm', variant: 'secondary' }),
                         ACTION_BUTTON_CLASS
                       )}
                       params={{ category, id: String(item.id) }}
-                      title="编辑"
-                      to="/admin/$category/$id"
+                      title='编辑'
+                      to='/admin/$category/$id'
                     >
                       <PencilIcon />
                       <span className={ACTION_LABEL_CLASS}>编辑</span>
@@ -340,9 +340,9 @@ function AdminCatalogList() {
               </TableRow>
             ))}
             {visible.length === 0 && (
-              <TableRow className="hover:bg-transparent">
+              <TableRow className='hover:bg-transparent'>
                 <TableCell
-                  className="text-muted-foreground h-32 text-center"
+                  className='text-muted-foreground h-32 text-center'
                   colSpan={6}
                 >
                   没有符合条件的素材
@@ -353,5 +353,5 @@ function AdminCatalogList() {
         </Table>
       </Card>
     </div>
-  );
+  )
 }

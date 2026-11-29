@@ -1,21 +1,21 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback } from "react";
-import type { LensSearch } from "@/components/lens/lens-tool";
-import { LensTool } from "@/components/lens/lens-tool";
-import { loadLensImages } from "@/lib/lens/lens.functions";
+import { createFileRoute } from '@tanstack/react-router'
+import { useCallback } from 'react'
+import type { LensSearch } from '@/components/lens/lens-tool'
+import { LensTool } from '@/components/lens/lens-tool'
+import { loadLensImages } from '@/lib/lens/lens.functions'
 
 const toParam = (value: unknown) =>
-  typeof value === "string" ? value : undefined;
+  typeof value === 'string' ? value : undefined
 
-export const Route = createFileRoute("/tools/lens")({
+export const Route = createFileRoute('/tools/lens')({
   component: LensPage,
   head: () => ({
     meta: [
-      { title: "镜头参数对比 · cyber-shot" },
+      { title: '镜头参数对比 · cyber-shot' },
       {
         content:
-          "并排对比焦段、光圈、对焦位置在人像中的画面差异，附参数表与中英文提示词。",
-        name: "description",
+          '并排对比焦段、光圈、对焦位置在人像中的画面差异，附参数表与中英文提示词。',
+        name: 'description',
       },
     ],
   }),
@@ -25,22 +25,22 @@ export const Route = createFileRoute("/tools/lens")({
     a: toParam(search.a),
     b: toParam(search.b),
     d: toParam(search.d),
-    m: search.m === "compare" ? "compare" : undefined,
+    m: search.m === 'compare' ? 'compare' : undefined,
   }),
-});
+})
 
 function LensPage() {
-  const navigate = Route.useNavigate();
+  const navigate = Route.useNavigate()
   const handleChange = useCallback(
     (search: LensSearch) =>
       navigate({ replace: true, resetScroll: false, search }),
     [navigate]
-  );
+  )
   return (
     <LensTool
       images={Route.useLoaderData()}
       onChange={handleChange}
       search={Route.useSearch()}
     />
-  );
+  )
 }

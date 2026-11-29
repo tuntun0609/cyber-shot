@@ -1,39 +1,39 @@
-import type { Category } from "@/lib/catalog/view";
-import type { ChoiceField, Lang, PromptSection, SectionKey } from "./fields";
-import { SECTIONS } from "./fields";
+import type { Category } from '@/lib/catalog/view'
+import type { ChoiceField, Lang, PromptSection, SectionKey } from './fields'
+import { SECTIONS } from './fields'
 
-export type PromptFormat = "text" | "json";
+export type PromptFormat = 'text' | 'json'
 
 export interface SectionState {
-  choices: Record<string, string[]>;
-  extra: string;
-  itemId?: number;
+  choices: Record<string, string[]>
+  extra: string
+  itemId?: number
 }
 
-export type PromptState = Record<SectionKey, SectionState>;
+export type PromptState = Record<SectionKey, SectionState>
 
 export interface CatalogPrompt {
-  promptEn: string;
-  promptZh: string;
+  promptEn: string
+  promptZh: string
 }
 
 export type ResolveItem = (
   category: Category,
   id: number
-) => CatalogPrompt | undefined;
+) => CatalogPrompt | undefined
 
-const TRAILING_PUNCTUATION = /[\s。．.，,；;、]+$/u;
+const TRAILING_PUNCTUATION = /[\s。．.，,；;、]+$/u
 
 const SYNTAX: Record<
   Lang,
   { colon: string; end: string; list: string; part: string }
 > = {
-  en: { colon: ": ", end: ".", list: ", ", part: ", " },
-  zh: { colon: "：", end: "。", list: "、", part: "，" },
-};
+  en: { colon: ': ', end: '.', list: ', ', part: ', ' },
+  zh: { colon: '：', end: '。', list: '、', part: '，' },
+}
 
 function clean(text: string): string {
-  return text.trim().replace(TRAILING_PUNCTUATION, "");
+  return text.trim().replace(TRAILING_PUNCTUATION, '')
 }
 
 export function createDefaultState(): PromptState {
@@ -46,26 +46,26 @@ export function createDefaultState(): PromptState {
           [...(field.defaultValue ?? [])],
         ])
       ),
-      extra: "",
+      extra: '',
     },
-  ]);
-  return Object.fromEntries(entries) as PromptState;
+  ])
+  return Object.fromEntries(entries) as PromptState
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function sanitizeChoices(field: ChoiceField, raw: unknown): string[] {
   if (!Array.isArray(raw)) {
-    return [];
+    return []
   }
   const valid = raw.filter(
     (id): id is string =>
-      typeof id === "string" && field.options.some((item) => item.id === id)
-  );
-  const unique = [...new Set(valid)];
-  return field.multiple ? unique : unique.slice(0, 1);
+      typeof id === 'string' && field.options.some((item) => item.id === id)
+  )
+  const unique = [...new Set(valid)]
+  return field.multiple ? unique : unique.slice(0, 1)
 }
 
 // 读取 localStorage 中的旧状态：丢弃未知字段与选项，素材失效时静默清除
@@ -73,22 +73,22 @@ export function sanitizeState(
   raw: unknown,
   resolveItem: ResolveItem
 ): PromptState {
-  const state = createDefaultState();
+  const state = createDefaultState()
   if (!isRecord(raw)) {
-    return state;
+    return state
   }
   for (const section of SECTIONS as readonly PromptSection[]) {
-    const saved = raw[section.key];
+    const saved = raw[section.key]
     if (!isRecord(saved)) {
-      continue;
+      continue
     }
-    const choices = isRecord(saved.choices) ? saved.choices : {};
+    const choices = isRecord(saved.choices) ? saved.choices : {}
     const itemId =
       section.catalog &&
-      typeof saved.itemId === "number" &&
+      typeof saved.itemId === 'number' &&
       resolveItem(section.catalog, saved.itemId)
         ? saved.itemId
-        : undefined;
+        : undefined
     state[section.key as SectionKey] = {
       choices: Object.fromEntries(
         section.fields.map((field) => [
@@ -96,11 +96,11 @@ export function sanitizeState(
           sanitizeChoices(field, choices[field.key]),
         ])
       ),
-      extra: typeof saved.extra === "string" ? saved.extra : "",
+      extra: typeof saved.extra === 'string' ? saved.extra : '',
       itemId,
-    };
+    }
   }
-  return state;
+  return state
 }
 
 function selectedTexts(
@@ -108,10 +108,10 @@ function selectedTexts(
   state: SectionState,
   lang: Lang
 ): string[] {
-  const ids = state.choices[field.key] ?? [];
+  const ids = state.choices[field.key] ?? []
   return field.options
     .filter((item) => ids.includes(item.id))
-    .map((item) => item.text[lang]);
+    .map((item) => item.text[lang])
 }
 
 function catalogText(
@@ -121,13 +121,13 @@ function catalogText(
   resolveItem: ResolveItem
 ): string {
   if (!(section.catalog && state.itemId !== undefined)) {
-    return "";
+    return ''
   }
-  const item = resolveItem(section.catalog, state.itemId);
+  const item = resolveItem(section.catalog, state.itemId)
   if (!item) {
-    return "";
+    return ''
   }
-  return clean(lang === "zh" ? item.promptZh : item.promptEn);
+  return clean(lang === 'zh' ? item.promptZh : item.promptEn)
 }
 
 function sectionParts(
@@ -136,19 +136,19 @@ function sectionParts(
   lang: Lang,
   resolveItem: ResolveItem
 ): string[] {
-  const { list } = SYNTAX[lang];
-  const parts = [catalogText(section, state, lang, resolveItem)];
+  const { list } = SYNTAX[lang]
+  const parts = [catalogText(section, state, lang, resolveItem)]
   for (const field of section.fields) {
-    const texts = selectedTexts(field, state, lang);
+    const texts = selectedTexts(field, state, lang)
     if (texts.length > 0) {
-      const joined = texts.join(list);
+      const joined = texts.join(list)
       parts.push(
-        field.template ? field.template[lang].replace("{v}", joined) : joined
-      );
+        field.template ? field.template[lang].replace('{v}', joined) : joined
+      )
     }
   }
-  parts.push(clean(state.extra));
-  return parts.filter(Boolean);
+  parts.push(clean(state.extra))
+  return parts.filter(Boolean)
 }
 
 export function buildText(
@@ -156,7 +156,7 @@ export function buildText(
   lang: Lang,
   resolveItem: ResolveItem
 ): string {
-  const { colon, end, part } = SYNTAX[lang];
+  const { colon, end, part } = SYNTAX[lang]
   return (SECTIONS as readonly PromptSection[])
     .flatMap((section) => {
       const parts = sectionParts(
@@ -164,12 +164,12 @@ export function buildText(
         state[section.key as SectionKey],
         lang,
         resolveItem
-      );
+      )
       return parts.length > 0
         ? [`${section.label[lang]}${colon}${parts.join(part)}${end}`]
-        : [];
+        : []
     })
-    .join("\n");
+    .join('\n')
 }
 
 export function buildJson(
@@ -177,35 +177,35 @@ export function buildJson(
   lang: Lang,
   resolveItem: ResolveItem
 ): string {
-  const result: Record<string, Record<string, string | string[]>> = {};
+  const result: Record<string, Record<string, string | string[]>> = {}
   for (const section of SECTIONS as readonly PromptSection[]) {
-    const sectionState = state[section.key as SectionKey];
-    const block: Record<string, string | string[]> = {};
-    const description = catalogText(section, sectionState, lang, resolveItem);
+    const sectionState = state[section.key as SectionKey]
+    const block: Record<string, string | string[]> = {}
+    const description = catalogText(section, sectionState, lang, resolveItem)
     if (description) {
-      block.description = description;
+      block.description = description
     }
     for (const field of section.fields) {
-      const texts = selectedTexts(field, sectionState, lang);
+      const texts = selectedTexts(field, sectionState, lang)
       if (texts.length > 0) {
-        block[field.key] = field.multiple ? texts : texts[0];
+        block[field.key] = field.multiple ? texts : texts[0]
       }
     }
-    const notes = clean(sectionState.extra);
+    const notes = clean(sectionState.extra)
     if (notes) {
-      block.notes = notes;
+      block.notes = notes
     }
     if (Object.keys(block).length > 0) {
-      result[section.jsonKey] = block;
+      result[section.jsonKey] = block
     }
   }
-  return Object.keys(result).length > 0 ? JSON.stringify(result, null, 2) : "";
+  return Object.keys(result).length > 0 ? JSON.stringify(result, null, 2) : ''
 }
 
 export function buildPrompt(
   state: PromptState,
   options: { format: PromptFormat; lang: Lang; resolveItem: ResolveItem }
 ): string {
-  const build = options.format === "json" ? buildJson : buildText;
-  return build(state, options.lang, options.resolveItem);
+  const build = options.format === 'json' ? buildJson : buildText
+  return build(state, options.lang, options.resolveItem)
 }

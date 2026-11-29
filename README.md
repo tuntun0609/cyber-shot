@@ -13,7 +13,7 @@ bun install
 bun run dev
 ```
 
-打开 http://localhost:3000，首页是导航落地页，发型库在 `/hair`，姿势库在 `/pose`，色彩分析在 `/tools/color`，提示词构建在 `/tools/prompt`。素材图片存放在远程对象存储，通过 `IMAGE_BASE_URL` 读取，并由 Cloudflare Images Transformations 按尺寸和格式自动优化。
+打开 http://localhost:3000，顶栏「资源库」子菜单包含发型库（`/hair`）和姿势库（`/pose`）。「工具」子菜单包含色彩分析（`/tools/color`）、提示词构建（`/tools/prompt`）和镜头参数对比（`/tools/lens`）。素材图片存放在远程对象存储，通过 `IMAGE_BASE_URL` 读取，并由 Cloudflare Images Transformations 按尺寸和格式自动优化。
 
 当前收录 33 款发型，涵盖女生超短发、短发、中性中长狼尾、齐肩／锁骨发、长直发、卷发和男生超短发、碎发：使用无五官浅灰模特和写实发丝，原图包含正面、侧面、背面三视图，列表使用正面缩略图。身材暂未收录素材，展示空状态，不使用示例记录。
 

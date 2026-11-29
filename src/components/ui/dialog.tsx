@@ -1,26 +1,26 @@
-"use client";
+'use client'
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
-import type * as React from "react";
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { XIcon } from 'lucide-react'
+import type * as React from 'react'
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  return <DialogPrimitive.Root data-slot='dialog' {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+  return <DialogPrimitive.Trigger data-slot='dialog-trigger' {...props} />
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+  return <DialogPrimitive.Portal data-slot='dialog-portal' {...props} />
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+  return <DialogPrimitive.Close data-slot='dialog-close' {...props} />
 }
 
 function DialogOverlay({
@@ -30,13 +30,13 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       className={cn(
-        "data-open:fade-in-0 data-closed:fade-out-0 data-closed:animate-out data-open:animate-in fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm",
+        'data-open:fade-in-0 data-closed:fade-out-0 data-closed:animate-out data-open:animate-in fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm',
         className
       )}
-      data-slot="dialog-overlay"
+      data-slot='dialog-overlay'
       {...props}
     />
-  );
+  )
 }
 
 function DialogContent({
@@ -45,48 +45,48 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean;
+  showCloseButton?: boolean
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         className={cn(
-          "data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 bg-popover text-popover-foreground ring-foreground/8 data-closed:animate-out data-open:animate-in dark:ring-foreground/10 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-[min(var(--radius-4xl),24px)] p-6 text-sm shadow-xl ring-1 duration-100 outline-none sm:max-w-md",
+          'data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 bg-popover text-popover-foreground ring-foreground/8 data-closed:animate-out data-open:animate-in dark:ring-foreground/10 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-[min(var(--radius-4xl),24px)] p-6 text-sm shadow-xl ring-1 duration-100 outline-none sm:max-w-md',
           className
         )}
-        data-slot="dialog-content"
+        data-slot='dialog-content'
         {...props}
       >
         {children}
         {showCloseButton ? (
           <DialogPrimitive.Close
-            data-slot="dialog-close"
+            data-slot='dialog-close'
             render={
               <Button
-                className="bg-secondary absolute top-4 right-4"
-                size="icon-sm"
-                variant="ghost"
+                className='bg-secondary absolute top-4 right-4'
+                size='icon-sm'
+                variant='ghost'
               />
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className='sr-only'>Close</span>
           </DialogPrimitive.Close>
         ) : null}
       </DialogPrimitive.Popup>
     </DialogPortal>
-  );
+  )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn("flex flex-col gap-1.5", className)}
-      data-slot="dialog-header"
+      className={cn('flex flex-col gap-1.5', className)}
+      data-slot='dialog-header'
       {...props}
     />
-  );
+  )
 }
 
 function DialogFooter({
@@ -94,39 +94,39 @@ function DialogFooter({
   showCloseButton = false,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean;
+}: React.ComponentProps<'div'> & {
+  showCloseButton?: boolean
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
         className
       )}
-      data-slot="dialog-footer"
+      data-slot='dialog-footer'
       {...props}
     >
       {children}
       {showCloseButton ? (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
+        <DialogPrimitive.Close render={<Button variant='outline' />}>
           Close
         </DialogPrimitive.Close>
       ) : null}
     </div>
-  );
+  )
 }
 
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       className={cn(
-        "cn-font-heading text-base leading-none font-medium",
+        'cn-font-heading text-base leading-none font-medium',
         className
       )}
-      data-slot="dialog-title"
+      data-slot='dialog-title'
       {...props}
     />
-  );
+  )
 }
 
 function DialogDescription({
@@ -136,13 +136,13 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3",
+        'text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3',
         className
       )}
-      data-slot="dialog-description"
+      data-slot='dialog-description'
       {...props}
     />
-  );
+  )
 }
 
 export {
@@ -156,4 +156,4 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
-};
+}
