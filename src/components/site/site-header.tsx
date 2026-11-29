@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { label: "姿势库", to: "/pose" },
   { label: "色彩分析", to: "/tools/color" },
   { label: "提示词构建", to: "/tools/prompt" },
+  { label: "镜头参数", to: "/tools/lens" },
 ] as const;
 
 function SiteAccount() {
@@ -64,17 +65,19 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
             cyber-shot
           </span>
         </Link>
-        <nav aria-label="主导航" className="flex items-center gap-1">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              activeProps={{ className: "bg-muted text-foreground" }}
-              className="text-muted-foreground can-hover:hover:text-foreground rounded-full px-2 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm"
-              key={item.to}
-              to={item.to}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="主导航" className="flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                activeProps={{ className: "bg-muted text-foreground" }}
+                className="text-muted-foreground can-hover:hover:text-foreground shrink-0 rounded-full px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm"
+                key={item.to}
+                to={item.to}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
           <ThemeToggle />
           <div className="ml-1 flex min-w-8 shrink-0 items-center justify-center">
             <SiteAccount />

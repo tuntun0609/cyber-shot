@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+  ApertureIcon,
   ArrowRightIcon,
   ClipboardCopyIcon,
   DownloadIcon,
@@ -47,7 +48,7 @@ const TOOLS: {
   description: string;
   icon: ComponentType<{ className?: string }>;
   title: string;
-  to: "/tools/color" | "/tools/prompt";
+  to: "/tools/color" | "/tools/lens" | "/tools/prompt";
 }[] = [
   {
     description: "提取图片主色，对照色相、彩度与明暗块面。图片仅在本机处理。",
@@ -61,6 +62,12 @@ const TOOLS: {
     icon: WandSparklesIcon,
     title: "提示词构建",
     to: "/tools/prompt",
+  },
+  {
+    description: "焦段、光圈、对焦逐项对比，看清每个参数对人像画面的影响。",
+    icon: ApertureIcon,
+    title: "镜头参数对比",
+    to: "/tools/lens",
   },
 ];
 

@@ -21,6 +21,7 @@ import { Route as AdminCategoryRouteRouteImport } from './routes/admin/$category
 import { Route as CyberShotSplatRouteImport } from './routes/cyber-shot.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as ToolsColorRouteImport } from './routes/tools/color'
+import { Route as ToolsLensRouteImport } from './routes/tools/lens'
 import { Route as ToolsPromptRouteImport } from './routes/tools/prompt'
 import { Route as AdminCategoryIndexRouteImport } from './routes/admin/$category/index'
 import { Route as AdminCategoryIdRouteImport } from './routes/admin/$category/$id'
@@ -86,6 +87,11 @@ const ToolsColorRoute = ToolsColorRouteImport.update({
   path: '/tools/color',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsLensRoute = ToolsLensRouteImport.update({
+  id: '/tools/lens',
+  path: '/tools/lens',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsPromptRoute = ToolsPromptRouteImport.update({
   id: '/tools/prompt',
   path: '/tools/prompt',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
+  '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
+  '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
+  '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
+    | '/tools/lens'
     | '/tools/prompt'
     | '/admin/'
     | '/admin/$category/$id'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
+    | '/tools/lens'
     | '/tools/prompt'
     | '/admin'
     | '/admin/$category/$id'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
+    | '/tools/lens'
     | '/tools/prompt'
     | '/admin/'
     | '/admin/$category/$id'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   CyberShotSplatRoute: typeof CyberShotSplatRoute
   SignInSplatRoute: typeof SignInSplatRoute
   ToolsColorRoute: typeof ToolsColorRoute
+  ToolsLensRoute: typeof ToolsLensRoute
   ToolsPromptRoute: typeof ToolsPromptRoute
 }
 
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/tools/color'
       fullPath: '/tools/color'
       preLoaderRoute: typeof ToolsColorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/lens': {
+      id: '/tools/lens'
+      path: '/tools/lens'
+      fullPath: '/tools/lens'
+      preLoaderRoute: typeof ToolsLensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools/prompt': {
@@ -413,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   CyberShotSplatRoute: CyberShotSplatRoute,
   SignInSplatRoute: SignInSplatRoute,
   ToolsColorRoute: ToolsColorRoute,
+  ToolsLensRoute: ToolsLensRoute,
   ToolsPromptRoute: ToolsPromptRoute,
 }
 export const routeTree = rootRouteImport
