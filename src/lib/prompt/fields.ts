@@ -31,6 +31,7 @@ export interface PromptSection {
   jsonKey: string
   key: string
   label: Bilingual
+  referencePrompts?: readonly { label: string; text: string }[]
 }
 
 function option(id: string, zh: string, en: string, label = zh): FieldOption {
@@ -127,6 +128,56 @@ export const SECTIONS = [
     jsonKey: 'subject',
     key: 'subject',
     label: { en: 'Subject', zh: '主体' },
+    referencePrompts: [
+      {
+        label: '清甜',
+        text: '年轻成年女性，柔和鹅蛋脸，明亮杏眼，笑容清甜。',
+      },
+      {
+        label: '清冷',
+        text: '清冷美丽的成年女性，精致骨相，眉眼舒展，目光沉静。',
+      },
+      {
+        label: '温柔',
+        text: '温柔漂亮的成年女性，眼眸含笑，唇色柔润，五官秀气。',
+      },
+      {
+        label: '明艳',
+        text: '明艳动人的成年女性，浓眉深眸，饱满红唇，乌黑长发。',
+      },
+      {
+        label: '自然',
+        text: '自然耐看的成年女性，五官清秀，淡淡雀斑，清透淡妆。',
+      },
+      {
+        label: '知性',
+        text: '知性优雅的成年女性，面容端秀，眼神聪慧，浅笑从容。',
+      },
+      {
+        label: '灵动',
+        text: '灵动俏丽的成年女性，眼睛明亮，笑容俏皮，发丝微乱。',
+      },
+      {
+        label: '古典',
+        text: '古典美人，成年女性，鹅蛋脸，柳叶眉，杏眼朱唇。',
+      },
+      {
+        label: '梦幻',
+        text: '气质空灵的成年女性，五官精巧，眼神朦胧，长发轻柔飘逸。',
+      },
+      {
+        label: '酷飒',
+        text: '英气漂亮的成年女性，利落短发，轮廓鲜明，目光自信。',
+      },
+      {
+        label: '慵懒',
+        text: '慵懒迷人的成年女性，微卷长发，眉眼放松，嘴角含笑。',
+      },
+      {
+        label: '成熟',
+        text: '成熟美丽的女性，五官舒展，眼神深邃，笑容优雅。',
+      },
+    ],
   },
   {
     catalog: 'hair',

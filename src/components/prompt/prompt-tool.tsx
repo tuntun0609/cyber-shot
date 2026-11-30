@@ -4,7 +4,7 @@ import {
   RotateCcwIcon,
   XIcon,
 } from 'lucide-react'
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CopyButton } from '@/components/catalog/copy-button'
 import { ItemImage } from '@/components/catalog/item-image'
@@ -202,6 +202,11 @@ function SectionCard({
       onChange(key, { extra: event.currentTarget.value }),
     [key, onChange]
   )
+  const handleReference = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) =>
+      onChange(key, { extra: event.currentTarget.value }),
+    [key, onChange]
+  )
   const handleClear = useCallback(
     () => onChange(key, { itemId: undefined }),
     [key, onChange]
@@ -247,11 +252,43 @@ function SectionCard({
             value={state.choices[field.key] ?? []}
           />
         ))}
+        {section.referencePrompts ? (
+          <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
+            <span className='text-muted-foreground pt-2 text-sm'>
+              参考提示词
+            </span>
+            <div className='space-y-2'>
+              <p className='text-muted-foreground text-xs'>
+                点击替换下方补充内容，填充后可继续编辑。
+              </p>
+              <div className='grid gap-2 sm:grid-cols-2'>
+                {section.referencePrompts.map((prompt) => (
+                  <Button
+                    aria-controls={`prompt-${key}-extra`}
+                    aria-pressed={state.extra === prompt.text}
+                    className={`${SELECTED_CHIP} h-auto flex-col items-start gap-1 rounded-xl px-3 py-2 text-left whitespace-normal`}
+                    key={prompt.label}
+                    onClick={handleReference}
+                    type='button'
+                    value={prompt.text}
+                    variant='outline'
+                  >
+                    <span>{prompt.label}</span>
+                    <span className='text-xs leading-relaxed font-normal opacity-75'>
+                      {prompt.text}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : null}
         <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
           <span className='text-muted-foreground pt-2 text-sm'>补充</span>
           <Textarea
             aria-label={`${section.label.zh}补充`}
             className='min-h-10'
+            id={`prompt-${key}-extra`}
             onChange={handleExtra}
             placeholder={section.extraPlaceholder}
             value={state.extra}
