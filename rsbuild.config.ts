@@ -1,7 +1,12 @@
 import { isBuiltin } from 'node:module'
 import { defineConfig } from '@rsbuild/core'
+import { pluginMdx } from '@rsbuild/plugin-mdx'
 import { pluginReact } from '@rsbuild/plugin-react'
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild'
+import { rehypeToc } from 'fumadocs-core/mdx-plugins/rehype-toc'
+import { remarkHeading } from 'fumadocs-core/mdx-plugins/remark-heading'
+import remarkFrontmatter from 'remark-frontmatter'
+import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 
 export default defineConfig(({ command }) => ({
   environments:
@@ -34,6 +39,16 @@ export default defineConfig(({ command }) => ({
           },
         }
       : undefined,
-  plugins: [pluginReact(), tanstackStart()],
+  plugins: [
+    pluginReact(),
+    pluginMdx({
+      extensions: ['.mdx'],
+      mdxLoaderOptions: {
+        remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkHeading],
+        rehypePlugins: [rehypeToc],
+      },
+    }),
+    tanstackStart(),
+  ],
   server: { port: 3000 },
 }))

@@ -21,6 +21,24 @@ bun run dev
 
 发型使用自然深棕发色，生成模板和逐款完整提示词保存在 `content/hairstyles-generation.json`；用于复制的中英文发型提示词、标签、性别和图片路径保存在 D1 的 `catalog_items` 表中。
 
+## 博客
+
+`/blog` 展示文章列表，按发布日期从新到旧排列。新增文章时，在 `content/blog/` 下创建 `<slug>.mdx`（文件名使用小写英文、数字和连字符），即可访问 `/blog/<slug>`，无需注册路由或修改数据库。
+
+```mdx
+---
+title: 文章标题
+description: 在列表和文章开头展示的一句话摘要。
+date: '2026-11-30'
+---
+
+## 第一个小节
+
+这里写正文。
+```
+
+Rsbuild 在构建时编译 MDX。Fumadocs 根据标题生成目录和锚点，正文可直接使用 `<Callout>` 等组件。文章随应用一起发布，Worker 不在运行时读取源文件。
+
 ## 色彩分析
 
 公开工具位于 `/tools/color`，可从首页、主导航和页脚进入。无需新增环境变量、数据库表或第三方分析服务。
@@ -98,7 +116,7 @@ bun test src/lib/admin/auth.test.ts
 
 动作参考图的生成、服装分界清理、验收与入库流程见 [动作参考图生成与入库流程](docs/pose-reference-workflow.md)。下次可将图片与该文档一起提供，按相同流程处理。
 
-发型、身材、动作三类素材存放在 Cloudflare D1（绑定名 `DB`）的 `catalog_items` 表中，用 `category`（`hair`、`body`、`pose`）区分类别，表结构定义在 `src/db/schema.ts`，迁移文件在 `drizzle/`。`content/` 下只保留 `faces.json` 和 `hairstyles-generation.json`：前者的面貌模块暂不启用，后者是生图用的模板数据，站点都不读取。
+发型、身材、动作三类素材存放在 Cloudflare D1（绑定名 `DB`）的 `catalog_items` 表中，用 `category`（`hair`、`body`、`pose`）区分类别，表结构定义在 `src/db/schema.ts`，迁移文件在 `drizzle/`。`content/` 下的 `faces.json` 和 `hairstyles-generation.json` 不是素材数据源：前者的面貌模块暂不启用，后者是生图用的模板数据，站点都不读取。
 
 素材由 `/admin` 后台维护，后台写入经过权限与数据校验。也可以直接用 `wrangler d1 execute` 或 Cloudflare 控制台修改；直接写库会绕过应用层校验，仅由表上的 CHECK 和 NOT NULL 约束兜底。
 

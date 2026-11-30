@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteRouteImport } from './routes/_catalog/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as BlogRouteRouteImport } from './routes/blog/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as CategoryIdRouteImport } from './routes/$category/$id'
 import { Route as CatalogHairRouteImport } from './routes/_catalog/hair'
 import { Route as CatalogPoseRouteImport } from './routes/_catalog/pose'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCategoryRouteRouteImport } from './routes/admin/$category/route'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CyberShotSplatRouteImport } from './routes/cyber-shot.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as ToolsColorRouteImport } from './routes/tools/color'
@@ -40,6 +43,11 @@ const CatalogRouteRoute = CatalogRouteRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRouteRoute = BlogRouteRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -71,6 +79,16 @@ const AdminCategoryRouteRoute = AdminCategoryRouteRouteImport.update({
   id: '/$category',
   path: '/$category',
   getParentRoute: () => AdminRouteRoute,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRouteRoute,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRouteRoute,
 } as any)
 const CyberShotSplatRoute = CyberShotSplatRouteImport.update({
   id: '/cyber-shot/$',
@@ -122,17 +140,20 @@ const CatalogCatalogModalCategoryIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/blog': typeof BlogRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/admin/$category': typeof AdminCategoryRouteRouteWithChildren
   '/$category/$id': typeof CategoryIdRoute
   '/hair': typeof CatalogHairRoute
   '/pose': typeof CatalogPoseRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
   '/admin/$category/': typeof AdminCategoryIndexRoute
@@ -144,12 +165,14 @@ export interface FileRoutesByTo {
   '/$category/$id': typeof CategoryIdRoute
   '/hair': typeof CatalogHairRoute
   '/pose': typeof CatalogPoseRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
   '/admin/$category': typeof AdminCategoryIndexRoute
@@ -160,17 +183,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_catalog': typeof CatalogRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
+  '/blog': typeof BlogRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/admin/$category': typeof AdminCategoryRouteRouteWithChildren
   '/$category/$id': typeof CategoryIdRoute
   '/_catalog/hair': typeof CatalogHairRoute
   '/_catalog/pose': typeof CatalogPoseRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
   '/tools/prompt': typeof ToolsPromptRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
   '/admin/$category/': typeof AdminCategoryIndexRoute
@@ -181,17 +207,20 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/blog'
     | '/privacy'
     | '/admin/$category'
     | '/$category/$id'
     | '/hair'
     | '/pose'
+    | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
     | '/tools/prompt'
     | '/admin/'
+    | '/blog/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
     | '/admin/$category/'
@@ -203,12 +232,14 @@ export interface FileRouteTypes {
     | '/$category/$id'
     | '/hair'
     | '/pose'
+    | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
     | '/tools/prompt'
     | '/admin'
+    | '/blog'
     | '/admin/$category/$id'
     | '/admin/$category/new'
     | '/admin/$category'
@@ -218,17 +249,20 @@ export interface FileRouteTypes {
     | '/'
     | '/_catalog'
     | '/admin'
+    | '/blog'
     | '/privacy'
     | '/admin/$category'
     | '/$category/$id'
     | '/_catalog/hair'
     | '/_catalog/pose'
+    | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
     | '/tools/prompt'
     | '/admin/'
+    | '/blog/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
     | '/admin/$category/'
@@ -239,6 +273,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRouteRoute: typeof CatalogRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  BlogRouteRoute: typeof BlogRouteRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   CategoryIdRoute: typeof CategoryIdRoute
   CyberShotSplatRoute: typeof CyberShotSplatRoute
@@ -269,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -312,6 +354,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/$category'
       preLoaderRoute: typeof AdminCategoryRouteRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof BlogRouteRoute
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRouteRoute
     }
     '/cyber-shot/$': {
       id: '/cyber-shot/$'
@@ -424,10 +480,25 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface BlogRouteRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+}
+
+const BlogRouteRouteChildren: BlogRouteRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+}
+
+const BlogRouteRouteWithChildren = BlogRouteRoute._addFileChildren(
+  BlogRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRouteRoute: CatalogRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  BlogRouteRoute: BlogRouteRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   CategoryIdRoute: CategoryIdRoute,
   CyberShotSplatRoute: CyberShotSplatRoute,

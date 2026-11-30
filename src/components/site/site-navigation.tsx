@@ -109,6 +109,14 @@ export function SiteNavigation() {
             </NavigationMenuContent>
           </NavigationMenuItem>
         ))}
+        <NavigationMenuItem>
+          <NavigationMenuLink
+            className='aria-[current=page]:bg-muted rounded-full'
+            render={<Link to='/blog' />}
+          >
+            博客
+          </NavigationMenuLink>
+        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   )
