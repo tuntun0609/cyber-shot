@@ -70,6 +70,31 @@ describe('buildText', () => {
       'Hair: Shoulder-length layered bob, dark brown hair, 耳侧留碎发.'
     )
   })
+
+  test('outputs the reference skin, light and background options in both languages', () => {
+    const state = emptyState()
+    state.makeup.choices.skin = [
+      'fine-pores-cheeks',
+      'jaw-peach-fuzz',
+      'nose-subtle-shine',
+    ]
+    state.lighting.choices.details = ['soft-window-light']
+    state.background.choices.details = ['deep-green-tree-shadows']
+    expect(buildText(state, 'zh', resolveItem)).toBe(
+      [
+        '妆容皮肤：两颊可见细小毛孔、下颌带淡淡绒毛、鼻尖微亮。',
+        '光线：柔和窗光。',
+        '背景：树影深绿。',
+      ].join('\n')
+    )
+    expect(buildText(state, 'en', resolveItem)).toBe(
+      [
+        'Makeup & skin: fine pores visible on the cheeks, a faint layer of peach fuzz along the jawline, a subtle shine on the tip of the nose.',
+        'Lighting: soft window light.',
+        'Background: deep green tree shadows.',
+      ].join('\n')
+    )
+  })
 })
 
 describe('buildJson', () => {
@@ -88,6 +113,23 @@ describe('buildJson', () => {
       accessories: { items: ['glasses', 'rings'] },
       aspect_ratio: { ratio: '4:5' },
       hair: { description: 'Shoulder-length layered bob', notes: 'wispy ends' },
+    })
+  })
+
+  test('places reference options under their target field keys', () => {
+    const state = emptyState()
+    state.makeup.choices.skin = ['pink-complexion']
+    state.lighting.choices.details = ['bright-window-light']
+    state.background.choices.details = ['deep-green-tree-shadows']
+    const json = buildPrompt(state, {
+      format: 'json',
+      lang: 'en',
+      resolveItem,
+    })
+    expect(JSON.parse(json)).toEqual({
+      background: { details: ['deep green tree shadows'] },
+      lighting: { details: ['bright window light'] },
+      makeup: { skin: ['a subtle pink translucency in the complexion'] },
     })
   })
 })

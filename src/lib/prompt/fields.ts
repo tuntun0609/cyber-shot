@@ -165,9 +165,14 @@ export const SECTIONS = [
       },
       {
         key: 'skin',
-        label: '皮肤质感',
+        label: '皮肤状态',
         multiple: true,
         options: [
+          option(
+            'fine-pores-cheeks',
+            '两颊可见细小毛孔',
+            'fine pores visible on the cheeks'
+          ),
           option('pores', '保留毛孔', 'visible pores'),
           option(
             'texture',
@@ -175,8 +180,59 @@ export const SECTIONS = [
             'realistic skin texture',
             '真实纹理'
           ),
+          option(
+            'fine-skin-texture',
+            '保留细微肤纹',
+            'preserve fine skin texture'
+          ),
+          option(
+            'shadow-skin-texture',
+            '暗部仍有肤纹',
+            'skin texture remains visible in the shadows'
+          ),
           option('no-smoothing', '不磨皮', 'no skin smoothing'),
           option('freckles', '雀斑', 'freckles'),
+          option(
+            'jaw-peach-fuzz',
+            '下颌带淡淡绒毛',
+            'a faint layer of peach fuzz along the jawline'
+          ),
+          option(
+            'nose-subtle-shine',
+            '鼻尖微亮',
+            'a subtle shine on the tip of the nose'
+          ),
+          option(
+            'lower-lip-moisture',
+            '下唇中央一点水光',
+            'a touch of moisture at the center of the lower lip'
+          ),
+          option(
+            'cheeks-natural-matte',
+            '两颊自然哑光',
+            'naturally matte cheeks'
+          ),
+          option(
+            'forehead-cheeks-soft-matte',
+            '额头与面颊呈柔和哑光',
+            'a soft matte finish across the forehead and cheeks'
+          ),
+          option(
+            'pink-complexion',
+            '肤色透淡粉',
+            'a subtle pink translucency in the complexion'
+          ),
+          option(
+            'warm-apricot-skin',
+            '皮肤呈暖杏色',
+            'skin with a warm apricot tone'
+          ),
+          option(
+            'preserve-original-skin-tone',
+            '保留原本肤色',
+            'preserve the original skin tone'
+          ),
+          option('natural-skin-tone', '肤色自然', 'a natural skin tone'),
         ],
       },
     ],
@@ -390,9 +446,51 @@ export const SECTIONS = [
       },
       {
         key: 'details',
-        label: '细节',
+        label: '光线效果',
         multiple: true,
         options: [
+          option('soft-window-light', '柔和窗光', 'soft window light'),
+          option('bright-window-light', '明亮窗光', 'bright window light'),
+          option(
+            'front-side-soft-light',
+            '侧前方柔光',
+            'soft light from the front side'
+          ),
+          option(
+            'warm-white-light-face-side',
+            '脸侧落着暖白光',
+            'warm white light falling on the side of the face'
+          ),
+          option(
+            'soft-white-light-face',
+            '柔白光照脸',
+            'soft white light illuminating the face'
+          ),
+          option(
+            'afternoon-side-backlight',
+            '午后侧逆光',
+            'afternoon side backlight'
+          ),
+          option(
+            'cheek-light-gradient',
+            '脸颊明暗渐变',
+            'a gentle light-and-shadow gradient across the cheeks'
+          ),
+          option(
+            'shadow-side-cool-grey',
+            '背光侧偏青灰',
+            'a cool blue-grey cast on the shaded side'
+          ),
+          option(
+            'golden-hair-edges',
+            '发丝边缘透金',
+            'golden light along the edges of the hair'
+          ),
+          option(
+            'neon-hair-tips',
+            '霓虹勾亮发梢',
+            'neon light tracing the tips of the hair'
+          ),
           option(
             'catchlight',
             '眼睛里有自然眼神光',
@@ -436,6 +534,18 @@ export const SECTIONS = [
             '背景强烈虚化',
             'heavily blurred background with bokeh',
             '强'
+          ),
+        ],
+      },
+      {
+        key: 'details',
+        label: '环境细节',
+        multiple: true,
+        options: [
+          option(
+            'deep-green-tree-shadows',
+            '树影深绿',
+            'deep green tree shadows'
           ),
         ],
       },
