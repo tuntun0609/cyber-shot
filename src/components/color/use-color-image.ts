@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from '@tanstack/react-start'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadSourceImage } from '@/lib/color/image'
 import type {
@@ -6,6 +7,14 @@ import type {
   Region,
   SourceImage,
 } from '@/lib/color/types'
+
+// 不让 SSR 构建解析浏览器线程的 URL，避免在 workerd 启动时依赖 import.meta.url。
+const createAnalysisWorker = createClientOnlyFn(
+  () =>
+    new Worker(new URL('../../lib/color/analysis.worker.ts', import.meta.url), {
+      type: 'module',
+    })
+)
 
 export function useColorImage(settings: AnalysisSettings) {
   const [source, setSource] = useState<SourceImage | null>(null)
@@ -89,10 +98,7 @@ export function useColorImage(settings: AnalysisSettings) {
     }
     const timer = setTimeout(() => {
       try {
-        worker = new Worker(
-          new URL('../../lib/color/analysis.worker.ts', import.meta.url),
-          { type: 'module' }
-        )
+        worker = createAnalysisWorker()
         worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
           finish(event.data)
         }
