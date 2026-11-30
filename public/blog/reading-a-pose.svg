@@ -1,0 +1,67 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 750' fill='none'>
+  <rect width='1200' height='750' fill='#fafaf9' />
+  <g stroke='#17181a' stroke-opacity='0.06' stroke-width='1'>
+    <line x1='240' y1='0' x2='240' y2='750' />
+    <line x1='480' y1='0' x2='480' y2='750' />
+    <line x1='720' y1='0' x2='720' y2='750' />
+    <line x1='960' y1='0' x2='960' y2='750' />
+    <line x1='0' y1='187.5' x2='1200' y2='187.5' />
+    <line x1='0' y1='375' x2='1200' y2='375' />
+    <line x1='0' y1='562.5' x2='1200' y2='562.5' />
+  </g>
+
+  <g stroke='#17181a' stroke-linecap='round' stroke-linejoin='round'>
+    <!-- Ground baseline -->
+    <line x1='280' y1='566' x2='920' y2='566' stroke-opacity='0.18' stroke-width='2' stroke-dasharray='6 6' />
+
+    <!-- Chair / stool wireframe -->
+    <rect x='468' y='412' width='254' height='154' rx='10' stroke-opacity='0.22' stroke-width='2.2' fill='#ffffff' fill-opacity='0.75' />
+    <line x1='468' y1='436' x2='722' y2='436' stroke-opacity='0.14' stroke-width='1.5' />
+
+    <!-- Shoulder orientation guide -->
+    <line x1='488' y1='292' x2='736' y2='266' stroke-opacity='0.24' stroke-width='1.5' stroke-dasharray='5 5' />
+
+    <!-- Mannequin figure (side-seated pose) -->
+    <circle cx='594' cy='218' r='34' stroke-width='3' fill='#ffffff' />
+    <!-- Subtle chin direction cue -->
+    <path d='M584 226 L594 233 L604 226' stroke-opacity='0.35' stroke-width='2' />
+
+    <!-- Neck & torso -->
+    <line x1='594' y1='252' x2='592' y2='282' stroke-width='3' />
+    <path d='M544 288 L644 277' stroke-width='4.2' />
+    <path d='M592 282 L584 412' stroke-width='3.2' />
+
+    <!-- Supporting left arm -> chair edge -->
+    <path d='M544 288 L508 354 L498 412' stroke-width='3.2' />
+    <circle cx='498' cy='412' r='8.5' fill='#17181a' stroke='none' />
+    <circle cx='498' cy='412' r='16' stroke-opacity='0.26' stroke-width='1.8' />
+
+    <!-- Back leg (occluded by front knee) -->
+    <path d='M584 412 L528 456 L548 566' stroke-width='3' stroke-opacity='0.52' />
+
+    <!-- Front leg & knee (foreground) -->
+    <path d='M584 412 L674 440 L660 566' stroke-width='3.4' />
+    <circle cx='674' cy='440' r='15' stroke-opacity='0.24' stroke-width='1.8' stroke-dasharray='4 4' />
+
+    <!-- Right arm resting on knee -->
+    <path d='M644 277 L668 352 L636 426' stroke-width='3.2' />
+    <circle cx='636' cy='426' r='5' fill='#ffffff' stroke-width='2.6' />
+
+    <!-- Callout connectors -->
+    <path d='M482 412 L420 412' stroke-opacity='0.35' stroke-width='1.5' />
+    <path d='M690 271 L760 271' stroke-opacity='0.35' stroke-width='1.5' />
+    <path d='M690 440 L760 440' stroke-opacity='0.35' stroke-width='1.5' />
+  </g>
+
+  <!-- Minimal Chinese studio annotations -->
+  <g fill='#17181a' font-family='Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'>
+    <text x='408' y='406' text-anchor='end' font-size='18' font-weight='600'>支点</text>
+    <text x='408' y='429' text-anchor='end' font-size='13' fill='#6f6e68'>左手撑椅沿承重</text>
+
+    <text x='774' y='265' font-size='18' font-weight='600'>肩线</text>
+    <text x='774' y='288' font-size='13' fill='#6f6e68'>躯干朝右 · 脸转向镜头</text>
+
+    <text x='774' y='434' font-size='18' font-weight='600'>遮挡</text>
+    <text x='774' y='457' font-size='13' fill='#6f6e68'>前景膝盖与手腕层次</text>
+  </g>
+</svg>
