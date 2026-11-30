@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import type { BlogPost } from '@/lib/blog'
 import { blogCategories, blogPosts, validateBlogSearch } from '@/lib/blog'
+import { cn } from '@/lib/utils'
 
 const description = '关于人物写真、姿势参考与色彩的创作笔记。'
 
@@ -24,14 +25,14 @@ export const Route = createFileRoute('/blog/')({
 function FeaturedPostCard({ post }: { post: BlogPost }) {
   return (
     <Link
-      className='bg-card ring-foreground/8 can-hover:hover:ring-foreground/20 can-hover:hover:-translate-y-0.5 group grid gap-6 rounded-3xl p-4 ring-1 transition duration-200 sm:p-5 lg:grid-cols-[1.15fr_1fr] lg:items-stretch'
+      className='bg-background text-foreground ring-border group grid gap-6 rounded-3xl p-4 ring-1 sm:p-5 lg:grid-cols-[1.15fr_1fr] lg:items-stretch'
       params={{ slug: post.slug }}
       to='/blog/$slug'
     >
       <BlogCover
         aspectRatio={16 / 10}
         category={post.category}
-        className='aspect-16/10 rounded-2xl'
+        className='aspect-16/10 rounded-2xl ring-0'
         cover={post.cover}
         coverAlt={post.coverAlt}
         priority
@@ -41,9 +42,9 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
       <div className='flex flex-col justify-between gap-6 py-1 sm:px-1'>
         <div className='space-y-3'>
           <div className='text-muted-foreground flex flex-wrap items-center gap-2 text-xs'>
-            <Badge variant='secondary'>
+            <span className='leading-5 font-medium'>
               {post.category ? `精选 · ${post.category}` : '精选'}
-            </Badge>
+            </span>
             {post.readingTime ? <span>{post.readingTime}</span> : null}
           </div>
           <h2 className='font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
@@ -60,7 +61,12 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
           >
             {post.date}
           </time>
-          <span className={buttonVariants({ size: 'sm' })}>
+          <span
+            className={cn(
+              buttonVariants({ size: 'sm', variant: 'link' }),
+              'border-border text-foreground can-hover:group-hover:underline group-focus-visible:underline'
+            )}
+          >
             阅读全文
             <ArrowRightIcon
               aria-hidden
