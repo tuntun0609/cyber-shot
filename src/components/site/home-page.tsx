@@ -13,6 +13,7 @@ import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import type { HomeSection } from '@/lib/catalog/home.functions'
+import { itemImageAlt } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 
 interface HomeData {
@@ -69,7 +70,7 @@ function EntryCard({
               key={item.id}
             >
               <ItemImage
-                alt={item.name}
+                alt={itemImageAlt(item)}
                 aspectRatio={ratio}
                 className={cn(
                   item.category === 'pose'

@@ -55,7 +55,11 @@ import {
   writeFilters,
 } from '@/lib/catalog/search'
 import type { BrowseCategory, ItemView } from '@/lib/catalog/view'
-import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
+import {
+  CATEGORY_LABELS,
+  GENDER_LABELS,
+  itemImageAlt,
+} from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import { CopyButton } from './copy-button'
 import { HairLengthIcon } from './hair-length-icon'
@@ -326,7 +330,7 @@ function ItemCard({ item, search }: { item: ItemView; search: CatalogSearch }) {
                 }}
               >
                 <ItemImage
-                  alt={item.name}
+                  alt={itemImageAlt(item)}
                   aspectRatio={thumbAspectRatio}
                   className='object-cover'
                   sizes='(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 768px) 28vw, (min-width: 640px) 33vw, 50vw'

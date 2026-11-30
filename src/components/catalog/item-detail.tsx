@@ -13,7 +13,11 @@ import {
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { ItemView } from '@/lib/catalog/view'
-import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
+import {
+  CATEGORY_LABELS,
+  GENDER_LABELS,
+  itemImageAlt,
+} from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
@@ -67,7 +71,7 @@ function ImagePanel({ item }: { item: ItemView }) {
         style={{ aspectRatio }}
       >
         <ItemImage
-          alt={kind.value === 'skeleton' ? `${item.name}骨架图` : item.name}
+          alt={itemImageAlt(item, kind.value)}
           aspectRatio={aspectRatio}
           fit='contain'
           priority
