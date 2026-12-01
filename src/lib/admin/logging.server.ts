@@ -1,4 +1,6 @@
 type AdminOperation =
+  | 'case.save'
+  | 'case.delete'
   | 'image.upload'
   | 'item.create'
   | 'item.update'

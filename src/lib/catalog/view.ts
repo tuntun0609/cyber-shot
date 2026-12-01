@@ -40,6 +40,23 @@ export interface ItemView {
   thumbSrc: string
 }
 
+export interface CaseView {
+  id: number
+  imageSrc: string
+  prompt: string | null
+}
+
+export const CASE_STATUS_LABELS = {
+  approved: '已通过',
+  pending: '待审核',
+  rejected: '未通过',
+} as const
+
+export interface AdminCaseView extends CaseView {
+  authorId: string | null
+  status: keyof typeof CASE_STATUS_LABELS
+}
+
 export function isCategory(value: string): value is Category {
   return (CATEGORY_ORDER as readonly string[]).includes(value)
 }

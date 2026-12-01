@@ -1,15 +1,17 @@
 import { useServerFn } from '@tanstack/react-start'
 import { ImageIcon } from 'lucide-react'
 import type { ChangeEvent } from 'react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { uploadImage } from '@/lib/admin/admin.functions'
+import { MAX_IMAGE_BYTES } from '@/lib/admin/schema'
 
 export interface UploadedImage {
   aspectRatio: number
   key: string
+  name: string
   src: string
 }
 
@@ -30,8 +32,73 @@ function readAspectRatio(file: File): Promise<number> {
 }
 
 // 选择文件后立即上传到 R2，并在浏览器里读出原图宽高比
+export function useImageUpload({
+  onBusyChange,
+  onUploaded,
+}: {
+  onBusyChange?: (busy: boolean) => void
+  onUploaded?: (image: UploadedImage) => void
+}) {
+  const [image, setImage] = useState<UploadedImage | undefined>(undefined)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const upload = useServerFn(uploadImage)
+
+  useEffect(
+    () => () => {
+      if (image) {
+        URL.revokeObjectURL(image.src)
+      }
+    },
+    [image]
+  )
+
+  const handleChange = useCallback(
+    async ({ currentTarget }: ChangeEvent<HTMLInputElement>) => {
+      const file = currentTarget.files?.[0]
+      if (!file) {
+        return
+      }
+      setBusy(true)
+      setError('')
+      onBusyChange?.(true)
+      try {
+        if (!file.size || file.size > MAX_IMAGE_BYTES) {
+          throw new Error('图片大小需在 10 MB 以内')
+        }
+        const aspectRatio = await readAspectRatio(file)
+        const body = new FormData()
+        body.set('file', file)
+        const uploaded = await upload({ data: body })
+        if (!uploaded) {
+          throw new Error('未能上传图片，请重试')
+        }
+        const result = {
+          aspectRatio,
+          key: uploaded.key,
+          name: file.name,
+          src: URL.createObjectURL(file),
+        }
+        setImage(result)
+        onUploaded?.(result)
+      } catch (cause) {
+        currentTarget.value = ''
+        const message = cause instanceof Error ? cause.message : '上传失败'
+        setError(message)
+        toast.error(message)
+      } finally {
+        setBusy(false)
+        onBusyChange?.(false)
+      }
+    },
+    [onBusyChange, onUploaded, upload]
+  )
+
+  return { busy, error, handleChange, image }
+}
+
 export function ImageField({
-  aspectRatio: currentAspectRatio,
+  aspectRatio,
   currentSrc,
   id,
   label,
@@ -43,55 +110,14 @@ export function ImageField({
   label: string
   onUploaded: (image: UploadedImage) => void
 }) {
-  const [preview, setPreview] = useState<string>()
-  const [previewAspectRatio, setPreviewAspectRatio] = useState<
-    number | undefined
-  >()
-  const [busy, setBusy] = useState(false)
-  const upload = useServerFn(uploadImage)
-
-  const handleFile = useCallback(
-    async (file: File | undefined) => {
-      if (!file) {
-        return
-      }
-      setBusy(true)
-      try {
-        const aspectRatio = await readAspectRatio(file)
-        const body = new FormData()
-        body.set('file', file)
-        const uploaded = await upload({ data: body })
-        if (!uploaded) {
-          return
-        }
-        const { key } = uploaded
-        const previewUrl = URL.createObjectURL(file)
-        setPreview(previewUrl)
-        setPreviewAspectRatio(aspectRatio)
-        onUploaded({ aspectRatio, key, src: previewUrl })
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : '上传失败')
-      } finally {
-        setBusy(false)
-      }
-    },
-    [onUploaded, upload]
-  )
-
-  const handleChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) =>
-      handleFile(event.target.files?.[0]),
-    [handleFile]
-  )
-
-  const src = preview || currentSrc
-  const displayAspectRatio = previewAspectRatio ?? currentAspectRatio
+  const { busy, handleChange, image } = useImageUpload({ onUploaded })
+  const src = image?.src ?? currentSrc
   return (
     <div className='grid w-full max-w-80 gap-2'>
       <Label htmlFor={id}>{label}</Label>
       <div
         className='bg-muted ring-foreground/8 dark:ring-foreground/10 flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl ring-1'
-        style={{ aspectRatio: displayAspectRatio }}
+        style={{ aspectRatio: image?.aspectRatio ?? aspectRatio }}
       >
         {src ? (
           <img

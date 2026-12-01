@@ -1,8 +1,10 @@
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { getDb } from '../../db/client'
 import { getAllViews, getItem, toView } from '.'
-import { isCategory } from './view'
+import { getItemCases } from './cases.server'
+import { isBrowseCategory, isCategory } from './view'
 
 export const loadCatalog = createServerFn().handler(() => getAllViews())
 
@@ -27,5 +29,8 @@ export const loadCatalogItem = createServerFn()
     if (!item) {
       throw notFound()
     }
-    return toView(item)
+    const cases = isBrowseCategory(item.category)
+      ? await getItemCases(await getDb(), item.id)
+      : []
+    return { ...toView(item), cases }
   })

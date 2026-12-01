@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { CaseGallery } from '@/components/catalog/case-gallery'
 import { ItemDetail } from '@/components/catalog/item-detail'
 import { SiteHeader } from '@/components/site/site-header'
 import {
@@ -29,7 +30,6 @@ export const Route = createFileRoute('/$category/$id')({
       : [],
   }),
   loader: loadDetail,
-  staleTime: Number.POSITIVE_INFINITY,
 })
 
 function ItemPage() {
@@ -60,7 +60,10 @@ function ItemPage() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <ItemDetail item={item} />
+        <div className='grid gap-6 md:gap-8'>
+          <ItemDetail item={item} />
+          <CaseGallery cases={item.cases} name={item.name} />
+        </div>
       </main>
     </>
   )

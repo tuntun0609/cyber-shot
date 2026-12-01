@@ -50,7 +50,7 @@ describe('后台服务端鉴权', () => {
   test('只有当前 publicMetadata 中的 admin 角色被允许', async () => {
     session.userId = 'user_admin'
     user.publicMetadata = { role: 'admin' }
-    await expect(requireAdmin()).resolves.toBeUndefined()
+    await expect(requireAdmin()).resolves.toBe('user_admin')
   })
 
   test.each(['editor', 'Admin', '', null, ['admin']].map((role) => ({ role })))(
@@ -65,7 +65,7 @@ describe('后台服务端鉴权', () => {
   test('同一会话撤销角色后，下次检查立即拒绝', async () => {
     session.userId = 'user_admin'
     user.publicMetadata = { role: 'admin' }
-    await expect(requireAdmin()).resolves.toBeUndefined()
+    await expect(requireAdmin()).resolves.toBe('user_admin')
     user.publicMetadata = {}
     await expect(requireAdmin()).rejects.toMatchObject({
       options: { href: ADMIN_FORBIDDEN_HREF },

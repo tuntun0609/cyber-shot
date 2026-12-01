@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { DownloadIcon, TriangleAlertIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useCallback, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -155,7 +156,13 @@ function PromptCard({ item }: { item: ItemView }) {
   )
 }
 
-export function ItemDetail({ item }: { item: ItemView }) {
+export function ItemDetail({
+  children,
+  item,
+}: {
+  children?: ReactNode
+  item: ItemView
+}) {
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} />
@@ -205,6 +212,7 @@ export function ItemDetail({ item }: { item: ItemView }) {
         ) : null}
 
         <PromptCard item={item} />
+        {children}
       </div>
     </div>
   )

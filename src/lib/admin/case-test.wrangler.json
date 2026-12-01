@@ -1,0 +1,12 @@
+{
+  "name": "catalog-case-test",
+  "compatibility_date": "2026-11-01",
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "catalog-case-test" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "catalog-case-test",
+      "database_id": "00000000-0000-0000-0000-000000000001"
+    }
+  ]
+}

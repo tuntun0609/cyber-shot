@@ -1,8 +1,11 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { ImagesIcon } from 'lucide-react'
+import { CaseManager } from '@/components/admin/case-manager'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
+import { buttonVariants } from '@/components/ui/button'
 import { loadAdminItem, loadAdminItems } from '@/lib/admin/admin.functions'
-import { CATEGORY_LABELS } from '@/lib/catalog/view'
+import { CATEGORY_LABELS, isBrowseCategory } from '@/lib/catalog/view'
 
 export const Route = createFileRoute('/admin/$category/$id')({
   component: EditItemPage,
@@ -27,6 +30,14 @@ function EditItemPage() {
   return (
     <div className='grid gap-6'>
       <AdminPageHeader
+        actions={
+          isBrowseCategory(item.category) && (
+            <a className={buttonVariants({ variant: 'outline' })} href='#cases'>
+              <ImagesIcon aria-hidden='true' data-icon='inline-start' />
+              管理成图案例
+            </a>
+          )
+        }
         backTo={{
           category: item.category,
           label: `返回${CATEGORY_LABELS[item.category]}列表`,
@@ -43,7 +54,15 @@ function EditItemPage() {
         initial={item}
         key={`${item.id}-${item.name}`}
         tagSuggestions={tagSuggestions}
-      />
+      >
+        {isBrowseCategory(item.category) && (
+          <CaseManager
+            cases={item.cases}
+            imageBaseUrl={item.imageBaseUrl}
+            itemId={item.id}
+          />
+        )}
+      </ItemForm>
     </div>
   )
 }

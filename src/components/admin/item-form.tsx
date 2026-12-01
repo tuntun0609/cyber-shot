@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { PlusIcon } from 'lucide-react'
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { UploadedImage } from '@/components/admin/image-field'
@@ -96,10 +96,12 @@ function getSkeletonStatus({
 // initial 存在时为编辑模式（类别不可改），否则为新增
 export function ItemForm({
   category,
+  children,
   initial,
   tagSuggestions,
 }: {
   category: Category
+  children?: ReactNode
   initial?: ItemView
   tagSuggestions: string[]
 }) {
@@ -337,6 +339,7 @@ export function ItemForm({
             </div>
           </CardContent>
         </Card>
+        {children}
       </div>
       <div className='grid min-w-0 gap-5 xl:sticky xl:top-6 xl:max-h-[calc(100svh-3rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1'>
         <Card>

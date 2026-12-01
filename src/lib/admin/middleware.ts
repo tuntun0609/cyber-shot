@@ -6,7 +6,7 @@ import { requireAdmin } from './auth.server'
 export const adminMiddleware = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
     setResponseHeader('Cache-Control', 'private, no-store')
-    await requireAdmin()
-    return next()
+    const adminUserId = await requireAdmin()
+    return next({ context: { adminUserId } })
   }
 )

@@ -6,6 +6,7 @@ import {
   real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 
 export const catalogItems = sqliteTable(
@@ -69,3 +70,33 @@ export const catalogItems = sqliteTable(
 )
 
 export type CatalogRow = typeof catalogItems.$inferSelect
+
+export const catalogCases = sqliteTable(
+  'catalog_cases',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => catalogItems.id, { onDelete: 'cascade' }),
+    // 旧案例没有记录作者；新案例由服务端填入已验证的 Clerk userId。
+    authorId: text('author_id'),
+    image: text('image').notNull(),
+    prompt: text('prompt'),
+    status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+      .notNull()
+      .default('pending'),
+    reviewedBy: text('reviewed_by'),
+    reviewedAt: integer('reviewed_at', { mode: 'timestamp_ms' }),
+  },
+  (table) => [
+    index('catalog_cases_item_idx').on(table.itemId),
+    uniqueIndex('catalog_cases_image_item_unique').on(
+      table.image,
+      table.itemId
+    ),
+    check(
+      'catalog_cases_status_check',
+      sql`${table.status} IN ('pending','approved','rejected')`
+    ),
+  ]
+)

@@ -1,8 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { getBucket, getDb } from '../../db/client'
-import { catalogItems } from '../../db/schema'
+import { catalogCases, catalogItems } from '../../db/schema'
 import { getAllViews, toView } from '../catalog'
+import { getAdminItemCases } from '../catalog/cases.server'
+import { isBrowseCategory } from '../catalog/view'
+import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
 import { logAdminOperation, serializeError } from './logging.server'
 import { adminMiddleware } from './middleware'
@@ -36,7 +39,17 @@ async function deleteObjects(
     return
   }
   try {
-    await (await getBucket()).delete(stale)
+    // 已上传的素材图也可能被管理员作为成图案例引用。
+    const db = await getDb()
+    const shared = await db
+      .select({ image: catalogCases.image })
+      .from(catalogCases)
+      .where(inArray(catalogCases.image, stale))
+    const protectedKeys = new Set(shared.map((entry) => entry.image))
+    const unused = stale.filter((key) => !protectedKeys.has(key))
+    if (unused.length) {
+      await (await getBucket()).delete(unused)
+    }
   } catch (error) {
     console.warn({
       error: serializeError(error),
@@ -64,7 +77,10 @@ export const loadAdminItem = createServerFn()
     if (!row) {
       throw new Error('素材不存在')
     }
-    return toView(row)
+    const cases = isBrowseCategory(row.category)
+      ? await getAdminItemCases(db, id)
+      : []
+    return { ...toView(row), cases, imageBaseUrl: getEnv().IMAGE_BASE_URL }
   })
 
 export const uploadImage = createServerFn({ method: 'POST' })

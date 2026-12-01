@@ -1,0 +1,281 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "d2ec311b-b5b0-4fed-8d00-0b3c27cceddc",
+  "prevId": "b7938081-77e1-4ace-93a5-f5a50802d647",
+  "tables": {
+    "catalog_cases": {
+      "name": "catalog_cases",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "reviewed_by": {
+          "name": "reviewed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "catalog_cases_item_idx": {
+          "name": "catalog_cases_item_idx",
+          "columns": ["item_id"],
+          "isUnique": false
+        },
+        "catalog_cases_image_item_unique": {
+          "name": "catalog_cases_image_item_unique",
+          "columns": ["image", "item_id"],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "catalog_cases_item_id_catalog_items_id_fk": {
+          "name": "catalog_cases_item_id_catalog_items_id_fk",
+          "tableFrom": "catalog_cases",
+          "tableTo": "catalog_items",
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "catalog_cases_status_check": {
+          "name": "catalog_cases_status_check",
+          "value": "\"catalog_cases\".\"status\" IN ('pending','approved','rejected')"
+        }
+      }
+    },
+    "catalog_items": {
+      "name": "catalog_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prompt_en": {
+          "name": "prompt_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prompt_zh": {
+          "name": "prompt_zh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tags": {
+          "name": "tags",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "gender": {
+          "name": "gender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "thumb": {
+          "name": "thumb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image_aspect_ratio": {
+          "name": "image_aspect_ratio",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "thumb_aspect_ratio": {
+          "name": "thumb_aspect_ratio",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "skeleton": {
+          "name": "skeleton",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deprecated": {
+          "name": "deprecated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "0"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "0"
+        }
+      },
+      "indexes": {
+        "catalog_items_category_idx": {
+          "name": "catalog_items_category_idx",
+          "columns": ["category", "deprecated"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "catalog_items_category_check": {
+          "name": "catalog_items_category_check",
+          "value": "\"catalog_items\".\"category\" IN ('hair','body','pose')"
+        },
+        "catalog_items_gender_check": {
+          "name": "catalog_items_gender_check",
+          "value": "\"catalog_items\".\"gender\" IN ('female','male','any')"
+        },
+        "catalog_items_name_check": {
+          "name": "catalog_items_name_check",
+          "value": "length(\"catalog_items\".\"name\") > 0"
+        },
+        "catalog_items_prompt_en_check": {
+          "name": "catalog_items_prompt_en_check",
+          "value": "length(\"catalog_items\".\"prompt_en\") > 0"
+        },
+        "catalog_items_prompt_zh_check": {
+          "name": "catalog_items_prompt_zh_check",
+          "value": "length(\"catalog_items\".\"prompt_zh\") > 0"
+        },
+        "catalog_items_tags_check": {
+          "name": "catalog_items_tags_check",
+          "value": "json_valid(\"catalog_items\".\"tags\")"
+        },
+        "catalog_items_image_check": {
+          "name": "catalog_items_image_check",
+          "value": "length(\"catalog_items\".\"image\") > 0"
+        },
+        "catalog_items_thumb_check": {
+          "name": "catalog_items_thumb_check",
+          "value": "length(\"catalog_items\".\"thumb\") > 0"
+        },
+        "catalog_items_image_ratio_check": {
+          "name": "catalog_items_image_ratio_check",
+          "value": "\"catalog_items\".\"image_aspect_ratio\" IS NULL OR \"catalog_items\".\"image_aspect_ratio\" > 0"
+        },
+        "catalog_items_thumb_ratio_check": {
+          "name": "catalog_items_thumb_ratio_check",
+          "value": "\"catalog_items\".\"thumb_aspect_ratio\" IS NULL OR \"catalog_items\".\"thumb_aspect_ratio\" > 0"
+        },
+        "catalog_items_skeleton_check": {
+          "name": "catalog_items_skeleton_check",
+          "value": "\"catalog_items\".\"skeleton\" IS NULL OR \"catalog_items\".\"category\" = 'pose'"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
