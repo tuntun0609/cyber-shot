@@ -1,12 +1,24 @@
-import { ExpandIcon } from 'lucide-react'
+import {
+  ChevronUpIcon,
+  ExpandIcon,
+  TextAlignStartIcon,
+  XIcon,
+} from 'lucide-react'
 import { Masonry, ResponsiveMasonry } from 'react-responsive-masonry'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import type { CaseView } from '@/lib/catalog/view'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
@@ -20,28 +32,76 @@ interface CasePreviewProps {
   label: string
 }
 
+function CasePromptBar({ prompt }: { prompt: string }) {
+  return (
+    <footer className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-3 sm:px-6'>
+      <Popover>
+        <PopoverTrigger render={<Button size='lg' variant='secondary' />}>
+          <TextAlignStartIcon aria-hidden='true' className='hidden sm:block' />
+          提示词
+          <ChevronUpIcon
+            aria-hidden='true'
+            className='size-3.5 transition-transform group-aria-expanded/button:rotate-180'
+          />
+        </PopoverTrigger>
+        <PopoverContent
+          align='start'
+          aria-label='完整提示词'
+          className='max-h-[min(24rem,50svh,var(--available-height))] w-[min(24rem,calc(100vw-3rem))] max-w-(--available-width) space-y-2 overflow-y-auto overscroll-contain'
+          side='top'
+          sideOffset={10}
+        >
+          <h3 className='text-sm font-semibold'>完整提示词</h3>
+          <p className='leading-relaxed wrap-anywhere whitespace-pre-wrap select-text'>
+            {prompt}
+          </p>
+        </PopoverContent>
+      </Popover>
+      <CopyButton
+        label='复制完整提示词'
+        size='lg'
+        text={prompt}
+        variant='default'
+      />
+    </footer>
+  )
+}
+
 function CasePreview({ entry, label }: CasePreviewProps) {
   return (
-    <DialogContent className='max-h-[92svh] overflow-y-auto overscroll-contain sm:max-w-4xl'>
-      <DialogTitle className='pr-8'>{label}</DialogTitle>
-      <img
-        alt={label}
-        className='mx-auto h-auto max-h-[72svh] w-auto max-w-full rounded-xl object-contain'
-        height={960}
-        src={entry.imageSrc}
-        width={768}
-      />
-      {entry.prompt ? (
-        <div className='grid min-w-0 gap-3'>
-          <div className='flex flex-wrap items-center justify-between gap-2'>
-            <h3 className='font-semibold'>完整提示词</h3>
-            <CopyButton label='复制完整提示词' size='sm' text={entry.prompt} />
-          </div>
-          <p className='leading-relaxed break-words whitespace-pre-wrap'>
-            {entry.prompt}
+    <DialogContent
+      className='bg-background text-foreground flex h-[min(90svh,52rem)] w-[min(60rem,94vw)] flex-col gap-0 overflow-hidden p-0 sm:max-w-none'
+      showCloseButton={false}
+    >
+      <header className='flex shrink-0 items-start justify-between gap-4 px-4 pt-4 sm:px-6 sm:pt-5'>
+        <div className='min-w-0 space-y-1'>
+          <p
+            aria-hidden='true'
+            className='text-muted-foreground text-[10px] font-semibold tracking-[0.16em]'
+          >
+            LIGHTBOX
           </p>
+          <DialogTitle className='line-clamp-2 leading-snug font-semibold sm:text-lg'>
+            {label}
+          </DialogTitle>
         </div>
-      ) : null}
+        <DialogClose
+          aria-label='关闭成图预览'
+          render={<Button size='icon' variant='secondary' />}
+        >
+          <XIcon aria-hidden='true' />
+        </DialogClose>
+      </header>
+      <div className='min-h-0 flex-1 px-4 py-3 sm:px-6 sm:py-4'>
+        <img
+          alt={label}
+          className='block size-full object-contain'
+          height={960}
+          src={entry.imageSrc}
+          width={768}
+        />
+      </div>
+      {entry.prompt?.trim() ? <CasePromptBar prompt={entry.prompt} /> : null}
     </DialogContent>
   )
 }
