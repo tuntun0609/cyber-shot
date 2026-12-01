@@ -12,14 +12,13 @@ import {
   SlidersHorizontalIcon,
   XIcon,
 } from 'lucide-react'
-import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { SiteHeader } from '@/components/site/site-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { SearchInput } from '@/components/ui/search-input'
 import {
   Sheet,
   SheetContent,
@@ -527,14 +526,13 @@ export function CatalogBrowser({
   const isHair = category === 'hair'
 
   const update = useCallback(
-    (patch: (prev: Filters) => Filters) => {
+    (patch: (prev: Filters) => Filters) =>
       navigate({
         replace: true,
         resetScroll: false,
         search: (previous) => writeFilters(patch(readFilters(previous))),
         to: CATEGORY_PATHS[category],
-      })
-    },
+      }),
     [category, navigate]
   )
 
@@ -673,24 +671,10 @@ export function CatalogBrowser({
     [update]
   )
   const handleQuery = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const { value } = event.target
-      update((prev) => ({ ...prev, query: value }))
-    },
+    (text: string) => update((prev) => ({ ...prev, query: text })),
     [update]
   )
-  const clearQuery = useCallback(
-    () => update((prev) => ({ ...prev, query: '' })),
-    [update]
-  )
-  const handleQueryKey = useCallback(
-    (event: ReactKeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Escape') {
-        clearQuery()
-      }
-    },
-    [clearQuery]
-  )
+  const clearQuery = useCallback(() => handleQuery(''), [handleQuery])
   const clearGender = useCallback(
     () => update((prev) => ({ ...prev, gender: 'all' })),
     [update]
@@ -814,13 +798,13 @@ export function CatalogBrowser({
 
           <div className='relative order-3 min-w-0 flex-1 basis-full md:order-0 md:max-w-md md:basis-auto'>
             <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2' />
-            <Input
+            <SearchInput
               aria-label='搜索素材'
               className='h-10 pr-10 pl-9'
-              onChange={handleQuery}
-              onKeyDown={handleQueryKey}
+              clearOnEscape
+              key={category}
+              onSearch={handleQuery}
               placeholder={searchPlaceholder}
-              type='search'
               value={query}
             />
             {query ? (

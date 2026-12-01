@@ -7,7 +7,6 @@ import {
   PlusIcon,
   SearchIcon,
 } from 'lucide-react'
-import type { ChangeEvent } from 'react'
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/page-header'
@@ -15,7 +14,7 @@ import { ItemImage } from '@/components/catalog/item-image'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { SearchInput } from '@/components/ui/search-input'
 import {
   Select,
   SelectContent,
@@ -129,8 +128,7 @@ function AdminCatalogList() {
     [navigate]
   )
   const handleQuery = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) =>
-      update({ q: event.target.value || undefined }),
+    (query: string) => update({ q: query || undefined }),
     [update]
   )
   const handleGender = useCallback(
@@ -191,11 +189,12 @@ function AdminCatalogList() {
       <div className='flex flex-wrap items-center gap-2'>
         <div className='relative w-full sm:w-64'>
           <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
-          <Input
+          <SearchInput
+            aria-label='搜索素材'
             className='pl-8'
-            onChange={handleQuery}
+            key={category}
+            onSearch={handleQuery}
             placeholder='搜索名称、提示词、标签'
-            type='search'
             value={search.q ?? ''}
           />
         </div>

@@ -1,4 +1,3 @@
-import type { ChangeEvent } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 import { ItemImage } from '@/components/catalog/item-image'
 import {
@@ -8,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { SearchInput } from '@/components/ui/search-input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { GenderFilter } from '@/lib/catalog/search'
 import { isGenderFilter, matchesQueryWords } from '@/lib/catalog/search'
@@ -90,11 +89,6 @@ export function CatalogPicker({
     [gender, items, query]
   )
 
-  const handleQuery = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) =>
-      setQuery(event.currentTarget.value),
-    []
-  )
   const handleGender = useCallback((value: string[]) => {
     const [next] = value
     setGender(isGenderFilter(next) ? next : 'all')
@@ -118,12 +112,11 @@ export function CatalogPicker({
           </DialogDescription>
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
-          <Input
+          <SearchInput
             aria-label={`搜索${label}`}
             className='max-w-xs'
-            onChange={handleQuery}
+            onSearch={setQuery}
             placeholder='按名称或标签搜索'
-            type='search'
             value={query}
           />
           <ToggleGroup
