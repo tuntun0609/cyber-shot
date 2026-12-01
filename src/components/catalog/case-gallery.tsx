@@ -1,5 +1,4 @@
 import { ExpandIcon } from 'lucide-react'
-import type { MasonryProps } from 'react-responsive-masonry'
 import { Masonry, ResponsiveMasonry } from 'react-responsive-masonry'
 import {
   Dialog,
@@ -11,32 +10,13 @@ import type { CaseView } from '@/lib/catalog/view'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
 
+// 与网格的容器查询一致：CSS 从首帧确定列宽，JS 测量后只负责分配图片。
 const CASE_COLUMNS = { 0: 2, 576: 3, 960: 4 }
 const THUMB_WIDTHS = [160, 240, 320, 480, 640, 960, 1280]
 
 interface CasePreviewProps {
   entry: CaseView
   label: string
-}
-
-// ResponsiveMasonry 注入列数；用网格保留空列，避免单张案例被拉到整页宽。
-function CaseColumns({
-  children,
-  columnsCount = 2,
-}: Pick<MasonryProps, 'children' | 'columnsCount'>) {
-  return (
-    <Masonry
-      columnsCount={columnsCount}
-      gutter='0.75rem'
-      itemStyle={{ width: 'auto' }}
-      style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${columnsCount}, minmax(0, 1fr))`,
-      }}
-    >
-      {children}
-    </Masonry>
-  )
 }
 
 function CasePreview({ entry, label }: CasePreviewProps) {
@@ -77,8 +57,16 @@ export function CaseGallery({
   }
 
   const thumbnails = (
-    <ResponsiveMasonry columnsCountBreakPoints={CASE_COLUMNS}>
-      <CaseColumns>
+    <ResponsiveMasonry
+      className='@container'
+      columnsCountBreakPoints={CASE_COLUMNS}
+    >
+      <Masonry
+        className='grid-cols-2 [@container_(width>576px)]:grid-cols-3 [@container_(width>960px)]:grid-cols-4'
+        gutter='0.75rem'
+        itemStyle={{ width: 'auto' }}
+        style={{ display: 'grid' }}
+      >
         {cases.map((entry, index) => {
           const label = `${name} · 成图 ${index + 1}`
           return (
@@ -104,7 +92,7 @@ export function CaseGallery({
             </DialogTrigger>
           )
         })}
-      </CaseColumns>
+      </Masonry>
     </ResponsiveMasonry>
   )
 
