@@ -18,6 +18,7 @@ function getDomain(src: string): string | null {
 export function ItemImage({
   alt,
   aspectRatio,
+  breakpoints,
   className,
   fit = 'cover',
   priority,
@@ -25,7 +26,8 @@ export function ItemImage({
   src,
 }: {
   alt: string
-  aspectRatio: number
+  aspectRatio?: number
+  breakpoints?: number[]
   className?: string
   fit?: 'contain' | 'cover'
   priority?: boolean
@@ -37,9 +39,13 @@ export function ItemImage({
   const handleError = useCallback(() => setFailed(true), [])
   const domain = getDomain(src)
   const height = 1000
+  const framed = aspectRatio !== undefined
+  // 自然高度模式只在图片未加载时预留空间，加载后由原图比例撑开。
   const imageClassName = cn(
-    'absolute inset-0 size-full',
-    fit === 'contain' ? 'object-contain' : 'object-cover',
+    framed
+      ? 'absolute inset-0 size-full'
+      : 'block aspect-[auto_4/5] h-auto w-full',
+    framed && (fit === 'contain' ? 'object-contain' : 'object-cover'),
     className
   )
 
@@ -50,10 +56,10 @@ export function ItemImage({
         className={imageClassName}
         decoding='async'
         fetchPriority={priority ? 'high' : undefined}
-        height={height}
+        height={framed ? height : undefined}
         loading={priority ? 'eager' : 'lazy'}
         src={src}
-        width={Math.round(aspectRatio * height)}
+        width={framed ? Math.round(aspectRatio * height) : undefined}
       />
     )
   }
@@ -61,10 +67,11 @@ export function ItemImage({
   return (
     <Image
       alt={alt}
+      breakpoints={breakpoints}
       className={imageClassName}
       decoding='async'
       fetchPriority={priority ? 'high' : undefined}
-      height={height}
+      height={framed ? height : undefined}
       layout='fullWidth'
       loading={priority ? 'eager' : 'lazy'}
       onError={handleError}

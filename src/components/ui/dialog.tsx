@@ -7,7 +7,9 @@ import type * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+function Dialog<Payload = unknown>({
+  ...props
+}: DialogPrimitive.Root.Props<Payload>) {
   return <DialogPrimitive.Root data-slot='dialog' {...props} />
 }
 
