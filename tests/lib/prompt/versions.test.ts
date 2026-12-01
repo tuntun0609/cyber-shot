@@ -34,6 +34,7 @@ test('archives independent configurations without overwriting the existing draft
     state: createDefaultState(),
   }
   config.state.hair.itemId = 7
+  config.state.subject.choices.age = ['27.5']
   config.state.hair.extra = '耳侧留碎发'
   config.state.accessories.choices.items = ['glasses', 'rings']
   setSystemTime(new Date('2026-11-30T10:00:00Z'))
@@ -41,6 +42,7 @@ test('archives independent configurations without overwriting the existing draft
 
   config.format = 'text'
   config.lang = 'zh'
+  config.state.subject.choices.age = []
   config.state.hair.extra = '侧光'
   config.state.accessories.choices.items = []
   const draft = JSON.stringify(config)
@@ -58,6 +60,7 @@ test('archives independent configurations without overwriting the existing draft
     state: {
       accessories: { choices: { items: ['glasses', 'rings'] } },
       hair: { extra: '耳侧留碎发', itemId: 7 },
+      subject: { choices: { age: ['27.5'] } },
     },
   })
   expect(sanitizePromptConfig(newer.config, resolveItem)).toEqual(config)

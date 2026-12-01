@@ -1,8 +1,8 @@
 import type { Category, ItemView } from '@/lib/catalog/view'
 import type { PromptConfig, SectionState } from './build'
 import { cleanPromptText, createEmptyState, isRecord } from './build'
-import type { ChoiceField, Lang, PromptSection } from './fields'
-import { SECTIONS } from './fields'
+import type { Lang, PromptField, PromptSection } from './fields'
+import { readFieldNumber, SECTIONS } from './fields'
 
 type ImportItem = Pick<
   ItemView,
@@ -85,15 +85,28 @@ function restoreDescription(
   return []
 }
 
-function restoreChoices(
-  field: ChoiceField,
-  values: string[],
+function restoreField(
+  field: PromptField,
+  raw: unknown,
+  path: string,
   target: SectionState,
   languages: Set<Lang>
 ): string[] {
+  if (field.type === 'number') {
+    const number = readFieldNumber(field, raw)
+    if (number !== undefined) {
+      target.choices[field.key] = [String(number)]
+      return []
+    }
+    // 旧版年龄段是文字，保留在补充中，不推断为具体年龄。
+    if (typeof raw === 'string' && (!raw.trim() || Number.isNaN(Number(raw)))) {
+      return [raw.trim()].filter(Boolean)
+    }
+    throw new Error(`${path} 应为大于或等于 ${field.min} 的有限数值。`)
+  }
   const ids = new Set<string>()
   const unmatched: string[] = []
-  for (const value of values) {
+  for (const value of readValues(raw, path, !!field.multiple)) {
     const option = field.options.find(
       ({ text }) => text.zh === value || text.en === value
     )
@@ -125,14 +138,9 @@ function restoreBlock(
     }
     const path = `${section.jsonKey}.${key}`
     const field = section.fields.find((entry) => entry.key === key)
-    const values = readValues(
-      raw,
-      path,
-      field ? !!field.multiple : Array.isArray(raw)
-    )
     const unmatched = field
-      ? restoreChoices(field, values, target, context.languages)
-      : values
+      ? restoreField(field, raw, path, target, context.languages)
+      : readValues(raw, path, Array.isArray(raw))
     if (unmatched.length) {
       context.warnings.push(`${path}：${unmatched.join('、')} 已转为补充。`)
       extra.push(

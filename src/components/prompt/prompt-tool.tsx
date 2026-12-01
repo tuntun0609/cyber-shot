@@ -29,15 +29,16 @@ import {
   sanitizePromptConfig,
 } from '@/lib/prompt/build'
 import type {
-  ChoiceField,
   Lang,
+  PromptField,
   PromptSection,
   SectionKey,
 } from '@/lib/prompt/fields'
-import { SECTIONS } from '@/lib/prompt/fields'
+import { readFieldNumber, SECTIONS } from '@/lib/prompt/fields'
 import { PROMPT_DRAFT_KEY } from '@/lib/prompt/versions'
 import { CatalogPicker } from './catalog-picker'
 import { HairImageCopy } from './hair-image-copy'
+import { NumberFieldRow } from './number-field-row'
 import { PromptJsonImport } from './prompt-json-import'
 import { PromptVersions } from './prompt-versions'
 import { PromptWorkspace } from './prompt-workspace'
@@ -60,11 +61,17 @@ const FORMAT_OPTIONS: { label: string; value: PromptFormat }[] = [
 const SELECTED_CHIP =
   'aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary'
 
-function filledCount(state: SectionState): number {
-  const choices = Object.values(state.choices).reduce(
-    (sum, ids) => sum + ids.length,
-    0
-  )
+function filledCount(section: PromptSection, state: SectionState): number {
+  const choices = section.fields.reduce((sum, field) => {
+    const ids = state.choices[field.key] ?? []
+    if (
+      field.type === 'number' &&
+      readFieldNumber(field, ids[0]) === undefined
+    ) {
+      return sum
+    }
+    return sum + ids.length
+  }, 0)
   return (
     choices +
     (state.itemId === undefined ? 0 : 1) +
@@ -77,7 +84,7 @@ function FieldRow({
   onChange,
   value,
 }: {
-  field: ChoiceField
+  field: PromptField
   onChange: (key: string, value: string[]) => void
   value: string[]
 }) {
@@ -85,6 +92,15 @@ function FieldRow({
     (next: string[]) => onChange(field.key, next),
     [field.key, onChange]
   )
+  if (field.type === 'number') {
+    return (
+      <NumberFieldRow
+        field={field}
+        onChange={handleChange}
+        value={value[0] ?? ''}
+      />
+    )
+  }
   return (
     <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
       <span className='text-muted-foreground pt-1 text-sm'>
@@ -193,7 +209,7 @@ function SectionCard({
   state: SectionState
 }) {
   const key = section.key as SectionKey
-  const count = filledCount(state)
+  const count = filledCount(section, state)
   const handleField = useCallback(
     (fieldKey: string, value: string[]) =>
       onChange(key, (prev) => ({

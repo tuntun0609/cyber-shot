@@ -1,8 +1,9 @@
 import type { Category } from '@/lib/catalog/view'
-import type { ChoiceField, Lang, PromptSection, SectionKey } from './fields'
-import { SECTIONS } from './fields'
+import type { Lang, PromptField, PromptSection, SectionKey } from './fields'
+import { readFieldNumber, SECTIONS } from './fields'
 
 export type PromptFormat = 'text' | 'json'
+type FieldValue = number | string | string[]
 
 export interface SectionState {
   choices: Record<string, string[]>
@@ -49,7 +50,9 @@ function createInitialState(withDefaults: boolean): PromptState {
       choices: Object.fromEntries(
         section.fields.map((field) => [
           field.key,
-          withDefaults ? [...(field.defaultValue ?? [])] : [],
+          withDefaults && field.type !== 'number'
+            ? [...(field.defaultValue ?? [])]
+            : [],
         ])
       ),
       extra: '',
@@ -65,9 +68,13 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function sanitizeChoices(field: ChoiceField, raw: unknown): string[] {
+function sanitizeChoices(field: PromptField, raw: unknown): string[] {
   if (!Array.isArray(raw)) {
     return []
+  }
+  if (field.type === 'number') {
+    const number = readFieldNumber(field, raw[0])
+    return number === undefined ? [] : [String(number)]
   }
   const valid = raw.filter(
     (id): id is string =>
@@ -124,15 +131,19 @@ export function sanitizePromptConfig(
   }
 }
 
-function selectedTexts(
-  field: ChoiceField,
+function fieldValue(
+  field: PromptField,
   state: SectionState,
   lang: Lang
-): string[] {
+): FieldValue | undefined {
   const ids = state.choices[field.key] ?? []
-  return field.options
+  if (field.type === 'number') {
+    return readFieldNumber(field, ids[0])
+  }
+  const texts = field.options
     .filter((item) => ids.includes(item.id))
     .map((item) => item.text[lang])
+  return field.multiple && texts.length > 0 ? texts : texts[0]
 }
 
 function catalogText(
@@ -160,12 +171,15 @@ function sectionParts(
   const { list } = SYNTAX[lang]
   const parts = [catalogText(section, state, lang, resolveItem)]
   for (const field of section.fields) {
-    const texts = selectedTexts(field, state, lang)
-    if (texts.length > 0) {
-      const joined = texts.join(list)
-      parts.push(
-        field.template ? field.template[lang].replace('{v}', joined) : joined
-      )
+    const value = fieldValue(field, state, lang)
+    if (value !== undefined) {
+      const joined = Array.isArray(value) ? value.join(list) : String(value)
+      const singular =
+        value === 1 && field.type === 'number'
+          ? field.singularTemplate?.[lang]
+          : undefined
+      const template = singular ?? field.template?.[lang]
+      parts.push(template?.replace('{v}', joined) ?? joined)
     }
   }
   parts.push(cleanPromptText(state.extra))
@@ -198,18 +212,18 @@ export function buildJson(
   lang: Lang,
   resolveItem: ResolveItem
 ): string {
-  const result: Record<string, Record<string, string | string[]>> = {}
+  const result: Record<string, Record<string, FieldValue>> = {}
   for (const section of SECTIONS as readonly PromptSection[]) {
     const sectionState = state[section.key as SectionKey]
-    const block: Record<string, string | string[]> = {}
+    const block: Record<string, FieldValue> = {}
     const description = catalogText(section, sectionState, lang, resolveItem)
     if (description) {
       block.description = description
     }
     for (const field of section.fields) {
-      const texts = selectedTexts(field, sectionState, lang)
-      if (texts.length > 0) {
-        block[field.key] = field.multiple ? texts : texts[0]
+      const value = fieldValue(field, sectionState, lang)
+      if (value !== undefined) {
+        block[field.key] = value
       }
     }
     const notes = cleanPromptText(sectionState.extra)

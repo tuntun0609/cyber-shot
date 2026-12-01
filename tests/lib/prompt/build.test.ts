@@ -38,6 +38,7 @@ describe('buildText', () => {
   test('joins sections line by line in both languages', () => {
     const state = emptyState()
     state.subject.choices.gender = ['female']
+    state.subject.choices.age = ['23']
     state.expression.choices.gaze = ['camera']
     state.expression.choices.mouth = ['smile']
     state.reference.choices.image1 = ['identity']
@@ -46,7 +47,7 @@ describe('buildText', () => {
     expect(buildText(state, 'zh', resolveItem)).toBe(
       [
         '参考图：图 1 作为身份参考，图 2 作为姿势参考。',
-        '主体：女性。',
+        '主体：女性，23 岁。',
         '表情视线：眼睛看向镜头，嘴角自然上扬、不露齿。',
         '生成张数：一次生成 4 张图片。',
       ].join('\n')
@@ -54,11 +55,29 @@ describe('buildText', () => {
     expect(buildText(state, 'en', resolveItem)).toBe(
       [
         'Reference images: use Image 1 as the identity reference, use Image 2 as the pose reference.',
-        'Subject: female.',
+        'Subject: female, 23 years old.',
         'Expression & gaze: looking into the camera, closed-mouth smile.',
         'Image count: generate 4 images in one batch.',
       ].join('\n')
     )
+  })
+
+  test('uses the singular English unit for age one', () => {
+    const state = emptyState()
+    state.subject.choices.age = ['1']
+    expect(buildText(state, 'en', resolveItem)).toBe('Subject: 1 year old.')
+  })
+
+  test('omits empty, negative or nonfinite ages without losing other subject details', () => {
+    const state = emptyState()
+    state.subject.extra = '戴眼镜'
+    for (const age of [[], ['-5'], ['NaN'], ['Infinity']]) {
+      state.subject.choices.age = age
+      expect(buildText(state, 'zh', resolveItem)).toBe('主体：戴眼镜。')
+      expect(JSON.parse(buildJson(state, 'en', resolveItem))).toEqual({
+        subject: { notes: '戴眼镜' },
+      })
+    }
   })
 
   test('puts the catalog prompt before the free text', () => {
@@ -162,7 +181,7 @@ describe('sanitizeState', () => {
       image2: [],
       image3: ['style'],
     })
-    expect(state.subject.choices).toEqual({ gender: ['male'] })
+    expect(state.subject.choices).toEqual({ age: [], gender: ['male'] })
     expect(state.subject.extra).toBe('身高约 170 cm')
     expect(state.subject.itemId).toBeUndefined()
     expect(state.expression.choices).toEqual({ gaze: ['down'], mouth: [] })

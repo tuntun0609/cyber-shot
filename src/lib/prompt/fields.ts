@@ -14,20 +14,42 @@ export interface FieldOption {
   text: Bilingual
 }
 
-export interface ChoiceField {
-  defaultValue?: readonly string[]
+interface FieldBase {
   key: string
   label: string
-  multiple?: boolean
-  options: readonly FieldOption[]
   // 自然语言输出时包裹选中值，{v} 为占位符
   template?: Bilingual
+}
+
+export interface ChoiceField extends FieldBase {
+  defaultValue?: readonly string[]
+  multiple?: boolean
+  options: readonly FieldOption[]
+  type?: 'choice'
+}
+
+export interface NumberField extends FieldBase {
+  min: number
+  singularTemplate?: Partial<Bilingual>
+  // 按钮和方向键的增量，不限制手动输入。
+  step: number
+  type: 'number'
+  unit: string
+}
+
+export type PromptField = ChoiceField | NumberField
+
+export function readFieldNumber(field: NumberField, value: unknown) {
+  const n = typeof value === 'string' && value.trim() ? Number(value) : value
+  return typeof n === 'number' && Number.isFinite(n) && n >= field.min
+    ? n
+    : undefined
 }
 
 export interface PromptSection {
   catalog?: Category
   extraPlaceholder: string
-  fields: readonly ChoiceField[]
+  fields: readonly PromptField[]
   jsonKey: string
   key: string
   label: Bilingual
@@ -77,6 +99,16 @@ export const SECTIONS = [
           option('male', '男性', 'male', '男'),
           option('any', '性别不限', 'any gender', '不限'),
         ],
+      },
+      {
+        key: 'age',
+        label: '年龄',
+        min: 0,
+        singularTemplate: { en: '{v} year old' },
+        step: 5,
+        template: { en: '{v} years old', zh: '{v} 岁' },
+        type: 'number',
+        unit: '岁',
       },
     ],
     jsonKey: 'subject',
@@ -247,20 +279,7 @@ export const SECTIONS = [
   },
   {
     extraPlaceholder: '例如：深灰色羊毛西装外套，白色真丝内搭，领口平整',
-    fields: [
-      {
-        key: 'items',
-        label: '常用单品',
-        multiple: true,
-        options: [
-          option('suit', '西装', 'tailored blazer'),
-          option('shirt', '衬衫', 'button-up shirt'),
-          option('knit', '针织衫', 'knit sweater'),
-          option('dress', '连衣裙', 'dress'),
-          option('tee', 'T 恤', 'T-shirt'),
-        ],
-      },
-    ],
+    fields: [],
     jsonKey: 'outfit',
     key: 'outfit',
     label: { en: 'Outfit', zh: '服装' },
@@ -349,7 +368,7 @@ export const SECTIONS = [
     label: { en: 'Pose', zh: '姿势' },
   },
   {
-    extraPlaceholder: '例如：人物位于画面左侧三分线',
+    extraPlaceholder: '例如：取景到腰部，画面下缘不要截断手腕',
     fields: [
       {
         key: 'shot',
@@ -387,6 +406,79 @@ export const SECTIONS = [
     jsonKey: 'framing',
     key: 'framing',
     label: { en: 'Framing', zh: '取景' },
+  },
+  {
+    extraPlaceholder: '例如：让双眼落在上方三分线上，右上角留给标题',
+    fields: [
+      {
+        key: 'position',
+        label: '主体位置',
+        options: [
+          option('center', '人物居中', 'subject centered in the frame', '居中'),
+          option(
+            'left',
+            '人物位于画面左侧',
+            'subject on the left of the frame',
+            '偏左'
+          ),
+          option(
+            'right',
+            '人物位于画面右侧',
+            'subject on the right of the frame',
+            '偏右'
+          ),
+        ],
+      },
+      {
+        key: 'technique',
+        label: '构图手法',
+        options: [
+          option('thirds', '三分法构图', 'rule of thirds', '三分法'),
+          option('symmetry', '对称构图', 'symmetrical composition', '对称'),
+          option('diagonal', '对角线构图', 'diagonal composition', '对角线'),
+          option(
+            'leading-lines',
+            '引导线指向人物',
+            'leading lines toward the subject',
+            '引导线'
+          ),
+          option(
+            'frame-within-frame',
+            '用前景框住人物',
+            'foreground elements framing the subject',
+            '框中框'
+          ),
+        ],
+      },
+      {
+        key: 'negative_space',
+        label: '画面留白',
+        options: [
+          option('left', '画面左侧留白', 'negative space on the left', '左侧'),
+          option(
+            'right',
+            '画面右侧留白',
+            'negative space on the right',
+            '右侧'
+          ),
+          option(
+            'above',
+            '人物上方留白',
+            'negative space above the subject',
+            '上方'
+          ),
+          option(
+            'gaze',
+            '在人物视线前方留白',
+            'open space in the direction of the gaze',
+            '视线前方'
+          ),
+        ],
+      },
+    ],
+    jsonKey: 'composition',
+    key: 'composition',
+    label: { en: 'Composition', zh: '构图' },
   },
   {
     extraPlaceholder: '例如：右侧反光板轻微补光，下颌下方有淡淡阴影',
@@ -643,6 +735,28 @@ export const SECTIONS = [
           option('distorted', '五官变形', 'distorted facial features'),
           option('fingers', '多余手指', 'extra fingers'),
           option('limbs', '多余肢体', 'extra limbs'),
+          option(
+            'perspective-proportions',
+            '透视导致人体比例失衡',
+            'body proportions distorted by exaggerated perspective'
+          ),
+          option(
+            'oversized-hands-feet',
+            '靠近镜头的手脚异常放大',
+            'disproportionately large hands or feet near the camera',
+            '近处手脚过大'
+          ),
+          option(
+            'limb-foreshortening',
+            '四肢透视缩短过度',
+            'excessive foreshortening of the limbs'
+          ),
+          option(
+            'edge-stretch',
+            '画面边缘的肢体被异常拉长',
+            'limbs unnaturally stretched at the edges of the frame',
+            '边缘肢体拉长'
+          ),
           option('watermark', '文字水印', 'text or watermark'),
           option('clutter', '背景杂物', 'cluttered background'),
         ],

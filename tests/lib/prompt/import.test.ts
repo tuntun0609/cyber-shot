@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import type { ResolveItem } from '@/lib/prompt/build'
-import { buildJson, createEmptyState } from '@/lib/prompt/build'
+import { buildJson, buildText, createEmptyState } from '@/lib/prompt/build'
 import { parsePromptJson } from '@/lib/prompt/import'
 
 const hair = {
@@ -26,6 +26,7 @@ test.each(['en', 'zh'] as const)(
   (lang) => {
     const state = createEmptyState()
     state.reference.choices.image1 = ['identity']
+    state.subject.choices.age = ['23.5']
     state.subject.extra = '气质清甜亲切。'
     state.hair.itemId = hair.id
     state.hair.choices.color = ['dark-brown']
@@ -35,6 +36,7 @@ test.each(['en', 'zh'] as const)(
     state.aspect.choices.ratio = ['4:5']
     state.negative.choices.terms = ['watermark']
     const source = buildJson(state, lang, resolveItem)
+    expect(JSON.parse(source).subject.age).toBe(23.5)
     const { config, warnings } = parsePromptJson(
       source,
       catalog,
@@ -45,6 +47,31 @@ test.each(['en', 'zh'] as const)(
     expect(warnings).toEqual([])
   }
 )
+
+test('round-trips composition independently of framing and composition references', () => {
+  const input = {
+    composition: {
+      negative_space: 'negative space on the right',
+      notes: '右上角留给标题',
+      position: 'subject on the left of the frame',
+      technique: 'rule of thirds',
+    },
+    framing: { shot: 'waist-up shot' },
+    reference: { image1: 'composition reference' },
+  }
+  const { config, warnings } = parsePromptJson(JSON.stringify(input), [], 'zh')
+  expect(warnings).toEqual([])
+  expect(JSON.parse(buildJson(config.state, config.lang, resolveItem))).toEqual(
+    input
+  )
+  expect(buildText(config.state, 'zh', resolveItem)).toBe(
+    [
+      '参考图：图 1 作为构图参考。',
+      '取景：腰部以上半身。',
+      '构图：人物位于画面左侧，三分法构图，画面右侧留白，右上角留给标题。',
+    ].join('\n')
+  )
+})
 
 test('preserves unknown text alongside notes and does not reintroduce omitted defaults', () => {
   const { config, sections, warnings } = parsePromptJson(
@@ -91,6 +118,7 @@ test('uses only unique active descriptions in the correct catalog; a match alone
 })
 
 test.each([
+  { subject: { age: 0 } },
   { aspect_ratio: { ratio: '4:5' }, camera: { aperture: 'f/2' } },
   { hair: { notes: 'English free text does not imply an output language' } },
   { hair: { color: '深棕' }, subject: { gender: 'female' } },
@@ -118,6 +146,7 @@ test.each([
   ['{"pose":{"notes":null}}', 'pose.notes'],
   ['{"makeup":{"skin":"保留毛孔"}}', 'makeup.skin'],
   ['{"makeup":{"skin":["保留毛孔",123]}}', 'makeup.skin[1]'],
+  ['{"subject":{"age":-1}}', 'subject.age'],
   ['{"subject":{"height":{"cm":175}}}', 'subject.height'],
 ])('rejects invalid or empty input %s', (source, reason) => {
   expect(() => parsePromptJson(source, [], 'zh')).toThrow(reason)
