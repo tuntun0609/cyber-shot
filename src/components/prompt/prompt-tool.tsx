@@ -40,6 +40,8 @@ import { CatalogPicker } from './catalog-picker'
 import { HairImageCopy } from './hair-image-copy'
 import { PromptJsonImport } from './prompt-json-import'
 import { PromptVersions } from './prompt-versions'
+import { PromptWorkspace } from './prompt-workspace'
+import { promptSectionId } from './use-prompt-navigation'
 
 type SectionPatch =
   | Partial<SectionState>
@@ -229,7 +231,10 @@ function SectionCard({
       className='bg-card ring-foreground/8 group rounded-3xl ring-1'
       open={key !== 'reference'}
     >
-      <summary className='flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden'>
+      <summary
+        className='flex cursor-pointer scroll-mt-(--prompt-anchor-top) list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden'
+        id={promptSectionId(key)}
+      >
         <span className='text-muted-foreground w-5 text-sm tabular-nums'>
           {index + 1}
         </span>
@@ -424,7 +429,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
               提示词构建
             </h1>
             <p className='text-muted-foreground mt-1 text-sm'>
-              按人物生图提示词的常见构成逐块填写，空着的块不会输出。表单只保存在本机浏览器。
+              点击目录跳到对应模块，空着的模块不会输出。表单只保存在本机浏览器。
             </p>
           </div>
           <div className='flex flex-wrap items-center gap-2'>
@@ -445,100 +450,78 @@ export function PromptTool({ items }: { items: ItemView[] }) {
             </Button>
           </div>
         </div>
-        <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]'>
-          <div className='space-y-3'>
-            {SECTIONS.map((section, index) => (
-              <SectionCard
-                catalogItems={catalogItems}
-                index={index}
-                key={section.key}
-                onChange={updateSection}
-                onPick={setPicking}
-                section={section}
-                state={state[section.key]}
-              />
-            ))}
-          </div>
-          <aside
-            aria-label='生成结果'
-            className='bg-card ring-foreground/8 grid scroll-mt-20 gap-4 rounded-3xl p-5 ring-1 lg:sticky lg:top-20'
-            id='prompt-result'
-          >
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <ToggleGroup
-                aria-label='输出语言'
-                onValueChange={handleLang}
-                size='sm'
-                spacing={1}
-                value={[lang]}
-                variant='outline'
-              >
-                {LANG_OPTIONS.map((option) => (
-                  <ToggleGroupItem
-                    className={SELECTED_CHIP}
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <ToggleGroup
-                aria-label='输出格式'
-                onValueChange={handleFormat}
-                size='sm'
-                spacing={1}
-                value={[format]}
-                variant='outline'
-              >
-                {FORMAT_OPTIONS.map((option) => (
-                  <ToggleGroupItem
-                    className={SELECTED_CHIP}
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            {output ? (
-              <pre className='bg-muted max-h-[60svh] overflow-auto rounded-2xl p-4 text-sm leading-relaxed break-words whitespace-pre-wrap'>
-                {output}
-              </pre>
-            ) : (
-              <p className='text-muted-foreground bg-muted rounded-2xl p-4 text-sm'>
-                在左侧选择或填写内容后，这里会实时生成提示词。
-              </p>
-            )}
-            <p className='text-muted-foreground text-xs'>
-              预设选项与素材提示词会按所选语言输出；补充文本按原样输出，切换语言不会翻译。
-            </p>
-            {output ? (
-              <CopyButton label='复制提示词' text={output} variant='default' />
-            ) : null}
-            {hairItem ? (
-              <HairImageCopy item={hairItem} key={hairItem.id} />
-            ) : null}
-          </aside>
-        </div>
-      </main>
-      <div className='bg-background/90 fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t p-3 backdrop-blur-md lg:hidden'>
-        <a
-          className='border-input inline-flex h-9 flex-1 items-center justify-center rounded-full border text-sm font-medium'
-          href='#prompt-result'
+        <PromptWorkspace
+          form={SECTIONS.map((section, index) => (
+            <SectionCard
+              catalogItems={catalogItems}
+              index={index}
+              key={section.key}
+              onChange={updateSection}
+              onPick={setPicking}
+              section={section}
+              state={state[section.key]}
+            />
+          ))}
+          output={output}
         >
-          查看结果
-        </a>
-        {output ? (
-          <CopyButton
-            className='flex-1'
-            label='复制提示词'
-            text={output}
-            variant='default'
-          />
-        ) : null}
-      </div>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <ToggleGroup
+              aria-label='输出语言'
+              onValueChange={handleLang}
+              size='sm'
+              spacing={1}
+              value={[lang]}
+              variant='outline'
+            >
+              {LANG_OPTIONS.map((option) => (
+                <ToggleGroupItem
+                  className={SELECTED_CHIP}
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <ToggleGroup
+              aria-label='输出格式'
+              onValueChange={handleFormat}
+              size='sm'
+              spacing={1}
+              value={[format]}
+              variant='outline'
+            >
+              {FORMAT_OPTIONS.map((option) => (
+                <ToggleGroupItem
+                  className={SELECTED_CHIP}
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          {output ? (
+            <pre className='bg-muted max-h-[60svh] min-h-16 overflow-auto rounded-2xl p-4 text-sm leading-relaxed break-words whitespace-pre-wrap min-[680px]:max-h-none'>
+              {output}
+            </pre>
+          ) : (
+            <p className='text-muted-foreground bg-muted rounded-2xl p-4 text-sm'>
+              选择或填写模块后，这里会实时生成提示词。
+            </p>
+          )}
+          <p className='text-muted-foreground text-xs'>
+            预设选项与素材提示词会按所选语言输出；补充文本按原样输出，切换语言不会翻译。
+          </p>
+          {output ? (
+            <CopyButton label='复制提示词' text={output} variant='default' />
+          ) : null}
+          {hairItem ? (
+            <HairImageCopy item={hairItem} key={hairItem.id} />
+          ) : null}
+        </PromptWorkspace>
+      </main>
       <SiteFooter />
       {pickingSection && picking ? (
         <CatalogPicker
