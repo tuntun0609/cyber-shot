@@ -652,6 +652,27 @@ export const SECTIONS = [
     key: 'negative',
     label: { en: 'Negative prompt', zh: '负面词' },
   },
+  {
+    extraPlaceholder: '其他张数可不选预设，直接填写，例如：一次生成 12 张图片',
+    fields: [
+      {
+        key: 'count',
+        label: '每次生成',
+        options: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((count) =>
+          option(
+            String(count),
+            `${count} 张图片`,
+            count === 1 ? '1 image' : `${count} images`,
+            `${count} 张`
+          )
+        ),
+        template: { en: 'generate {v} in one batch', zh: '一次生成 {v}' },
+      },
+    ],
+    jsonKey: 'generation',
+    key: 'generation',
+    label: { en: 'Image count', zh: '生成张数' },
+  },
 ] as const satisfies readonly PromptSection[]
 
 export type SectionKey = (typeof SECTIONS)[number]['key']

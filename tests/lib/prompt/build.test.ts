@@ -42,11 +42,13 @@ describe('buildText', () => {
     state.expression.choices.mouth = ['smile']
     state.reference.choices.image1 = ['identity']
     state.reference.choices.image2 = ['pose']
+    state.generation.choices.count = ['4']
     expect(buildText(state, 'zh', resolveItem)).toBe(
       [
         '参考图：图 1 作为身份参考，图 2 作为姿势参考。',
         '主体：女性。',
         '表情视线：眼睛看向镜头，嘴角自然上扬、不露齿。',
+        '生成张数：一次生成 4 张图片。',
       ].join('\n')
     )
     expect(buildText(state, 'en', resolveItem)).toBe(
@@ -54,6 +56,7 @@ describe('buildText', () => {
         'Reference images: use Image 1 as the identity reference, use Image 2 as the pose reference.',
         'Subject: female.',
         'Expression & gaze: looking into the camera, closed-mouth smile.',
+        'Image count: generate 4 images in one batch.',
       ].join('\n')
     )
   })
@@ -104,6 +107,7 @@ describe('buildJson', () => {
     state.hair.extra = 'wispy ends'
     state.accessories.choices.items = ['glasses', 'rings']
     state.aspect.choices.ratio = ['4:5']
+    state.generation.choices.count = ['1']
     const json = buildPrompt(state, {
       format: 'json',
       lang: 'en',
@@ -112,6 +116,7 @@ describe('buildJson', () => {
     expect(JSON.parse(json)).toEqual({
       accessories: { items: ['glasses', 'rings'] },
       aspect_ratio: { ratio: '4:5' },
+      generation: { count: '1 image' },
       hair: { description: 'Shoulder-length layered bob', notes: 'wispy ends' },
     })
   })
