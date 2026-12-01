@@ -38,22 +38,22 @@ describe('buildText', () => {
   test('joins sections line by line in both languages', () => {
     const state = emptyState()
     state.subject.choices.gender = ['female']
-    state.subject.choices.age = ['30s']
-    state.expression.choices.mood = ['relaxed', 'confident']
+    state.expression.choices.gaze = ['camera']
+    state.expression.choices.mouth = ['smile']
     state.reference.choices.image1 = ['identity']
-    state.reference.choices.preserve = ['features', 'skin']
+    state.reference.choices.image2 = ['pose']
     expect(buildText(state, 'zh', resolveItem)).toBe(
       [
-        '参考图：图 1 作为身份参考，保持参考图中人物的五官、肤色不变。',
-        '主体：女性，30 多岁。',
-        '表情视线：放松、自信的神情。',
+        '参考图：图 1 作为身份参考，图 2 作为姿势参考。',
+        '主体：女性。',
+        '表情视线：眼睛看向镜头，嘴角自然上扬、不露齿。',
       ].join('\n')
     )
     expect(buildText(state, 'en', resolveItem)).toBe(
       [
-        'Reference images: use Image 1 as the identity reference, keep the facial features, skin tone from the reference unchanged.',
-        'Subject: female, in their 30s.',
-        'Expression & gaze: relaxed, confident expression.',
+        'Reference images: use Image 1 as the identity reference, use Image 2 as the pose reference.',
+        'Subject: female.',
+        'Expression & gaze: looking into the camera, closed-mouth smile.',
       ].join('\n')
     )
   })
@@ -135,6 +135,34 @@ describe('buildJson', () => {
 })
 
 describe('sanitizeState', () => {
+  test('drops retired selections from a saved draft without losing current fields or notes', () => {
+    const state = sanitizeState(
+      {
+        expression: { choices: { gaze: ['down'], mood: ['relaxed'] } },
+        reference: { choices: { image3: ['style'], preserve: ['features'] } },
+        subject: {
+          choices: {
+            age: ['30s'],
+            ethnicity: ['east-asian'],
+            gender: ['male'],
+          },
+          extra: '身高约 170 cm',
+          itemId: 42,
+        },
+      },
+      () => ({ promptEn: 'Body reference', promptZh: '身材参考' })
+    )
+    expect(state.reference.choices).toEqual({
+      image1: [],
+      image2: [],
+      image3: ['style'],
+    })
+    expect(state.subject.choices).toEqual({ gender: ['male'] })
+    expect(state.subject.extra).toBe('身高约 170 cm')
+    expect(state.subject.itemId).toBeUndefined()
+    expect(state.expression.choices).toEqual({ gaze: ['down'], mouth: [] })
+  })
+
   test('drops unknown options, extra single choices and stale items', () => {
     const state = sanitizeState(
       {

@@ -4,7 +4,7 @@ import {
   RotateCcwIcon,
   XIcon,
 } from 'lucide-react'
-import type { ChangeEvent, MouseEvent } from 'react'
+import type { ChangeEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CopyButton } from '@/components/catalog/copy-button'
 import { ItemImage } from '@/components/catalog/item-image'
@@ -203,8 +203,11 @@ function SectionCard({
     [key, onChange]
   )
   const handleReference = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) =>
-      onChange(key, { extra: event.currentTarget.value }),
+    ([extra]: string[]) => {
+      if (extra !== undefined) {
+        onChange(key, { extra })
+      }
+    },
     [key, onChange]
   )
   const handleClear = useCallback(
@@ -222,7 +225,7 @@ function SectionCard({
   return (
     <details
       className='bg-card ring-foreground/8 group rounded-3xl ring-1'
-      open
+      open={key !== 'reference'}
     >
       <summary className='flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden'>
         <span className='text-muted-foreground w-5 text-sm tabular-nums'>
@@ -254,32 +257,34 @@ function SectionCard({
         ))}
         {section.referencePrompts ? (
           <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
-            <span className='text-muted-foreground pt-2 text-sm'>
+            <span className='text-muted-foreground pt-1 text-sm'>
               参考提示词
             </span>
             <div className='space-y-2'>
+              <ToggleGroup
+                aria-label='参考提示词'
+                className='flex-wrap'
+                onValueChange={handleReference}
+                size='sm'
+                spacing={1}
+                value={state.extra ? [state.extra] : []}
+                variant='outline'
+              >
+                {section.referencePrompts.map((prompt) => (
+                  <ToggleGroupItem
+                    aria-controls={`prompt-${key}-extra`}
+                    className={SELECTED_CHIP}
+                    key={prompt.label}
+                    title={prompt.text}
+                    value={prompt.text}
+                  >
+                    {prompt.label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
               <p className='text-muted-foreground text-xs'>
                 点击替换下方补充内容，填充后可继续编辑。
               </p>
-              <div className='grid gap-2 sm:grid-cols-2'>
-                {section.referencePrompts.map((prompt) => (
-                  <Button
-                    aria-controls={`prompt-${key}-extra`}
-                    aria-pressed={state.extra === prompt.text}
-                    className={`${SELECTED_CHIP} h-auto flex-col items-start gap-1 rounded-xl px-3 py-2 text-left whitespace-normal`}
-                    key={prompt.label}
-                    onClick={handleReference}
-                    type='button'
-                    value={prompt.text}
-                    variant='outline'
-                  >
-                    <span>{prompt.label}</span>
-                    <span className='text-xs leading-relaxed font-normal opacity-75'>
-                      {prompt.text}
-                    </span>
-                  </Button>
-                ))}
-              </div>
             </div>
           </div>
         ) : null}

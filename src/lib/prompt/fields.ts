@@ -61,34 +61,13 @@ function imageSlot(index: number): ChoiceField {
 export const SECTIONS = [
   {
     extraPlaceholder: '例如：只参考图 1 的五官，不要沿用它的光线和背景',
-    fields: [
-      imageSlot(1),
-      imageSlot(2),
-      imageSlot(3),
-      {
-        key: 'preserve',
-        label: '保持不变',
-        multiple: true,
-        options: [
-          option('features', '五官', 'facial features'),
-          option('face', '脸型', 'face shape'),
-          option('hair', '发型', 'hairstyle'),
-          option('skin', '肤色', 'skin tone'),
-          option('body', '体型', 'body shape'),
-        ],
-        template: {
-          en: 'keep the {v} from the reference unchanged',
-          zh: '保持参考图中人物的{v}不变',
-        },
-      },
-    ],
+    fields: [imageSlot(1), imageSlot(2), imageSlot(3)],
     jsonKey: 'reference',
     key: 'reference',
     label: { en: 'Reference images', zh: '参考图' },
   },
   {
-    catalog: 'body',
-    extraPlaceholder: '例如：身高约 170 cm，左眼角有一颗小痣',
+    extraPlaceholder: '例如：身高约 170 cm',
     fields: [
       {
         key: 'gender',
@@ -99,31 +78,6 @@ export const SECTIONS = [
           option('any', '性别不限', 'any gender', '不限'),
         ],
       },
-      {
-        key: 'age',
-        label: '年龄段',
-        options: [
-          option('child', '儿童', 'child'),
-          option('teen', '少年', 'teenager'),
-          option('20s', '20 多岁', 'in their 20s'),
-          option('30s', '30 多岁', 'in their 30s'),
-          option('middle', '中年', 'middle-aged'),
-          option('senior', '老年', 'elderly'),
-        ],
-      },
-      {
-        key: 'ethnicity',
-        label: '族裔 / 地区',
-        options: [
-          option('east-asian', '东亚人', 'East Asian', '东亚'),
-          option('southeast-asian', '东南亚人', 'Southeast Asian', '东南亚'),
-          option('south-asian', '南亚人', 'South Asian', '南亚'),
-          option('european', '欧洲人', 'European', '欧洲'),
-          option('african', '非洲人', 'African', '非洲'),
-          option('latin', '拉美人', 'Latin American', '拉美'),
-          option('middle-eastern', '中东人', 'Middle Eastern', '中东'),
-        ],
-      },
     ],
     jsonKey: 'subject',
     key: 'subject',
@@ -131,51 +85,51 @@ export const SECTIONS = [
     referencePrompts: [
       {
         label: '清甜',
-        text: '年轻成年女性，柔和鹅蛋脸，明亮杏眼。',
+        text: '气质清甜亲切。',
       },
       {
         label: '清冷',
-        text: '清冷美丽的成年女性，精致骨相，眉眼舒展，目光沉静。',
+        text: '气质清冷沉静。',
       },
       {
         label: '温柔',
-        text: '温柔漂亮的成年女性，唇色柔润，五官秀气。',
+        text: '气质温柔恬静。',
       },
       {
         label: '明艳',
-        text: '明艳动人的成年女性，浓眉深眸，饱满红唇，乌黑长发。',
+        text: '气质明艳大方。',
       },
       {
         label: '自然',
-        text: '自然耐看的成年女性，五官清秀，淡淡雀斑，清透淡妆。',
+        text: '气质自然随和。',
       },
       {
         label: '知性',
-        text: '知性优雅的成年女性，面容端秀，眼神聪慧。',
+        text: '气质知性优雅。',
       },
       {
         label: '灵动',
-        text: '灵动俏丽的成年女性，眼睛明亮，发丝微乱。',
+        text: '气质活泼灵动。',
       },
       {
         label: '古典',
-        text: '古典美人，成年女性，鹅蛋脸，柳叶眉，杏眼朱唇。',
+        text: '气质古典含蓄。',
       },
       {
         label: '梦幻',
-        text: '气质空灵的成年女性，五官精巧，眼神朦胧，长发轻柔飘逸。',
+        text: '气质空灵，如梦似幻。',
       },
       {
         label: '酷飒',
-        text: '英气漂亮的成年女性，利落短发，轮廓鲜明，目光自信。',
+        text: '气质洒脱，英气十足。',
       },
       {
         label: '慵懒',
-        text: '慵懒迷人的成年女性，微卷长发，眉眼放松。',
+        text: '气质慵懒自在。',
       },
       {
         label: '成熟',
-        text: '成熟美丽的女性，五官舒展，眼神深邃。',
+        text: '气质沉稳从容。',
       },
     ],
   },
@@ -364,18 +318,6 @@ export const SECTIONS = [
           option('teeth', '露齿笑', 'smiling with teeth'),
           option('parted', '嘴唇微张', 'lips slightly parted', '微张'),
         ],
-      },
-      {
-        key: 'mood',
-        label: '情绪',
-        multiple: true,
-        options: [
-          option('relaxed', '放松', 'relaxed'),
-          option('confident', '自信', 'confident'),
-          option('gentle', '温柔', 'gentle'),
-          option('aloof', '冷淡', 'aloof'),
-        ],
-        template: { en: '{v} expression', zh: '{v}的神情' },
       },
     ],
     jsonKey: 'expression',
