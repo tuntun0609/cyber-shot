@@ -18,6 +18,7 @@ import type { GenderFilter } from '@/lib/catalog/search'
 import type { Category, ItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
 import type {
+  PromptConfig,
   PromptFormat,
   PromptState,
   SectionState,
@@ -25,7 +26,7 @@ import type {
 import {
   buildPrompt,
   createDefaultState,
-  sanitizeState,
+  sanitizePromptConfig,
 } from '@/lib/prompt/build'
 import type {
   ChoiceField,
@@ -34,14 +35,14 @@ import type {
   SectionKey,
 } from '@/lib/prompt/fields'
 import { SECTIONS } from '@/lib/prompt/fields'
+import { PROMPT_DRAFT_KEY } from '@/lib/prompt/versions'
 import { CatalogPicker } from './catalog-picker'
 import { HairImageCopy } from './hair-image-copy'
+import { PromptVersions } from './prompt-versions'
 
 type SectionPatch =
   | Partial<SectionState>
   | ((prev: SectionState) => Partial<SectionState>)
-
-const STORAGE_KEY = 'cyber-shot:prompt-builder'
 
 const LANG_OPTIONS: { label: string; value: Lang }[] = [
   { label: '中文', value: 'zh' },
@@ -319,9 +320,12 @@ export function PromptTool({ items }: { items: ItemView[] }) {
       catalogItems.find((item) => item.category === category && item.id === id),
     [catalogItems]
   )
-  const [state, setState] = useState<PromptState>(createDefaultState)
-  const [lang, setLang] = useState<Lang>('zh')
-  const [format, setFormat] = useState<PromptFormat>('text')
+  const [config, setConfig] = useState<PromptConfig>(() => ({
+    format: 'text',
+    lang: 'zh',
+    state: createDefaultState(),
+  }))
+  const { format, lang, state } = config
   const [loaded, setLoaded] = useState(false)
   const [picking, setPicking] = useState<Category>()
   const hairItem =
@@ -329,33 +333,33 @@ export function PromptTool({ items }: { items: ItemView[] }) {
       ? undefined
       : resolveItem('hair', state.hair.itemId)
 
+  const restoreConfig = useCallback(
+    (saved: unknown) => setConfig(sanitizePromptConfig(saved, resolveItem)),
+    [resolveItem]
+  )
+
   // 服务端渲染默认状态，挂载后再读取本地保存的表单，避免水合不一致
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-      setState(sanitizeState(saved?.state, resolveItem))
-      if (saved?.lang === 'en' || saved?.lang === 'zh') {
-        setLang(saved.lang)
-      }
-      if (saved?.format === 'json' || saved?.format === 'text') {
-        setFormat(saved.format)
-      }
+      restoreConfig(
+        JSON.parse(localStorage.getItem(PROMPT_DRAFT_KEY) ?? 'null')
+      )
     } catch {
       // 存储内容损坏或不可读时使用默认表单
     }
     setLoaded(true)
-  }, [resolveItem])
+  }, [restoreConfig])
 
   useEffect(() => {
     if (!loaded) {
       return
     }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ format, lang, state }))
+      localStorage.setItem(PROMPT_DRAFT_KEY, JSON.stringify(config))
     } catch {
       // 隐私模式或配额不足时仅在本次会话内保留
     }
-  }, [format, lang, loaded, state])
+  }, [config, loaded])
 
   const output = useMemo(
     () => buildPrompt(state, { format, lang, resolveItem }),
@@ -364,26 +368,32 @@ export function PromptTool({ items }: { items: ItemView[] }) {
 
   const updateSection = useCallback(
     (key: SectionKey, patch: SectionPatch) =>
-      setState((prev) => ({
+      setConfig((prev) => ({
         ...prev,
-        [key]: {
-          ...prev[key],
-          ...(typeof patch === 'function' ? patch(prev[key]) : patch),
+        state: {
+          ...prev.state,
+          [key]: {
+            ...prev.state[key],
+            ...(typeof patch === 'function' ? patch(prev.state[key]) : patch),
+          },
         },
       })),
     []
   )
-  const handleReset = useCallback(() => setState(createDefaultState()), [])
+  const handleReset = useCallback(
+    () => setConfig((prev) => ({ ...prev, state: createDefaultState() })),
+    []
+  )
   const handleLang = useCallback((value: string[]) => {
     const [next] = value
     if (next === 'zh' || next === 'en') {
-      setLang(next)
+      setConfig((prev) => ({ ...prev, lang: next }))
     }
   }, [])
   const handleFormat = useCallback((value: string[]) => {
     const [next] = value
     if (next === 'text' || next === 'json') {
-      setFormat(next)
+      setConfig((prev) => ({ ...prev, format: next }))
     }
   }, [])
   const handleClosePicker = useCallback(() => setPicking(undefined), [])
@@ -416,10 +426,17 @@ export function PromptTool({ items }: { items: ItemView[] }) {
               按人物生图提示词的常见构成逐块填写，空着的块不会输出。表单只保存在本机浏览器。
             </p>
           </div>
-          <Button onClick={handleReset} variant='outline'>
-            <RotateCcwIcon />
-            重置
-          </Button>
+          <div className='flex items-center gap-2'>
+            <PromptVersions
+              config={config}
+              disabled={!loaded}
+              onRestore={restoreConfig}
+            />
+            <Button onClick={handleReset} variant='outline'>
+              <RotateCcwIcon />
+              重置
+            </Button>
+          </div>
         </div>
         <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]'>
           <div className='space-y-3'>

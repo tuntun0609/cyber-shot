@@ -1,0 +1,249 @@
+import { ArchiveIcon, Trash2Icon } from 'lucide-react'
+import type { SubmitEvent } from 'react'
+import { useCallback, useId, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import type { PromptConfig } from '@/lib/prompt/build'
+import type { PromptVersion } from '@/lib/prompt/versions'
+import {
+  deletePromptVersion,
+  listPromptVersions,
+  savePromptVersion,
+} from '@/lib/prompt/versions'
+
+const savedTime = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'medium',
+  timeStyle: 'medium',
+})
+
+interface VersionAction {
+  kind: 'restore' | 'delete'
+  version: PromptVersion
+}
+
+function VersionRow({
+  onAction,
+  onCancel,
+  onConfirm,
+  pending,
+  version,
+}: {
+  onAction: (action: VersionAction) => void
+  onCancel: () => void
+  onConfirm: () => void
+  pending?: VersionAction['kind']
+  version: PromptVersion
+}) {
+  const confirmId = useId()
+  const restore = useCallback(
+    () => onAction({ kind: 'restore', version }),
+    [onAction, version]
+  )
+  const remove = useCallback(
+    () => onAction({ kind: 'delete', version }),
+    [onAction, version]
+  )
+  return (
+    <li className='py-2'>
+      <div className='flex items-center gap-1.5'>
+        <div className='min-w-0 flex-1'>
+          <p className='truncate text-sm font-medium' title={version.name}>
+            {version.name}
+          </p>
+          <time
+            className='text-muted-foreground text-xs tabular-nums'
+            dateTime={version.createdAt}
+          >
+            {savedTime.format(new Date(version.createdAt))}
+          </time>
+        </div>
+        <Button
+          aria-controls={pending === 'restore' ? confirmId : undefined}
+          aria-expanded={pending === 'restore'}
+          aria-label={`恢复「${version.name}」`}
+          onClick={pending === 'restore' ? onCancel : restore}
+          size='sm'
+          variant='outline'
+        >
+          恢复
+        </Button>
+        <Button
+          aria-controls={pending === 'delete' ? confirmId : undefined}
+          aria-expanded={pending === 'delete'}
+          aria-label={`删除「${version.name}」`}
+          onClick={pending === 'delete' ? onCancel : remove}
+          size='icon-sm'
+          title='删除版本'
+          variant='ghost'
+        >
+          <Trash2Icon />
+        </Button>
+      </div>
+      {pending ? (
+        <div
+          className='bg-muted mt-1.5 flex flex-wrap items-center gap-1 rounded-xl p-2'
+          id={confirmId}
+        >
+          <span
+            className='text-muted-foreground mr-auto text-xs'
+            id={`${confirmId}-hint`}
+          >
+            {pending === 'restore' ? '将替换当前草稿。' : '删除后无法撤销。'}
+          </span>
+          <Button onClick={onCancel} size='xs' variant='ghost'>
+            取消
+          </Button>
+          <Button
+            aria-describedby={`${confirmId}-hint`}
+            onClick={onConfirm}
+            size='xs'
+            variant={pending === 'delete' ? 'destructive' : 'default'}
+          >
+            {pending === 'restore' ? '确认恢复' : '确认删除'}
+          </Button>
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+export function PromptVersions({
+  config,
+  disabled,
+  onRestore,
+}: {
+  config: PromptConfig
+  disabled: boolean
+  onRestore: (config: unknown) => void
+}) {
+  const titleId = useId()
+  const [open, setOpen] = useState(false)
+  const [versions, setVersions] = useState<PromptVersion[] | null>(null)
+  const [action, setAction] = useState<VersionAction | null>(null)
+
+  const changeOpen = useCallback((next: boolean) => {
+    if (next) {
+      setAction(null)
+      try {
+        setVersions(listPromptVersions(localStorage))
+      } catch {
+        setVersions(null)
+      }
+    }
+    setOpen(next)
+  }, [])
+
+  const save = useCallback(
+    (event: SubmitEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const name = new FormData(form).get('name')
+      try {
+        const version = savePromptVersion(
+          localStorage,
+          String(name ?? ''),
+          config
+        )
+        setVersions((prev) => [version, ...(prev ?? [])])
+        form.reset()
+        toast.success(`已保存「${version.name}」`)
+      } catch {
+        toast.error('未能保存版本，请检查浏览器存储权限或剩余空间。')
+      }
+    },
+    [config]
+  )
+
+  const cancel = useCallback(() => setAction(null), [])
+  const confirm = useCallback(() => {
+    if (!action) {
+      return
+    }
+    const { version } = action
+    if (action.kind === 'restore') {
+      onRestore(version.config)
+      setOpen(false)
+      toast.success(`已恢复「${version.name}」`)
+      return
+    }
+    try {
+      deletePromptVersion(localStorage, version.id)
+      setVersions(
+        (prev) => prev?.filter((entry) => entry.id !== version.id) ?? null
+      )
+      setAction(null)
+      toast.success(`已删除「${version.name}」`)
+    } catch {
+      toast.error('未能删除版本，请检查浏览器存储权限。')
+    }
+  }, [action, onRestore])
+
+  return (
+    <Popover onOpenChange={changeOpen} open={open}>
+      <PopoverTrigger disabled={disabled} render={<Button variant='outline' />}>
+        <ArchiveIcon />
+        版本存档
+      </PopoverTrigger>
+      <PopoverContent
+        align='end'
+        aria-labelledby={titleId}
+        className='max-h-[min(26rem,var(--available-height))] w-88 max-w-(--available-width) origin-(--transform-origin) space-y-3 overflow-y-auto overscroll-contain'
+      >
+        <div className='space-y-1'>
+          <h2 className='text-sm font-semibold' id={titleId}>
+            版本存档
+          </h2>
+          <p className='text-muted-foreground text-xs'>
+            仅保存在当前浏览器，清除站点数据后无法找回。
+          </p>
+        </div>
+        <form className='flex items-center gap-2' onSubmit={save}>
+          <Input
+            aria-label='版本名称（选填）'
+            autoComplete='off'
+            className='flex-1'
+            maxLength={80}
+            name='name'
+            placeholder='版本名称（选填）'
+          />
+          <Button disabled={versions === null} type='submit'>
+            保存当前版本
+          </Button>
+        </form>
+        <div className='border-t pt-2'>
+          <h3 className='text-muted-foreground text-xs font-medium'>
+            已存版本{versions ? ` · ${versions.length}` : ''}
+          </h3>
+          {versions?.length ? (
+            <ul className='divide-y'>
+              {versions.map((version) => (
+                <VersionRow
+                  key={version.id}
+                  onAction={setAction}
+                  onCancel={cancel}
+                  onConfirm={confirm}
+                  pending={
+                    action?.version.id === version.id ? action.kind : undefined
+                  }
+                  version={version}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className='text-muted-foreground pt-2 text-sm'>
+              {versions
+                ? '还没有存档，可以先保存当前配置。'
+                : '无法读取存档，请检查浏览器是否允许本站使用本地存储。'}
+            </p>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}

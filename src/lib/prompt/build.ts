@@ -12,6 +12,12 @@ export interface SectionState {
 
 export type PromptState = Record<SectionKey, SectionState>
 
+export interface PromptConfig {
+  format: PromptFormat
+  lang: Lang
+  state: PromptState
+}
+
 export interface CatalogPrompt {
   promptEn: string
   promptZh: string
@@ -101,6 +107,18 @@ export function sanitizeState(
     }
   }
   return state
+}
+
+export function sanitizePromptConfig(
+  raw: unknown,
+  resolveItem: ResolveItem
+): PromptConfig {
+  const saved = isRecord(raw) ? raw : {}
+  return {
+    format: saved.format === 'json' ? 'json' : 'text',
+    lang: saved.lang === 'en' ? 'en' : 'zh',
+    state: sanitizeState(saved.state, resolveItem),
+  }
 }
 
 function selectedTexts(
