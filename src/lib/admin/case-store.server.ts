@@ -19,6 +19,7 @@ export async function addAdminCase(
     ...entry
   }: {
     adminUserId: string
+    featuredPriority?: number
     image: string
     itemId: number
     prompt: string | null
@@ -51,11 +52,11 @@ export async function addAdminCase(
 
 export async function editCase(
   db: Db,
-  entry: CaseRef & { prompt: string | null }
+  entry: CaseRef & { featuredPriority?: number; prompt: string | null }
 ) {
   const [updated] = await db
     .update(catalogCases)
-    .set({ prompt: entry.prompt })
+    .set({ featuredPriority: entry.featuredPriority, prompt: entry.prompt })
     .where(belongsToItem(entry))
     .returning({ id: catalogCases.id })
   if (!updated) {

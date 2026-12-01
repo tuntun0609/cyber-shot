@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { saveCatalogCase } from '@/lib/admin/case.functions'
 import { CASE_PROMPT_LIMIT, parseCaseImageUrl } from '@/lib/admin/case-schema'
+import { CasePriorityField, useCasePriority } from './case-priority-field'
 import { useImageUpload } from './image-field'
 
 interface CaseImage {
@@ -191,6 +192,8 @@ export function CaseCreateForm({
   const id = useId()
   const save = useServerFn(saveCatalogCase)
   const [prompt, setPrompt] = useState('')
+  const priority = useCasePriority()
+  const featuredPriority = priority.value
   const {
     changeUrl,
     error,
@@ -209,12 +212,14 @@ export function CaseCreateForm({
     []
   )
   const publish = useCallback(async () => {
-    if (busy || !value) {
+    if (busy || !value || featuredPriority === undefined) {
       return
     }
     onBusyChange(true)
     try {
-      await save({ data: { image: value, itemId, mode: 'add', prompt } })
+      await save({
+        data: { featuredPriority, image: value, itemId, mode: 'add', prompt },
+      })
       toast.success('成图案例已发布')
       await onDone()
     } catch (cause) {
@@ -222,7 +227,16 @@ export function CaseCreateForm({
     } finally {
       onBusyChange(false)
     }
-  }, [busy, itemId, onBusyChange, onDone, prompt, save, value])
+  }, [
+    busy,
+    featuredPriority,
+    itemId,
+    onBusyChange,
+    onDone,
+    prompt,
+    save,
+    value,
+  ])
 
   return (
     <fieldset className='grid min-w-0' disabled={busy}>
@@ -337,6 +351,7 @@ export function CaseCreateForm({
               {CASE_PROMPT_LIMIT.toLocaleString('zh-CN')}
             </span>
           </div>
+          <CasePriorityField {...priority} />
         </div>
       </div>
       <div className='bg-card flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3'>
@@ -347,7 +362,10 @@ export function CaseCreateForm({
             <p>作者：当前登录账号</p>
           </div>
         </div>
-        <Button disabled={busy || !value} onClick={publish}>
+        <Button
+          disabled={busy || !value || featuredPriority === undefined}
+          onClick={publish}
+        >
           {busy && !upload.busy ? '发布中…' : '保存并发布'}
         </Button>
       </div>

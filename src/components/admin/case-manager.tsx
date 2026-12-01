@@ -28,6 +28,7 @@ import { CASE_PROMPT_LIMIT } from '@/lib/admin/case-schema'
 import type { AdminCaseView } from '@/lib/catalog/view'
 import { CASE_STATUS_LABELS } from '@/lib/catalog/view'
 import { CaseCreateForm } from './case-create-form'
+import { CasePriorityField, useCasePriority } from './case-priority-field'
 
 interface CaseActionProps {
   entry?: AdminCaseView
@@ -52,6 +53,8 @@ function EditCaseForm({
   const remove = useServerFn(deleteCatalogCase)
   const promptId = useId()
   const [prompt, setPrompt] = useState(entry.prompt ?? '')
+  const priority = useCasePriority(entry.featuredPriority)
+  const featuredPriority = priority.value
   const [confirmRemoval, setConfirmRemoval] = useState(false)
   const askRemoval = useCallback(() => setConfirmRemoval(true), [])
   const cancelRemoval = useCallback(() => setConfirmRemoval(false), [])
@@ -61,6 +64,9 @@ function EditCaseForm({
   )
 
   const submit = useCallback(async () => {
+    if (!confirmRemoval && featuredPriority === undefined) {
+      return
+    }
     setBusy(true)
     try {
       if (confirmRemoval) {
@@ -68,7 +74,13 @@ function EditCaseForm({
         toast.success('案例已删除')
       } else {
         await save({
-          data: { itemId, prompt, id: entry.id, mode: 'edit' },
+          data: {
+            featuredPriority,
+            itemId,
+            prompt,
+            id: entry.id,
+            mode: 'edit',
+          },
         })
         toast.success('成图案例已保存')
       }
@@ -78,7 +90,17 @@ function EditCaseForm({
     } finally {
       setBusy(false)
     }
-  }, [confirmRemoval, entry, itemId, onDone, prompt, remove, save, setBusy])
+  }, [
+    confirmRemoval,
+    entry,
+    featuredPriority,
+    itemId,
+    onDone,
+    prompt,
+    remove,
+    save,
+    setBusy,
+  ])
 
   if (confirmRemoval) {
     return (
@@ -114,6 +136,7 @@ function EditCaseForm({
           value={prompt}
         />
       </div>
+      <CasePriorityField {...priority} />
       <div className='flex flex-wrap justify-end gap-2'>
         <Button
           className='mr-auto'
@@ -123,7 +146,10 @@ function EditCaseForm({
         >
           删除案例
         </Button>
-        <Button disabled={busy} onClick={submit}>
+        <Button
+          disabled={busy || featuredPriority === undefined}
+          onClick={submit}
+        >
           保存案例
         </Button>
       </div>
@@ -207,7 +233,7 @@ export function CaseManager({
       <CardHeader>
         <CardTitle>成图案例</CardTitle>
         <CardDescription>
-          案例单独保存，访客可在素材详情底部查看。
+          按精选优先级从高到低排列。案例单独保存，已通过的案例会展示在素材详情底部。
         </CardDescription>
         <CardAction>
           <CaseAction imageBaseUrl={imageBaseUrl} itemId={itemId} />
@@ -234,6 +260,13 @@ export function CaseManager({
                     </span>
                     <Badge variant='secondary'>
                       {CASE_STATUS_LABELS[entry.status]}
+                    </Badge>
+                    <Badge
+                      className='tabular-nums'
+                      variant={entry.isFeatured ? 'default' : 'outline'}
+                    >
+                      {entry.isFeatured ? '精选' : '普通'} · 优先级{' '}
+                      {entry.featuredPriority}
                     </Badge>
                   </p>
                   <p className='text-muted-foreground text-xs break-all'>

@@ -36,6 +36,13 @@
       "when": 1796082997049,
       "tag": "0004_case_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796123350626,
+      "tag": "0005_case_featured_priority",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,7 @@ export const saveCatalogCase = createServerFn({ method: 'POST' })
         }
         return addAdminCase(db, {
           adminUserId: context.adminUserId,
+          featuredPriority: data.featuredPriority,
           image,
           itemId: data.itemId,
           prompt: data.prompt,

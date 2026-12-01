@@ -1,5 +1,6 @@
 import { ExpandIcon } from 'lucide-react'
 import { Masonry, ResponsiveMasonry } from 'react-responsive-masonry'
+import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -68,7 +69,7 @@ export function CaseGallery({
         style={{ display: 'grid' }}
       >
         {cases.map((entry, index) => {
-          const label = `${name} · 成图 ${index + 1}`
+          const label = `${name} · ${entry.isFeatured ? '精选成图' : '成图'} ${index + 1}`
           return (
             <DialogTrigger
               aria-label={`查看大图：${label}`}
@@ -83,6 +84,11 @@ export function CaseGallery({
                 sizes='(min-width: 1024px) 17rem, (min-width: 640px) 33vw, 50vw'
                 src={entry.imageSrc}
               />
+              {entry.isFeatured ? (
+                <Badge aria-hidden='true' className='absolute top-2 left-2'>
+                  精选
+                </Badge>
+              ) : null}
               <span
                 aria-hidden='true'
                 className='bg-background/90 absolute right-2 bottom-2 rounded-full p-1.5'

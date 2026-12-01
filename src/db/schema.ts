@@ -82,6 +82,7 @@ export const catalogCases = sqliteTable(
     authorId: text('author_id'),
     image: text('image').notNull(),
     prompt: text('prompt'),
+    featuredPriority: integer('featured_priority').notNull().default(0),
     status: text('status', { enum: ['pending', 'approved', 'rejected'] })
       .notNull()
       .default('pending'),
@@ -97,6 +98,10 @@ export const catalogCases = sqliteTable(
     check(
       'catalog_cases_status_check',
       sql`${table.status} IN ('pending','approved','rejected')`
+    ),
+    check(
+      'catalog_cases_featured_priority_check',
+      sql`typeof(${table.featuredPriority}) = 'integer' AND ${table.featuredPriority} BETWEEN 0 AND 9007199254740991`
     ),
   ]
 )

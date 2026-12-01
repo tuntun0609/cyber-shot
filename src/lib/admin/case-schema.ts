@@ -3,7 +3,9 @@ import { uploadKeySchema } from './schema'
 
 const id = z.number().int().positive()
 export const CASE_PROMPT_LIMIT = 16_000
+export const casePrioritySchema = z.number().int().nonnegative()
 const fields = {
+  featuredPriority: casePrioritySchema.optional(),
   itemId: id,
   prompt: z
     .string()

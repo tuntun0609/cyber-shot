@@ -43,6 +43,7 @@ export interface ItemView {
 export interface CaseView {
   id: number
   imageSrc: string
+  isFeatured: boolean
   prompt: string | null
 }
 
@@ -54,6 +55,7 @@ export const CASE_STATUS_LABELS = {
 
 export interface AdminCaseView extends CaseView {
   authorId: string | null
+  featuredPriority: number
   status: keyof typeof CASE_STATUS_LABELS
 }
 

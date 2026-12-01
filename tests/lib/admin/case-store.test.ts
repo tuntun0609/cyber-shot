@@ -138,7 +138,9 @@ describe('成图案例 · D1', () => {
   test('迁移为每个旧关联保留图片和提示词，不推测历史作者', async () => {
     const legacy = {
       authorId: null,
+      featuredPriority: 0,
       imageSrc: 'https://images.example/old.jpg',
+      isFeatured: false,
       prompt: '旧提示词',
       status: 'approved',
     }
@@ -147,7 +149,12 @@ describe('成图案例 · D1', () => {
     expect(copies).toEqual([{ ...legacy, id: expect.any(Number) }])
     expect(copies[0].id).not.toBe(12)
     expect(await getItemCases(db, 1)).toEqual([
-      { id: 12, imageSrc: legacy.imageSrc, prompt: legacy.prompt },
+      {
+        id: 12,
+        imageSrc: legacy.imageSrc,
+        isFeatured: false,
+        prompt: legacy.prompt,
+      },
     ])
     const old = await db
       .select()
@@ -162,6 +169,7 @@ describe('成图案例 · D1', () => {
     const imageSrc = `https://images.example/photos/${encodeURIComponent('写真 1.jpg')}`
     const hair = await addAdminCase(db, {
       adminUserId: 'user_hair',
+      featuredPriority: 10,
       image,
       itemId: 66,
       prompt: null,
@@ -182,23 +190,40 @@ describe('成图案例 · D1', () => {
       })
     ).rejects.toThrow('已添加')
     await expect(
-      editCase(db, { id: hair.id, itemId: 74, prompt: '误改' })
+      editCase(db, {
+        featuredPriority: 20,
+        id: hair.id,
+        itemId: 74,
+        prompt: '误改',
+      })
     ).rejects.toThrow('不存在')
     await expect(deleteCase(db, { id: pose.id, itemId: 66 })).rejects.toThrow(
       '不存在'
     )
     await editCase(db, { id: hair.id, itemId: 66, prompt: '发型提示词' })
-    const hairView = { id: hair.id, imageSrc, prompt: '发型提示词' }
+    const hairView = {
+      id: hair.id,
+      imageSrc,
+      isFeatured: true,
+      prompt: '发型提示词',
+    }
     expect(await getItemCases(db, 66)).toEqual([hairView])
     expect(await getAdminItemCases(db, 66)).toEqual([
-      { ...hairView, authorId: 'user_hair', status: 'approved' },
+      {
+        ...hairView,
+        authorId: 'user_hair',
+        featuredPriority: 10,
+        status: 'approved',
+      },
     ])
     await deleteCase(db, { id: hair.id, itemId: 66 })
     expect(await getItemCases(db, 66)).toEqual([])
     expect(await getAdminItemCases(db, 74)).toEqual([
       {
+        featuredPriority: 0,
         id: pose.id,
         imageSrc,
+        isFeatured: false,
         prompt: '姿势提示词',
         authorId: 'user_pose',
         status: 'approved',
@@ -206,7 +231,7 @@ describe('成图案例 · D1', () => {
     ])
   })
 
-  test('后台添加即通过；其他案例默认待审核，编辑提示词不改变审核记录', async () => {
+  test('编辑提示词和精选优先级不改变审核记录，也不公开未通过的案例', async () => {
     const itemId = 91
     const approved = await addAdminCase(db, {
       adminUserId: 'user_admin',
@@ -234,23 +259,91 @@ describe('成图案例 · D1', () => {
       .insert(catalogCases)
       .values({ authorId: 'user_member', image: 'pending.jpg', itemId })
       .returning({ id: catalogCases.id })
-    await db
-      .insert(catalogCases)
-      .values({ image: 'rejected.jpg', itemId, status: 'rejected' })
-    await editCase(db, { id: pending.id, itemId, prompt: '不代表审核通过' })
-    await editCase(db, { id: approved.id, itemId, prompt: '补充提示词' })
+    await db.insert(catalogCases).values({
+      featuredPriority: 60,
+      image: 'rejected.jpg',
+      itemId,
+      status: 'rejected',
+    })
+    await editCase(db, {
+      featuredPriority: 90,
+      id: pending.id,
+      itemId,
+      prompt: '不代表审核通过',
+    })
+    await editCase(db, {
+      featuredPriority: 10,
+      id: approved.id,
+      itemId,
+      prompt: '补充提示词',
+    })
     expect(await audit()).toEqual(original)
     expect(
       (await getAdminItemCases(db, itemId)).map((entry) => entry.status)
-    ).toEqual(['rejected', 'pending', 'approved'])
+    ).toEqual(['pending', 'rejected', 'approved'])
     expect(await getItemCases(db, itemId)).toEqual([
       {
         id: approved.id,
         imageSrc: 'https://images.example/admin.jpg',
+        isFeatured: true,
         prompt: '补充提示词',
       },
     ])
   })
+
+  test('前后台按优先级降序、同值按新到旧；归零后回到普通案例中', async () => {
+    const [{ id: itemId }] = await db
+      .insert(catalogItems)
+      .values({ ...itemFields, category: 'pose' })
+      .returning({ id: catalogItems.id })
+    const base = { itemId, status: 'approved' } as const
+    const [top, olderTie, newerTie, ordinary] = await db
+      .insert(catalogCases)
+      .values([
+        { ...base, image: 'top.jpg', featuredPriority: 20 },
+        { ...base, image: 'older.jpg', featuredPriority: 10 },
+        { ...base, image: 'newer.jpg', featuredPriority: 10 },
+        { ...base, image: 'ordinary.jpg' },
+      ])
+      .returning({ id: catalogCases.id })
+
+    const ids = [top.id, newerTie.id, olderTie.id, ordinary.id]
+    expect((await getAdminItemCases(db, itemId)).map((row) => row.id)).toEqual(
+      ids
+    )
+    expect((await getItemCases(db, itemId)).map((row) => row.id)).toEqual(ids)
+
+    await editCase(db, {
+      id: top.id,
+      itemId,
+      featuredPriority: 0,
+      prompt: null,
+    })
+    expect(
+      (await getItemCases(db, itemId)).map((row) => [row.id, row.isFeatured])
+    ).toEqual([
+      [newerTie.id, true],
+      [olderTie.id, true],
+      [ordinary.id, false],
+      [top.id, false],
+    ])
+  })
+
+  test.each([-1, 0.5, Number.MAX_SAFE_INTEGER + 1])(
+    'D1 约束拒绝直接写入无效优先级 %s',
+    async (featuredPriority) => {
+      await expect(
+        db
+          .insert(catalogCases)
+          .values({
+            featuredPriority,
+            image: 'invalid-priority.jpg',
+            itemId: 1,
+          })
+          .run()
+      ).rejects.toThrow()
+    }
+  )
 
   test.each([88, 999])(
     '不允许为身材或不存在的素材 %i 创建案例',

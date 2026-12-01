@@ -72,3 +72,25 @@ describe('案例图片来源', () => {
     ).toBe(false)
   })
 })
+
+describe('案例精选优先级', () => {
+  test.each(['add', 'edit'] as const)('%s 只接受非负安全整数', (mode) => {
+    const input = { id: 12, image: 'case.jpg', itemId: 66, mode, prompt: '' }
+    for (const featuredPriority of [0, 20]) {
+      expect(
+        saveCaseSchema.parse({ ...input, featuredPriority }).featuredPriority
+      ).toBe(featuredPriority)
+    }
+    for (const featuredPriority of [
+      -1,
+      1.5,
+      Number.MAX_SAFE_INTEGER + 1,
+      '10',
+      null,
+    ]) {
+      expect(
+        saveCaseSchema.safeParse({ ...input, featuredPriority }).success
+      ).toBe(false)
+    }
+  })
+})
