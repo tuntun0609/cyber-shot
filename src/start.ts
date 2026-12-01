@@ -1,6 +1,7 @@
 import { clerkMiddleware } from '@clerk/tanstack-react-start/server'
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start'
 import { getEnv } from '@/lib/env'
+import { fetchServerFunction } from '@/lib/fetch-server-function'
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [
@@ -18,4 +19,5 @@ export const startInstance = createStart(() => ({
       }
     }),
   ],
+  serverFns: { fetch: fetchServerFunction },
 }))

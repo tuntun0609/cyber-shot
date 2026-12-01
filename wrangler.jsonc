@@ -4,6 +4,8 @@
   "main": "./worker.mjs",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // next-themes inlines a function as browser code; it cannot use esbuild's Worker-side __name helper.
+  "keep_names": false,
   "vars": {
     "IMAGE_BASE_URL": "https://oss.tuntun.site",
     "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY3liZXItc2hvdC50dW50dW4uc2l0ZSQ"

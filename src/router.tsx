@@ -3,6 +3,7 @@ import {
   defaultParseSearch,
   defaultStringifySearch,
 } from '@tanstack/react-router'
+import { RouteError } from '@/components/site/route-error'
 import { routeTree } from './routeTree.gen'
 
 const FILTER_KEYS = ['g', 'q', 't'] as const
@@ -33,6 +34,7 @@ function stringifySearch(search: Record<string, unknown>) {
 
 export function getRouter() {
   return createRouter({
+    defaultErrorComponent: RouteError,
     parseSearch,
     routeTree,
     scrollRestoration: true,

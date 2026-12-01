@@ -5,6 +5,7 @@ import {
   createRootRoute,
   HeadContent,
   Link,
+  Outlet,
   Scripts,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -13,6 +14,7 @@ import { Toaster } from '@/components/ui/sonner'
 import '@/styles/globals.css'
 
 export const Route = createRootRoute({
+  component: RootLayout,
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -51,6 +53,27 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+function RootLayout() {
+  return (
+    <ThemeProvider
+      attribute='class'
+      defaultTheme='system'
+      disableTransitionOnChange
+      enableSystem
+    >
+      <ClerkProvider
+        appearance={{ theme: shadcn }}
+        localization={zhCN}
+        signInFallbackRedirectUrl='/admin'
+        signInUrl='/sign-in'
+      >
+        <Outlet />
+        <Toaster position='bottom-center' />
+      </ClerkProvider>
+    </ThemeProvider>
+  )
+}
+
 function NotFoundPage() {
   return (
     <main className='mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6'>
@@ -69,22 +92,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body suppressHydrationWarning>
-        <ThemeProvider
-          attribute='class'
-          defaultTheme='system'
-          disableTransitionOnChange
-          enableSystem
-        >
-          <ClerkProvider
-            appearance={{ theme: shadcn }}
-            localization={zhCN}
-            signInFallbackRedirectUrl='/admin'
-            signInUrl='/sign-in'
-          >
-            {children}
-            <Toaster position='bottom-center' />
-          </ClerkProvider>
-        </ThemeProvider>
+        {children}
         <Scripts />
       </body>
     </html>
