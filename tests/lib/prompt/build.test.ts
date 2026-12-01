@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import type { ResolveItem } from './build'
+import type { ResolveItem } from '@/lib/prompt/build'
 import {
   buildJson,
   buildPrompt,
   buildText,
   createDefaultState,
   sanitizeState,
-} from './build'
+} from '@/lib/prompt/build'
 
 const resolveItem: ResolveItem = (category, id) =>
   category === 'hair' && id === 7

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { analyzePixels } from './analysis'
-import { grayChannel, labToRgb, rgbToLab } from './color-space'
-import { createReportData } from './report'
-import type { Pixels, RGB } from './types'
-import { DEFAULT_SETTINGS } from './types'
+import { analyzePixels } from '@/lib/color/analysis'
+import { grayChannel, labToRgb, rgbToLab } from '@/lib/color/color-space'
+import { createReportData } from '@/lib/color/report'
+import type { Pixels, RGB } from '@/lib/color/types'
+import { DEFAULT_SETTINGS } from '@/lib/color/types'
 
 function pixels(colors: number[][], width = colors.length): Pixels {
   return {

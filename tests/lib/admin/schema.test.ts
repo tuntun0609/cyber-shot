@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createItemSchema, updateItemSchema } from './schema'
+import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
 
 const IMAGE_KEY = 'cyber-shot/123e4567-e89b-12d3-a456-426614174000.png'
 const SKELETON_KEY = 'cyber-shot/123e4567-e89b-12d3-a456-426614174001.webp'

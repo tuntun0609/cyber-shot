@@ -3,7 +3,7 @@ import {
   parseCaseImageUrl,
   resolveCaseImage,
   saveCaseSchema,
-} from './case-schema'
+} from '@/lib/admin/case-schema'
 
 const host = 'https://oss.tuntun.site'
 

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { ADMIN_FORBIDDEN_HREF, getAdminReturnTo, getSignInHref } from './access'
+import {
+  ADMIN_FORBIDDEN_HREF,
+  getAdminReturnTo,
+  getSignInHref,
+} from '@/lib/admin/access'
 
 const session = {
   sessionClaims: { metadata: { role: 'admin' } },
@@ -18,7 +22,7 @@ mock.module('@clerk/tanstack-react-start/server', () => ({
   clerkClient: () => ({ users: { getUser } }),
 }))
 
-const { getAdminAccess, requireAdmin } = await import('./auth.server')
+const { getAdminAccess, requireAdmin } = await import('@/lib/admin/auth.server')
 
 beforeEach(() => {
   session.userId = null

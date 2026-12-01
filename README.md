@@ -56,7 +56,7 @@ Rsbuild 在构建时编译 MDX。Fumadocs 根据标题生成目录和锚点，�
 颜色聚类、缩小采样和阈值都会影响结果，工具解释测量指标，不提供美感评分。核心数值与透明度、选区、报告结构验证：
 
 ```bash
-bun test src/lib/color/analysis.test.ts
+bun test tests/lib/color/analysis.test.ts
 ```
 
 ## 提示词构建
@@ -70,7 +70,7 @@ bun test src/lib/color/analysis.test.ts
 - 预设选项定义在 `src/lib/prompt/fields.ts`，拼接逻辑在 `src/lib/prompt/build.ts`。
 
 ```bash
-bun test src/lib/prompt
+bun test tests/lib/prompt
 ```
 
 ## 环境变量
@@ -107,7 +107,7 @@ bun test src/lib/prompt
 验证权限逻辑与安全回跳：
 
 ```bash
-bun test src/lib/admin/auth.test.ts
+bun test tests/lib/admin/auth.test.ts
 ```
 
 真实登录验收：未登录打开后台应跳到登录页并保留原路径；新注册的普通用户登录后回到首页；管理员能打开后台；保持会话登录、在 Clerk 控制台移除角色后，刷新后台或进行下一次操作应被拒绝。首个管理员角色由项目维护者在 Clerk 控制台授予。
@@ -169,6 +169,7 @@ bun test src/lib/admin/auth.test.ts
 ## 命令
 
 ```bash
+bun test           # 运行 tests/ 下的全部测试
 bun run check      # Ultracite / Biome 检查
 bun run fix        # 自动修复格式和检查问题
 bun run typecheck  # TypeScript 检查
