@@ -27,7 +27,7 @@ export function RouteError() {
   }, [pending, showError])
 
   return (
-    <section className='mx-auto grid w-full max-w-6xl justify-items-start gap-4 px-4 py-10 sm:px-6 sm:py-16'>
+    <section className='flex min-h-dvh flex-col items-center justify-center gap-4 p-4 text-center'>
       {pending || !showError ? (
         <p
           className='text-muted-foreground flex items-center gap-2 text-sm'
@@ -46,7 +46,7 @@ export function RouteError() {
               暂时无法打开这个页面
             </h1>
           </div>
-          <div className='flex flex-wrap gap-2'>
+          <div className='flex flex-wrap justify-center gap-2'>
             <a className={buttonVariants()} href={retryHref}>
               重新加载
             </a>
