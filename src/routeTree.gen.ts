@@ -29,6 +29,7 @@ import { Route as ToolsPromptRouteImport } from './routes/tools/prompt'
 import { Route as AdminCategoryIndexRouteImport } from './routes/admin/$category/index'
 import { Route as AdminCategoryIdRouteImport } from './routes/admin/$category/$id'
 import { Route as AdminCategoryNewRouteImport } from './routes/admin/$category/new'
+import { Route as ApiHairImageIdRouteImport } from './routes/api.hair-image.$id'
 import { Route as CatalogCatalogModalCategoryIdRouteImport } from './routes/_catalog/catalog-modal/$category/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -130,6 +131,11 @@ const AdminCategoryNewRoute = AdminCategoryNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AdminCategoryRouteRoute,
 } as any)
+const ApiHairImageIdRoute = ApiHairImageIdRouteImport.update({
+  id: '/api/hair-image/$id',
+  path: '/api/hair-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogCatalogModalCategoryIdRoute =
   CatalogCatalogModalCategoryIdRouteImport.update({
     id: '/catalog-modal/$category/$id',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
+  '/api/hair-image/$id': typeof ApiHairImageIdRoute
   '/admin/$category/': typeof AdminCategoryIndexRoute
   '/catalog-modal/$category/$id': typeof CatalogCatalogModalCategoryIdRoute
 }
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
+  '/api/hair-image/$id': typeof ApiHairImageIdRoute
   '/admin/$category': typeof AdminCategoryIndexRoute
   '/catalog-modal/$category/$id': typeof CatalogCatalogModalCategoryIdRoute
 }
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/admin/$category/$id': typeof AdminCategoryIdRoute
   '/admin/$category/new': typeof AdminCategoryNewRoute
+  '/api/hair-image/$id': typeof ApiHairImageIdRoute
   '/admin/$category/': typeof AdminCategoryIndexRoute
   '/_catalog/catalog-modal/$category/$id': typeof CatalogCatalogModalCategoryIdRoute
 }
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
+    | '/api/hair-image/$id'
     | '/admin/$category/'
     | '/catalog-modal/$category/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/admin/$category/$id'
     | '/admin/$category/new'
+    | '/api/hair-image/$id'
     | '/admin/$category'
     | '/catalog-modal/$category/$id'
   id:
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/admin/$category/$id'
     | '/admin/$category/new'
+    | '/api/hair-image/$id'
     | '/admin/$category/'
     | '/_catalog/catalog-modal/$category/$id'
   fileRoutesById: FileRoutesById
@@ -281,6 +293,7 @@ export interface RootRouteChildren {
   ToolsColorRoute: typeof ToolsColorRoute
   ToolsLensRoute: typeof ToolsLensRoute
   ToolsPromptRoute: typeof ToolsPromptRoute
+  ApiHairImageIdRoute: typeof ApiHairImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoryNewRouteImport
       parentRoute: typeof AdminCategoryRouteRoute
     }
+    '/api/hair-image/$id': {
+      id: '/api/hair-image/$id'
+      path: '/api/hair-image/$id'
+      fullPath: '/api/hair-image/$id'
+      preLoaderRoute: typeof ApiHairImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_catalog/catalog-modal/$category/$id': {
       id: '/_catalog/catalog-modal/$category/$id'
       path: '/catalog-modal/$category/$id'
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsColorRoute: ToolsColorRoute,
   ToolsLensRoute: ToolsLensRoute,
   ToolsPromptRoute: ToolsPromptRoute,
+  ApiHairImageIdRoute: ApiHairImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

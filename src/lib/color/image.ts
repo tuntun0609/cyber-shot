@@ -1,4 +1,5 @@
 import { sniffImageExtension } from '@/lib/admin/image'
+import { canvasBlob } from '@/lib/canvas'
 import { regionBounds } from './analysis'
 import { grayChannel } from './color-space'
 import type { Pixels, Region, SourceImage } from './types'
@@ -16,18 +17,6 @@ export function canvasContext(canvas: HTMLCanvasElement) {
     throw new Error('浏览器无法读取图片，请使用支持 Canvas 的浏览器。')
   }
   return context
-}
-
-export function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) {
-        resolve(blob)
-      } else {
-        reject(new Error('图片导出失败，请重试。'))
-      }
-    }, 'image/png')
-  })
 }
 
 export async function loadSourceImage(file: File): Promise<SourceImage> {

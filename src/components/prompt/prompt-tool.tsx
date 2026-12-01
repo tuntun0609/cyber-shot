@@ -20,7 +20,6 @@ import { CATEGORY_LABELS } from '@/lib/catalog/view'
 import type {
   PromptFormat,
   PromptState,
-  ResolveItem,
   SectionState,
 } from '@/lib/prompt/build'
 import {
@@ -36,6 +35,7 @@ import type {
 } from '@/lib/prompt/fields'
 import { SECTIONS } from '@/lib/prompt/fields'
 import { CatalogPicker } from './catalog-picker'
+import { HairImageCopy } from './hair-image-copy'
 
 type SectionPatch =
   | Partial<SectionState>
@@ -314,8 +314,8 @@ export function PromptTool({ items }: { items: ItemView[] }) {
     () => items.filter((item) => !item.deprecated),
     [items]
   )
-  const resolveItem = useCallback<ResolveItem>(
-    (category, id) =>
+  const resolveItem = useCallback(
+    (category: Category, id: number) =>
       catalogItems.find((item) => item.category === category && item.id === id),
     [catalogItems]
   )
@@ -324,6 +324,10 @@ export function PromptTool({ items }: { items: ItemView[] }) {
   const [format, setFormat] = useState<PromptFormat>('text')
   const [loaded, setLoaded] = useState(false)
   const [picking, setPicking] = useState<Category>()
+  const hairItem =
+    state.hair.itemId === undefined
+      ? undefined
+      : resolveItem('hair', state.hair.itemId)
 
   // 服务端渲染默认状态，挂载后再读取本地保存的表单，避免水合不一致
   useEffect(() => {
@@ -488,6 +492,9 @@ export function PromptTool({ items }: { items: ItemView[] }) {
             </p>
             {output ? (
               <CopyButton label='复制提示词' text={output} variant='default' />
+            ) : null}
+            {hairItem ? (
+              <HairImageCopy item={hairItem} key={hairItem.id} />
             ) : null}
           </aside>
         </div>

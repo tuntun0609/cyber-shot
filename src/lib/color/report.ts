@@ -1,4 +1,5 @@
-import { canvasBlob, canvasContext, previewCanvas } from './image'
+import { canvasBlob } from '@/lib/canvas'
+import { canvasContext, previewCanvas } from './image'
 import {
   explanations,
   percent,
