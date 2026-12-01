@@ -38,18 +38,18 @@ const SYNTAX: Record<
   zh: { colon: '：', end: '。', list: '、', part: '，' },
 }
 
-function clean(text: string): string {
+export function cleanPromptText(text: string): string {
   return text.trim().replace(TRAILING_PUNCTUATION, '')
 }
 
-export function createDefaultState(): PromptState {
+function createInitialState(withDefaults: boolean): PromptState {
   const entries = SECTIONS.map((section: PromptSection) => [
     section.key,
     {
       choices: Object.fromEntries(
         section.fields.map((field) => [
           field.key,
-          [...(field.defaultValue ?? [])],
+          withDefaults ? [...(field.defaultValue ?? [])] : [],
         ])
       ),
       extra: '',
@@ -58,7 +58,10 @@ export function createDefaultState(): PromptState {
   return Object.fromEntries(entries) as PromptState
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export const createDefaultState = () => createInitialState(true)
+export const createEmptyState = () => createInitialState(false)
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
@@ -145,7 +148,7 @@ function catalogText(
   if (!item) {
     return ''
   }
-  return clean(lang === 'zh' ? item.promptZh : item.promptEn)
+  return cleanPromptText(lang === 'zh' ? item.promptZh : item.promptEn)
 }
 
 function sectionParts(
@@ -165,7 +168,7 @@ function sectionParts(
       )
     }
   }
-  parts.push(clean(state.extra))
+  parts.push(cleanPromptText(state.extra))
   return parts.filter(Boolean)
 }
 
@@ -209,7 +212,7 @@ export function buildJson(
         block[field.key] = field.multiple ? texts : texts[0]
       }
     }
-    const notes = clean(sectionState.extra)
+    const notes = cleanPromptText(sectionState.extra)
     if (notes) {
       block.notes = notes
     }

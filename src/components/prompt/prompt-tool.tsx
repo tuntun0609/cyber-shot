@@ -38,6 +38,7 @@ import { SECTIONS } from '@/lib/prompt/fields'
 import { PROMPT_DRAFT_KEY } from '@/lib/prompt/versions'
 import { CatalogPicker } from './catalog-picker'
 import { HairImageCopy } from './hair-image-copy'
+import { PromptJsonImport } from './prompt-json-import'
 import { PromptVersions } from './prompt-versions'
 
 type SectionPatch =
@@ -426,7 +427,13 @@ export function PromptTool({ items }: { items: ItemView[] }) {
               按人物生图提示词的常见构成逐块填写，空着的块不会输出。表单只保存在本机浏览器。
             </p>
           </div>
-          <div className='flex items-center gap-2'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <PromptJsonImport
+              disabled={!loaded}
+              items={items}
+              lang={lang}
+              onImport={setConfig}
+            />
             <PromptVersions
               config={config}
               disabled={!loaded}
