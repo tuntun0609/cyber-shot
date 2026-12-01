@@ -341,7 +341,7 @@ export function ItemForm({
         </Card>
         {children}
       </div>
-      <div className='grid min-w-0 gap-5 xl:sticky xl:top-6 xl:max-h-[calc(100svh-3rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1'>
+      <div className='grid min-w-0 gap-5 xl:sticky xl:top-6 xl:max-h-[calc(100svh-3rem)] xl:self-start xl:overflow-y-auto xl:pr-1'>
         <Card>
           <CardHeader>
             <CardTitle>素材图片</CardTitle>
@@ -414,7 +414,7 @@ export function ItemForm({
           </CardContent>
         </Card>
       </div>
-      <div className='bg-background/90 ring-foreground/8 dark:ring-foreground/10 sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl p-3 ring-1 backdrop-blur-md xl:col-span-2'>
+      <div className='bg-background/90 ring-foreground/8 dark:ring-foreground/10 sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl p-3 ring-1 backdrop-blur-md xl:col-start-1'>
         {cardPreviewSrc ? (
           <img
             alt='当前素材图片'
