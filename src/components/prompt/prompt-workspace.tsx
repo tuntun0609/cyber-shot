@@ -69,12 +69,10 @@ export function PromptWorkspace({
         跳到模块目录
       </a>
       <div
-        className='flex flex-col gap-3 pb-(--prompt-end-space) [--prompt-anchor-top:calc(4rem+var(--prompt-toc-height,0px))] [overflow-anchor:none] min-[680px]:grid min-[680px]:grid-cols-[minmax(0,1fr)_clamp(16.25rem,34%,30rem)] min-[680px]:items-start min-[680px]:gap-6 min-[680px]:pb-0 min-[680px]:[--prompt-anchor-top:5rem]'
+        className='flex flex-col gap-3 [--prompt-anchor-top:calc(4rem+var(--prompt-toc-height,0px))] [overflow-anchor:none] min-[680px]:grid min-[680px]:grid-cols-[minmax(0,1fr)_clamp(16.25rem,34%,30rem)] min-[680px]:items-start min-[680px]:gap-6 min-[680px]:[--prompt-anchor-top:5rem]'
         ref={workspaceRef}
       >
-        <div className='min-w-0 space-y-3 min-[680px]:pb-(--prompt-end-space)'>
-          {form}
-        </div>
+        <div className='min-w-0 space-y-3'>{form}</div>
         <aside
           aria-label='提示词工具'
           className='min-[680px]:bg-card min-[680px]:ring-foreground/8 contents min-[680px]:sticky min-[680px]:top-20 min-[680px]:flex min-[680px]:max-h-[calc(100dvh-6rem)] min-[680px]:min-w-0 min-[680px]:flex-col min-[680px]:overflow-y-auto min-[680px]:rounded-3xl min-[680px]:ring-1'

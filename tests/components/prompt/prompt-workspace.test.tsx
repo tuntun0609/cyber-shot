@@ -31,6 +31,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   host.remove()
+  window.scrollTo(0, 0)
+  Reflect.deleteProperty(document.documentElement, 'scrollHeight')
 })
 afterAll(async () => {
   Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
@@ -93,39 +95,62 @@ test('a direct fragment opens the initially folded reference section', () => {
   expect(get('#module-reference').closest('details')?.open).toBe(true)
 })
 
-test('a collapsed mobile TOC tracks scrolling and remembers where to return from the result', async () => {
-  render()
-  let offset = 0
-  // happy-dom 不计算布局，给标题指定页面坐标，滚动事件和组件状态仍走真实路径。
-  const nav = get('nav')
-  nav.style.position = 'sticky'
+const sectionHeight = 200
+const anchorTop = 80
+
+// happy-dom 不计算布局，模拟各标题的位置及包含页脚的实际滚动范围。
+function mockScrollRange(afterForm: number) {
+  const pageHeight = SECTIONS.length * sectionHeight + afterForm
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    configurable: true,
+    value: pageHeight,
+  })
   const boundsAt = (index: number) => () =>
-    new DOMRect(0, index * 200 - offset, 300, 40)
+    new DOMRect(0, index * sectionHeight - window.scrollY, 300, 40)
   for (const [index, section] of SECTIONS.entries()) {
     const heading = get(`#module-${section.key}`)
-    heading.style.scrollMarginTop = '80px'
+    heading.style.scrollMarginTop = `${anchorTop}px`
     spyOn(heading, 'getBoundingClientRect').mockImplementation(boundsAt(index))
   }
   spyOn(get('#prompt-result'), 'getBoundingClientRect').mockImplementation(
     boundsAt(SECTIONS.length)
   )
-  act(() => get('nav summary').click())
   window.dispatchEvent(new Event('resize'))
+  return pageHeight - window.innerHeight
+}
 
-  async function scrollToSection(index: number) {
-    offset = index * 200 - 80
-    await act(async () => {
-      window.dispatchEvent(new Event('scroll'))
-      await new Promise<void>((resolve) =>
-        window.requestAnimationFrame(() => resolve())
-      )
-    })
-  }
+async function notifyNavigation(type: 'scroll' | 'hashchange') {
+  await act(async () => {
+    window.dispatchEvent(new Event(type))
+    await new Promise<void>((resolve) =>
+      window.requestAnimationFrame(() => resolve())
+    )
+  })
+}
 
-  await scrollToSection(SECTIONS.findIndex(({ key }) => key === 'lighting'))
+test('the desktop TOC tracks the last section and fragment changes at the same scroll limit', async () => {
+  render()
+  window.scrollTo(0, mockScrollRange(120))
+  await notifyNavigation('scroll')
+  expect(get('nav [aria-current="location"]').textContent).toBe('生成张数')
+
+  window.history.replaceState(null, '', '#module-negative')
+  await notifyNavigation('hashchange')
+  expect(get('nav [aria-current="location"]').textContent).toBe('负面词')
+})
+
+test('a collapsed mobile TOC tracks scrolling and remembers where to return from a short result', async () => {
+  render()
+  get('nav').style.position = 'sticky'
+  act(() => get('nav summary').click())
+  const maxScroll = mockScrollRange(300)
+  const lighting = SECTIONS.findIndex(({ key }) => key === 'lighting')
+  window.scrollTo(0, lighting * sectionHeight - anchorTop)
+  await notifyNavigation('scroll')
   expect(get('nav [aria-current="location"]').textContent).toBe('光线')
   expect(get<HTMLDetailsElement>('nav details').open).toBe(false)
-  await scrollToSection(SECTIONS.length)
+  window.scrollTo(0, maxScroll)
+  await notifyNavigation('scroll')
   expect(host.querySelector('nav [aria-current]')).toBeNull()
   const back = Array.from(host.querySelectorAll('a')).find(
     (link) => link.textContent === '返回光线'

@@ -57,8 +57,7 @@ export function usePromptNavigation() {
       return heading ? [{ heading, key }] : []
     })
     const [first] = headings
-    const last = headings.at(-1)?.heading.parentElement
-    if (!(first && last)) {
+    if (!first) {
       return
     }
     let line = 0
@@ -67,16 +66,35 @@ export function usePromptNavigation() {
 
     const track = () => {
       frame = 0
-      if (stacked && result.getBoundingClientRect().top <= line + 1) {
+      const atPageEnd =
+        window.scrollY > 0 &&
+        Math.ceil(window.scrollY + window.innerHeight) >=
+          document.documentElement.scrollHeight
+      // 页底的多个锚点可能停在同一位置，优先保留显式跳转的模块。
+      const linked = atPageEnd
+        ? headings.find(
+            ({ heading }) =>
+              `#${heading.id}` === window.location.hash &&
+              heading.getBoundingClientRect().top >= line - 1
+          )
+        : undefined
+      if (
+        stacked &&
+        !linked &&
+        (atPageEnd || result.getBoundingClientRect().top <= line + 1)
+      ) {
         setPosition((prev) =>
           prev.atResult ? prev : { ...prev, atResult: true }
         )
         return
       }
       const { key } =
+        linked ??
         headings.findLast(
-          ({ heading }) => heading.getBoundingClientRect().top <= line + 1
-        ) ?? first
+          ({ heading }) =>
+            atPageEnd || heading.getBoundingClientRect().top <= line + 1
+        ) ??
+        first
       setPosition((prev) =>
         prev.key === key && !prev.atResult ? prev : { atResult: false, key }
       )
@@ -97,11 +115,6 @@ export function usePromptNavigation() {
       )
       line =
         Number.parseFloat(getComputedStyle(first.heading).scrollMarginTop) || 0
-      const end = stacked ? result : last
-      workspace.style.setProperty(
-        '--prompt-end-space',
-        `${Math.max(0, window.innerHeight - line - end.offsetHeight)}px`
-      )
       schedule()
     }
     const followHash = () => {
@@ -113,6 +126,7 @@ export function usePromptNavigation() {
       } else if (id === result.id && stacked) {
         result.scrollIntoView({ block: 'start' })
       }
+      schedule()
     }
 
     measure()
