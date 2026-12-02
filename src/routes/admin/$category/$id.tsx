@@ -1,5 +1,5 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
-import { ImagesIcon } from 'lucide-react'
+import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { ArrowRightIcon } from 'lucide-react'
 import { CaseManager } from '@/components/admin/case-manager'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
@@ -32,10 +32,14 @@ function EditItemPage() {
       <AdminPageHeader
         actions={
           isBrowseCategory(item.category) && (
-            <a className={buttonVariants({ variant: 'outline' })} href='#cases'>
-              <ImagesIcon aria-hidden='true' data-icon='inline-start' />
-              管理成图案例
-            </a>
+            <Link
+              className={buttonVariants({ variant: 'outline' })}
+              params={{ category: item.category, id: String(item.id) }}
+              to='/$category/$id'
+            >
+              调转详情页
+              <ArrowRightIcon aria-hidden='true' data-icon='inline-end' />
+            </Link>
           )
         }
         backTo={{
