@@ -4,6 +4,12 @@ import { z } from 'zod'
 const schema = z.object({
   CLERK_PUBLISHABLE_KEY: z.string().min(1),
   CLERK_SECRET_KEY: z.string().min(1),
+  GA_MEASUREMENT_ID: z
+    .string()
+    .trim()
+    .regex(/^G-[A-Z0-9]+$/u)
+    .optional()
+    .catch(undefined),
   IMAGE_BASE_URL: z.union([z.url(), z.literal('')]).optional(),
 })
 

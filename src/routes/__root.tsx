@@ -8,14 +8,31 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
 import type { ReactNode } from 'react'
+import { GoogleAnalytics } from '@/components/site/google-analytics'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
+import { getEnv } from '@/lib/env'
 import '@/styles/globals.css'
+
+const loadMeasurementId = createServerFn().handler(
+  () => getEnv().GA_MEASUREMENT_ID ?? null
+)
 
 export const Route = createRootRoute({
   component: RootLayout,
-  head: () => ({
+  loader: () => loadMeasurementId(),
+  staleTime: Number.POSITIVE_INFINITY,
+  head: ({ loaderData }) => ({
+    scripts: loaderData
+      ? [
+          {
+            children:
+              'window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments)}',
+          },
+        ]
+      : [],
     meta: [
       { charSet: 'utf-8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
@@ -54,6 +71,7 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
+  const measurementId = Route.useLoaderData()
   return (
     <ThemeProvider
       attribute='class'
@@ -67,7 +85,13 @@ function RootLayout() {
         signInFallbackRedirectUrl='/admin'
         signInUrl='/sign-in'
       >
-        <Outlet />
+        {measurementId ? (
+          <GoogleAnalytics measurementId={measurementId}>
+            <Outlet />
+          </GoogleAnalytics>
+        ) : (
+          <Outlet />
+        )}
         <Toaster position='bottom-center' />
       </ClerkProvider>
     </ThemeProvider>

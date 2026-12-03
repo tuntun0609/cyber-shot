@@ -7,6 +7,7 @@
   // next-themes inlines a function as browser code; it cannot use esbuild's Worker-side __name helper.
   "keep_names": false,
   "vars": {
+    "GA_MEASUREMENT_ID": "G-6ZRZ2F7JEC",
     "IMAGE_BASE_URL": "https://oss.tuntun.site",
     "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY3liZXItc2hvdC50dW50dW4uc2l0ZSQ"
   },

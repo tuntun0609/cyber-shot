@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { AnalyticsPreferences } from '@/components/site/google-analytics'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 
@@ -31,7 +32,7 @@ function PrivacyPage() {
             隐私政策
           </h1>
           <p className='text-muted-foreground text-sm'>
-            最后更新：<time dateTime='2026-11-28'>2026 年 11 月 28 日</time>
+            最后更新：<time dateTime='2026-12-03'>2026 年 12 月 3 日</time>
           </p>
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>
@@ -98,6 +99,14 @@ function PrivacyPage() {
               网站也会在浏览器本地存储中保存浅色或深色主题偏好。
               你可以通过浏览器设置清除或限制这些数据，但这可能使你退出登录或重置偏好设置。
             </p>
+            <p>
+              本站启用 Google Analytics 4 时，仅在你允许后加载统计标签，使用统计
+              Cookie
+              了解公开页面的访问量、访问来源和设备概况。页面访问统计不包含网址查询参数、
+              登录资料、提示词或图片内容，不用于个性化广告。拒绝不影响任何功能。
+              我们在当前浏览器保存你的选择；你可以在这里更改，撤回后会停止后续统计。
+            </p>
+            <AnalyticsPreferences />
           </section>
 
           <section aria-labelledby='privacy-providers'>
@@ -114,7 +123,8 @@ function PrivacyPage() {
               <li>
                 Google：在你选择 Google 登录时提供身份验证；网站还使用 Google
                 Fonts 加载字体，加载时会向 Google
-                发送网络请求及相关技术信息。详情见{' '}
+                发送网络请求及相关技术信息。允许访问统计后，Google Analytics
+                也会处理上述访问数据。详情见{' '}
                 <a href='https://policies.google.com/privacy'>
                   Google 隐私政策
                 </a>
@@ -131,7 +141,7 @@ function PrivacyPage() {
             </ul>
             <p>
               这些服务可能在你所在国家或地区以外处理数据。
-              我们仅为提供服务、维护安全或履行适用法律义务而处理和披露必要信息。
+              我们为提供服务、维护安全、履行适用法律义务，或在你同意后统计网站使用情况而处理必要信息。
             </p>
           </section>
 
