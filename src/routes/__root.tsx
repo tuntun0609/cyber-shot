@@ -14,6 +14,7 @@ import { GoogleAnalytics } from '@/components/site/google-analytics'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { getEnv } from '@/lib/env'
+import { SITE_NAME } from '@/lib/site'
 import '@/styles/globals.css'
 
 const loadMeasurementId = createServerFn().handler(
@@ -36,14 +37,14 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      { title: 'cyber-shot' },
+      { title: SITE_NAME },
       {
         content: '人物写真素材库：发型与姿势，附中英文提示词与参考图。',
         name: 'description',
       },
       { content: 'website', property: 'og:type' },
-      { content: 'cyber-shot', property: 'og:site_name' },
-      { content: 'cyber-shot · 人物写真素材库', property: 'og:title' },
+      { content: SITE_NAME, property: 'og:site_name' },
+      { content: `${SITE_NAME} · 人物写真素材库`, property: 'og:title' },
       {
         content:
           '发型与姿势素材，每条都带中英文提示词与参考图，浏览、复制、下载。',

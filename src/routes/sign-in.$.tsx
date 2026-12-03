@@ -2,6 +2,7 @@ import { SignIn } from '@clerk/tanstack-react-start'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { ADMIN_FORBIDDEN_HREF, getAdminReturnTo } from '@/lib/admin/access'
 import { loadAdminAccess } from '@/lib/admin/auth.functions'
+import { pageTitle, SITE_NAME } from '@/lib/site'
 
 export const Route = createFileRoute('/sign-in/$')({
   beforeLoad: async ({ search }) => {
@@ -16,7 +17,7 @@ export const Route = createFileRoute('/sign-in/$')({
   component: SignInPage,
   head: () => ({
     meta: [
-      { title: '登录 · cyber-shot' },
+      { title: pageTitle('登录') },
       { content: 'noindex, nofollow', name: 'robots' },
     ],
   }),
@@ -34,7 +35,7 @@ function SignInPage() {
         to='/'
       >
         <img alt='' className='size-8' height={32} src='/logo.svg' width={32} />
-        cyber-shot
+        {SITE_NAME}
       </Link>
       <SignIn forceRedirectUrl={returnTo} path='/sign-in' routing='path' />
       <Link className='text-muted-foreground text-sm underline' to='/'>

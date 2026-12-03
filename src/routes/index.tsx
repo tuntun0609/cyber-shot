@@ -4,8 +4,9 @@ import { HomePage } from '@/components/site/home-page'
 import { Button } from '@/components/ui/button'
 import { canonicalLink } from '@/lib/canonical'
 import { loadHome } from '@/lib/catalog/home.functions'
+import { SITE_NAME } from '@/lib/site'
 
-const HOME_TITLE = 'Cyber Shot｜人物写真发型与姿势参考图 中英文提示词库'
+const HOME_TITLE = `${SITE_NAME}｜人物写真发型与姿势参考图 中英文提示词库`
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -14,11 +15,9 @@ export const Route = createFileRoute('/')({
     meta: [
       { title: HOME_TITLE },
       {
-        content:
-          'Cyber Shot, 人物写真, 发型参考图, 发型三视图, 姿势参考图, 中英文提示词库',
+        content: `${SITE_NAME}, 人物写真, 发型参考图, 发型三视图, 姿势参考图, 中英文提示词库`,
         name: 'keywords',
       },
-      { content: 'Cyber Shot', property: 'og:site_name' },
       { content: HOME_TITLE, property: 'og:title' },
       {
         content:

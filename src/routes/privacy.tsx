@@ -3,20 +3,16 @@ import { AnalyticsPreferences } from '@/components/site/google-analytics'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { canonicalLink } from '@/lib/canonical'
+import { pageMeta, SITE_NAME } from '@/lib/site'
 
 export const Route = createFileRoute('/privacy')({
   component: PrivacyPage,
   head: () => ({
     links: [canonicalLink('privacy')],
-    meta: [
-      { title: '隐私政策 · Cyber Shot' },
-      {
-        content:
-          '了解 Cyber Shot 如何处理账号、Google 登录信息、访问日志和素材，以及如何联系我们管理或删除个人信息。',
-        name: 'description',
-      },
-      { content: '隐私政策 · Cyber Shot', property: 'og:title' },
-    ],
+    meta: pageMeta(
+      '隐私政策',
+      `了解 ${SITE_NAME} 如何处理账号、Google 登录信息、访问日志和素材，以及如何联系我们管理或删除个人信息。`
+    ),
   }),
 })
 
@@ -26,7 +22,7 @@ function PrivacyPage() {
       <SiteHeader />
       <main className='mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16'>
         <header className='mb-10 space-y-3'>
-          <p className='text-muted-foreground text-sm'>Cyber Shot</p>
+          <p className='text-muted-foreground text-sm'>{SITE_NAME}</p>
           <h1 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
             隐私政策
           </h1>
@@ -36,9 +32,9 @@ function PrivacyPage() {
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>
           <p>
-            本政策适用于 Cyber Shot（cyber-shot.tuntun.site）
+            本政策适用于 {SITE_NAME}（cyber-shot.tuntun.site）
             人物写真素材库与色彩分析工具，说明本站在提供素材浏览、提示词复制、参考图下载、图片分析和账号功能时如何处理个人信息。
-            本站由 Cyber Shot 运营者提供服务，隐私相关问题请联系{' '}
+            本站由 {SITE_NAME} 运营者提供服务，隐私相关问题请联系{' '}
             <a href='mailto:tun.nozomi@gmail.com'>tun.nozomi@gmail.com</a>。
           </p>
 

@@ -1,4 +1,4 @@
-# cyber-shot 设计系统
+# Cyber Shot 设计系统
 
 本文只约束视觉样式。token 的唯一事实来源是 `src/styles/globals.css`；组件必须使用语义 token 和既有材料预设，不直接写 hex、rgb、hsl 色值。
 

@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
+import { SITE_NAME } from '@/lib/site'
 
 export function SiteFooter() {
   return (
     <footer className='border-t'>
       <div className='text-muted-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm sm:px-6'>
-        <span>cyber-shot · 人物写真素材库</span>
+        <span>{SITE_NAME} · 人物写真素材库</span>
         <nav aria-label='页脚导航' className='flex gap-4'>
           <Link
             className='can-hover:hover:text-foreground transition-colors'

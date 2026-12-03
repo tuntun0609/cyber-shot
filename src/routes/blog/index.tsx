@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 import type { BlogPost } from '@/lib/blog'
 import { blogCategories, blogPosts, validateBlogSearch } from '@/lib/blog'
 import { canonicalLink } from '@/lib/canonical'
+import { pageMeta } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 const description = '关于人物写真、姿势参考与色彩的创作笔记。'
@@ -14,12 +15,7 @@ export const Route = createFileRoute('/blog/')({
   component: BlogIndex,
   head: () => ({
     links: [canonicalLink('blog')],
-    meta: [
-      { title: '博客 · cyber-shot' },
-      { content: description, name: 'description' },
-      { content: '博客 · cyber-shot', property: 'og:title' },
-      { content: description, property: 'og:description' },
-    ],
+    meta: pageMeta('博客', description),
   }),
   validateSearch: validateBlogSearch,
 })

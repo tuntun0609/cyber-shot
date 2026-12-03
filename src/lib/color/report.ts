@@ -1,4 +1,5 @@
 import { canvasBlob } from '@/lib/canvas'
+import { SITE_NAME } from '@/lib/site'
 import { canvasContext, previewCanvas } from './image'
 import {
   explanations,
@@ -323,7 +324,7 @@ async function pngReport(
   const ctx = canvasContext(canvas)
   ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  text(ctx, 'cyber-shot / 色彩分析报告', 32, 48, 26, INK, true)
+  text(ctx, `${SITE_NAME} / 色彩分析报告`, 32, 48, 26, INK, true)
   text(
     ctx,
     `${portrait ? '人像模式' : '通用分析'} · sRGB / CIE Lab D65 · ${settings.colors} 个代表色 · 仅本地处理`,
@@ -371,7 +372,7 @@ async function pngReport(
   output.drawImage(canvas, 0, 0)
   text(
     output,
-    'cyber-shot · /tools/color · 色板为近似聚类，完整参数与数值可另存 JSON。',
+    `${SITE_NAME} · /tools/color · 色板为近似聚类，完整参数与数值可另存 JSON。`,
     32,
     result.height - 25,
     12,

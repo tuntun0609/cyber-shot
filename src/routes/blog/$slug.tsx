@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { BlogPost } from '@/lib/blog'
 import { blogPosts, getBlogNeighbors } from '@/lib/blog'
 import { canonicalLink } from '@/lib/canonical'
+import { pageMeta } from '@/lib/site'
 
 interface ArticleBodyProps {
   newer: BlogPost | null
@@ -96,11 +97,8 @@ export const Route = createFileRoute('/blog/$slug')({
     return {
       links: [canonicalLink('blog', post.slug)],
       meta: [
-        { title: `${post.title} · cyber-shot` },
-        { content: post.description, name: 'description' },
+        ...pageMeta(post.title, post.description),
         { content: 'article', property: 'og:type' },
-        { content: post.title, property: 'og:title' },
-        { content: post.description, property: 'og:description' },
         ...(post.cover ? [{ content: post.cover, property: 'og:image' }] : []),
       ],
     }

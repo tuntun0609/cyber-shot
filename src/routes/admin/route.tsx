@@ -35,6 +35,7 @@ import { ADMIN_FORBIDDEN_HREF, getSignInHref } from '@/lib/admin/access'
 import { loadAdminAccess } from '@/lib/admin/auth.functions'
 import type { Category } from '@/lib/catalog/view'
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/catalog/view'
+import { pageTitle, SITE_NAME } from '@/lib/site'
 
 export const Route = createFileRoute('/admin')({
   beforeLoad: async ({ location }) => {
@@ -49,7 +50,7 @@ export const Route = createFileRoute('/admin')({
   component: AdminLayout,
   head: () => ({
     meta: [
-      { title: '素材后台 · cyber-shot' },
+      { title: pageTitle('素材后台') },
       { content: 'noindex, nofollow', name: 'robots' },
     ],
   }),
@@ -107,9 +108,9 @@ function AdminLayout() {
       <Sidebar collapsible='icon'>
         <SidebarHeader className='p-3 group-data-[collapsible=icon]:p-2'>
           <Link
-            aria-label='cyber-shot 素材后台'
+            aria-label={`${SITE_NAME} 首页`}
             className='flex items-center gap-2 rounded-xl px-2 py-1.5 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0'
-            title='cyber-shot 素材后台'
+            title={`${SITE_NAME} 首页`}
             to='/'
           >
             <img
@@ -121,7 +122,7 @@ function AdminLayout() {
             />
             <div className='grid leading-tight group-data-[collapsible=icon]:hidden'>
               <span className='font-heading font-semibold tracking-tight'>
-                cyber-shot
+                {SITE_NAME}
               </span>
               <span className='text-muted-foreground text-xs'>素材后台</span>
             </div>

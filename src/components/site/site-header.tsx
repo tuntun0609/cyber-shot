@@ -4,6 +4,7 @@ import { SiteNavigation } from '@/components/site/site-navigation'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SITE_NAME } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 function SiteAccount() {
@@ -43,7 +44,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
         )}
       >
         <Link
-          aria-label='cyber-shot 首页'
+          aria-label={`${SITE_NAME} 首页`}
           className='flex shrink-0 items-center gap-2'
           to='/'
         >
@@ -55,7 +56,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
             width={28}
           />
           <span className='font-heading hidden font-semibold tracking-tight sm:inline'>
-            cyber-shot
+            {SITE_NAME}
           </span>
         </Link>
         <SiteNavigation />

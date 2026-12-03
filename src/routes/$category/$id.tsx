@@ -10,8 +10,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { canonicalLink } from '@/lib/canonical'
 import { loadCatalogItem } from '@/lib/catalog/catalog.functions'
+import { catalogItemHead } from '@/lib/catalog/item-head'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
 
 function loadDetail({ params }: { params: { category: string; id: string } }) {
@@ -20,17 +20,7 @@ function loadDetail({ params }: { params: { category: string; id: string } }) {
 
 export const Route = createFileRoute('/$category/$id')({
   component: ItemPage,
-  head: ({ loaderData: item }) => ({
-    links: item ? [canonicalLink(item.category, item.id)] : [],
-    meta: item
-      ? [
-          {
-            title: `${item.name} · ${CATEGORY_LABELS[item.category]} · cyber-shot`,
-          },
-          { content: item.promptZh, name: 'description' },
-        ]
-      : [],
-  }),
+  head: catalogItemHead,
   loader: loadDetail,
 })
 
