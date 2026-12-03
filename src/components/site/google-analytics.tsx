@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { useRouterState } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import {
   createContext,
@@ -13,50 +13,46 @@ import { measurePage } from '@/lib/analytics'
 const STORAGE_KEY = 'cyber-shot:analytics-consent'
 const PRIVATE_PATH = /^\/(?:admin|sign-in)(?:\/|$)/iu
 type Choice = 'allow' | 'deny'
-type Consent = Choice | 'undecided' | 'loading'
 
-const ConsentContext = createContext<{
-  choice: Consent
+const PreferencesContext = createContext<{
+  choice: Choice | null
   choose: (value: Choice) => void
 } | null>(null)
 
-function readChoice(): Consent {
+function readChoice(): Choice {
   try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return value === 'allow' || value === 'deny' ? value : 'undecided'
+    return localStorage.getItem(STORAGE_KEY) === 'deny' ? 'deny' : 'allow'
   } catch {
-    return 'undecided'
+    return 'allow'
   }
 }
 
 export function AnalyticsPreferences() {
-  const consent = useContext(ConsentContext)
-  const choose = consent?.choose
+  const preferences = useContext(PreferencesContext)
+  const choose = preferences?.choose
   const deny = useCallback(() => choose?.('deny'), [choose])
   const allow = useCallback(() => choose?.('allow'), [choose])
-  if (!consent || consent.choice === 'loading') {
+  if (!preferences?.choice) {
     return null
   }
   return (
     <fieldset aria-label='访问统计偏好' className='flex gap-2'>
-      {consent.choice !== 'undecided' && (
-        <legend className='mb-2 text-sm'>
-          当前选择：{consent.choice === 'allow' ? '允许统计' : '不允许统计'}
-        </legend>
-      )}
+      <legend className='mb-2 text-sm'>
+        访问统计：{preferences.choice === 'allow' ? '已开启' : '已关闭'}
+      </legend>
       <Button
-        aria-pressed={consent.choice === 'deny'}
+        aria-pressed={preferences.choice === 'deny'}
         onClick={deny}
         variant='outline'
       >
-        不允许统计
+        关闭统计
       </Button>
       <Button
-        aria-pressed={consent.choice === 'allow'}
+        aria-pressed={preferences.choice === 'allow'}
         onClick={allow}
         variant='outline'
       >
-        允许统计
+        开启统计
       </Button>
     </fieldset>
   )
@@ -69,7 +65,7 @@ export function GoogleAnalytics({
   children: ReactNode
   measurementId: string
 }) {
-  const [choice, setChoice] = useState<Consent>('loading')
+  const [choice, setChoice] = useState<Choice | null>(null)
   const pathname = useRouterState({
     select: ({ location, matches, status }) => {
       if (PRIVATE_PATH.test(location.pathname)) {
@@ -99,7 +95,7 @@ export function GoogleAnalytics({
 
   const trackedPath = choice === 'allow' ? pathname : null
   useEffect(() => {
-    // A pending navigation is not a new page (or a withdrawal of consent).
+    // A pending navigation is not a new page.
     if (trackedPath !== undefined) {
       measurePage(measurementId, trackedPath)
     }
@@ -115,28 +111,8 @@ export function GoogleAnalytics({
   }
 
   return (
-    <ConsentContext.Provider value={{ choice, choose }}>
+    <PreferencesContext.Provider value={{ choice, choose }}>
       {children}
-      {choice === 'undecided' && pathname && pathname !== '/privacy' && (
-        <aside
-          aria-label='访问统计'
-          className='bg-background text-foreground fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-lg'
-        >
-          <div className='text-sm'>
-            <p className='font-medium'>
-              允许本站使用 Google Analytics 统计页面访问吗？
-            </p>
-            <p className='text-muted-foreground'>
-              拒绝不影响使用。你可以随时在
-              <Link className='underline' hash='privacy-storage' to='/privacy'>
-                隐私政策
-              </Link>
-              中更改。
-            </p>
-          </div>
-          <AnalyticsPreferences />
-        </aside>
-      )}
-    </ConsentContext.Provider>
+    </PreferencesContext.Provider>
   )
 }

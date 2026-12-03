@@ -86,7 +86,7 @@ bun test tests/lib/prompt
 | 变量                    | 说明                                                                                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `IMAGE_BASE_URL`        | 远程素材对象 key 对应的图片域名，如 R2 的 `r2.dev` 地址或自定义域名。该域名需在 Cloudflare 启用 Images Transformations；留空则从站点根路径读取 |
-| `GA_MEASUREMENT_ID`     | 可选，GA4 网站数据流的衡量 ID（`G-…`）。留空时不显示统计提示、不加载标签。                                                                     |
+| `GA_MEASUREMENT_ID`     | 可选，GA4 网站数据流的衡量 ID（`G-…`）。配置后默认统计公开页面访问；留空时不加载标签。                                                         |
 | `CLERK_PUBLISHABLE_KEY` | Clerk Publishable Key，开发使用 `pk_test_`，生产使用 `pk_live_`                                                                                |
 | `CLERK_SECRET_KEY`      | 同一 Clerk 实例的 Secret Key，仅供服务端使用，生产通过 Worker secret 设置                                                                      |
 
@@ -102,7 +102,7 @@ bun test tests/lib/prompt
 1. 在 [Google Analytics](https://analytics.google.com/) 创建或选择 GA4 媒体资源，在「管理 → 数据流」添加网站 `https://cyber-shot.tuntun.site`。已有此网站的数据流可直接使用。
 2. 在该数据流关闭「增强型衡量」（Enhanced measurement）。本站手动上报 `page_view`；关闭自动采集可避免路由跳转重复计数及自动记录搜索词、表单等内容。不要再通过 GTM 或其他渠道安装同一标签。
 3. 将数据流详情中的「衡量 ID」填入 `wrangler.jsonc` 的 `vars.GA_MEASUREMENT_ID` 后发布。无需 API 密钥。本地默认留空；开发验证请使用独立测试数据流。
-4. 上线后打开首页并允许统计，点击「发型库」，在 GA「报告 → 实时」中确认两个页面的访问。筛选发型不应新增页面浏览。统计不包含后台和登录页，可在 `/privacy` 中撤回同意。
+4. 上线后用未关闭统计的浏览器打开首页并点击「发型库」，在 GA「报告 → 实时」中确认两个页面的访问，无需点击确认。筛选发型不应新增页面浏览。后台和登录页不计入统计。访客可以在 `/privacy` 中关闭或重新开启统计；原先已拒绝统计的浏览器仍保持关闭。
 
 ### Clerk 与后台权限
 

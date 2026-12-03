@@ -37,7 +37,7 @@ afterAll(async () => {
   await GlobalRegistrator.unregister()
 })
 
-test('only consenting public page changes reach GA, without search terms', async () => {
+test('public pages are measured by default, without a prompt or search terms, unless opted out', async () => {
   const id = 'G-TEST'
   const gtag = mock((...args: unknown[]) => args)
   window.gtag = gtag
@@ -52,25 +52,28 @@ test('only consenting public page changes reach GA, without search terms', async
     routeTree: base.addChildren(routes),
   })
   await router.load()
-  act(() =>
-    root.render(
-      <RouterContextProvider router={router}>
-        <GoogleAnalytics measurementId={id}>
-          <section>
-            <AnalyticsPreferences />
-          </section>
-        </GoogleAnalytics>
-      </RouterContextProvider>
+  function renderAnalytics() {
+    act(() =>
+      root.render(
+        <RouterContextProvider router={router}>
+          <GoogleAnalytics measurementId={id}>
+            <section>
+              <AnalyticsPreferences />
+            </section>
+          </GoogleAnalytics>
+        </RouterContextProvider>
+      )
     )
-  )
+  }
+  renderAnalytics()
   async function navigate(path: string) {
     await act(async () => {
       history.push(path)
       await router.load()
     })
   }
-  function click(scope: string, text: string) {
-    const buttons = host.querySelectorAll<HTMLButtonElement>(`${scope} button`)
+  function click(text: string) {
+    const buttons = host.querySelectorAll<HTMLButtonElement>('section button')
     const button = Array.from(buttons).find(
       (entry) => entry.textContent === text
     )
@@ -80,19 +83,21 @@ test('only consenting public page changes reach GA, without search terms', async
     act(() => button.click())
   }
 
-  expect(document.scripts).toHaveLength(0)
-  click('aside', '不允许统计')
-  expect(gtag).not.toHaveBeenCalled()
-  await navigate('/privacy')
-  click('section', '允许统计')
+  expect(host.querySelector('aside')).toBeNull()
+  expect(document.scripts).toHaveLength(1)
   await navigate('/hair?q=private#fragment')
   await navigate('/hair?q=changed')
   await navigate('/admin')
   expect(window[`ga-disable-${id}`]).toBe(true)
   await navigate('/privacy')
-  click('section', '不允许统计')
+  click('关闭统计')
   await navigate('/hair')
+  act(() => root.render(null))
+  renderAnalytics()
   expect(window[`ga-disable-${id}`]).toBe(true)
+  await navigate('/privacy')
+  click('开启统计')
+  expect(window[`ga-disable-${id}`]).toBe(false)
   expect(document.scripts).toHaveLength(1)
   expect(
     gtag.mock.calls
@@ -100,13 +105,13 @@ test('only consenting public page changes reach GA, without search terms', async
       .map(([, , fields]) => fields)
   ).toEqual([
     {
-      page_location: 'https://example.test/privacy',
+      page_location: 'https://example.test/hair',
       page_referrer: '',
       page_title: '',
     },
     {
-      page_location: 'https://example.test/hair',
-      page_referrer: 'https://example.test/privacy',
+      page_location: 'https://example.test/privacy',
+      page_referrer: '',
       page_title: '',
     },
     {
