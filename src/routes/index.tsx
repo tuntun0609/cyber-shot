@@ -4,8 +4,27 @@ import { HomePage } from '@/components/site/home-page'
 import { Button } from '@/components/ui/button'
 import { loadHome } from '@/lib/catalog/home.functions'
 
+const HOME_TITLE = 'Cyber Shot｜人物写真发型与姿势参考图 中英文提示词库'
+
 export const Route = createFileRoute('/')({
   component: Home,
+  head: () => ({
+    meta: [
+      { title: HOME_TITLE },
+      {
+        content:
+          'Cyber Shot, 人物写真, 发型参考图, 发型三视图, 姿势参考图, 中英文提示词库',
+        name: 'keywords',
+      },
+      { content: 'Cyber Shot', property: 'og:site_name' },
+      { content: HOME_TITLE, property: 'og:title' },
+      {
+        content:
+          '找发型，看三视图；选姿势，看动作线稿。每款素材都附中英文提示词，可直接复制，参考原图也可下载。',
+        property: 'og:description',
+      },
+    ],
+  }),
   loader: () => loadHome(),
   staleTime: Number.POSITIVE_INFINITY,
   validateSearch: (
