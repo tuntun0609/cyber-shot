@@ -8,11 +8,12 @@ import { ArrowRightIcon } from 'lucide-react'
 import { ItemDetail } from '@/components/catalog/item-detail'
 import { Modal } from '@/components/catalog/modal'
 import { buttonVariants } from '@/components/ui/button'
+import { canonicalLink } from '@/lib/canonical'
 
 export const Route = createFileRoute('/_catalog/catalog-modal/$category/$id')({
   beforeLoad: ({ location, params }) => {
     if (!location.maskedLocation) {
-      throw redirect({ params, to: '/$category/$id' })
+      throw redirect({ params, statusCode: 301, to: '/$category/$id' })
     }
   },
   component: ItemModal,
@@ -27,6 +28,9 @@ export const Route = createFileRoute('/_catalog/catalog-modal/$category/$id')({
     }
     return item
   },
+  head: ({ loaderData: item }) => ({
+    links: item ? [canonicalLink(item.category, item.id)] : [],
+  }),
 })
 
 function ItemModal() {

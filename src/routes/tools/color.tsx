@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ColorTool } from '@/components/color/color-tool'
+import { canonicalLink } from '@/lib/canonical'
 
 export const Route = createFileRoute('/tools/color')({
   component: ColorTool,
   head: () => ({
+    links: [canonicalLink('tools', 'color')],
     meta: [
       { title: '色彩分析 · cyber-shot' },
       {

@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { canonicalLink } from '@/lib/canonical'
 
 export const Route = createFileRoute('/_catalog/pose')({
   head: () => ({
+    links: [canonicalLink('pose')],
     meta: [
       { title: '姿势库 · cyber-shot' },
       {

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import type { LensSearch } from '@/components/lens/lens-tool'
 import { LensTool } from '@/components/lens/lens-tool'
+import { canonicalLink } from '@/lib/canonical'
 import { loadLensImages } from '@/lib/lens/lens.functions'
 
 const toParam = (value: unknown) =>
@@ -10,6 +11,7 @@ const toParam = (value: unknown) =>
 export const Route = createFileRoute('/tools/lens')({
   component: LensPage,
   head: () => ({
+    links: [canonicalLink('tools', 'lens')],
     meta: [
       { title: '镜头参数对比 · cyber-shot' },
       {

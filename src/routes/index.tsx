@@ -2,6 +2,7 @@ import { SignOutButton } from '@clerk/tanstack-react-start'
 import { createFileRoute } from '@tanstack/react-router'
 import { HomePage } from '@/components/site/home-page'
 import { Button } from '@/components/ui/button'
+import { canonicalLink } from '@/lib/canonical'
 import { loadHome } from '@/lib/catalog/home.functions'
 
 const HOME_TITLE = 'Cyber Shot｜人物写真发型与姿势参考图 中英文提示词库'
@@ -9,6 +10,7 @@ const HOME_TITLE = 'Cyber Shot｜人物写真发型与姿势参考图 中英文�
 export const Route = createFileRoute('/')({
   component: Home,
   head: () => ({
+    links: [canonicalLink()],
     meta: [
       { title: HOME_TITLE },
       {

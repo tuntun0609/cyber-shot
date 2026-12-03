@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BlogPost } from '@/lib/blog'
 import { blogPosts, getBlogNeighbors } from '@/lib/blog'
+import { canonicalLink } from '@/lib/canonical'
 
 interface ArticleBodyProps {
   newer: BlogPost | null
@@ -93,6 +94,7 @@ export const Route = createFileRoute('/blog/$slug')({
       return { meta: [] }
     }
     return {
+      links: [canonicalLink('blog', post.slug)],
       meta: [
         { title: `${post.title} · cyber-shot` },
         { content: post.description, name: 'description' },

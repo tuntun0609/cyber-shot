@@ -10,6 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { canonicalLink } from '@/lib/canonical'
 import { loadCatalogItem } from '@/lib/catalog/catalog.functions'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
 
@@ -20,6 +21,7 @@ function loadDetail({ params }: { params: { category: string; id: string } }) {
 export const Route = createFileRoute('/$category/$id')({
   component: ItemPage,
   head: ({ loaderData: item }) => ({
+    links: item ? [canonicalLink(item.category, item.id)] : [],
     meta: item
       ? [
           {

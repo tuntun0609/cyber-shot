@@ -2,10 +2,12 @@ import { createFileRoute } from '@tanstack/react-router'
 import { AnalyticsPreferences } from '@/components/site/google-analytics'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
+import { canonicalLink } from '@/lib/canonical'
 
 export const Route = createFileRoute('/privacy')({
   component: PrivacyPage,
   head: () => ({
+    links: [canonicalLink('privacy')],
     meta: [
       { title: '隐私政策 · Cyber Shot' },
       {
@@ -14,9 +16,6 @@ export const Route = createFileRoute('/privacy')({
         name: 'description',
       },
       { content: '隐私政策 · Cyber Shot', property: 'og:title' },
-    ],
-    links: [
-      { href: 'https://cyber-shot.tuntun.site/privacy', rel: 'canonical' },
     ],
   }),
 })

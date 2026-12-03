@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PromptTool } from '@/components/prompt/prompt-tool'
+import { canonicalLink } from '@/lib/canonical'
 import { loadCatalog } from '@/lib/catalog/catalog.functions'
 
 export const Route = createFileRoute('/tools/prompt')({
   component: PromptPage,
   head: () => ({
+    links: [canonicalLink('tools', 'prompt')],
     meta: [
       { title: '提示词构建 · cyber-shot' },
       {
