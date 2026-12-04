@@ -22,6 +22,7 @@ type Suggestion =
   | { status: 'ready'; text: string }
 
 function TranslationSuggestion({
+  category,
   source,
   target,
   hasTranslation,
@@ -36,12 +37,12 @@ function TranslationSuggestion({
   const generate = useCallback(async () => {
     setResult({ status: 'loading' })
     try {
-      const text = await translate({ data: { source, target } })
+      const text = await translate({ data: { category, source, target } })
       setResult({ status: 'ready', text })
     } catch {
       setResult({ status: 'error' })
     }
-  }, [source, target, translate])
+  }, [category, source, target, translate])
   const dismiss = useCallback(() => setResult({ status: 'idle' }), [])
   const apply = useCallback(() => {
     if (result.status === 'ready') {
@@ -172,8 +173,14 @@ export function ItemNameEditor({
           </p>
           {locale !== 'zh' && (
             <TranslationSuggestion
+              category={item.category}
               hasTranslation={Boolean(value.trim())}
-              key={JSON.stringify([locale, item.name.trim(), value])}
+              key={JSON.stringify([
+                item.category,
+                locale,
+                item.name.trim(),
+                value,
+              ])}
               onChange={onChange}
               source={item.name.trim()}
               target={locale}

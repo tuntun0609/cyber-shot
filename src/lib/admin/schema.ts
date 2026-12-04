@@ -22,6 +22,7 @@ export const uploadKeySchema = z.string().regex(UPLOAD_KEY_PATTERN)
 const requiredText = (max: number) => z.string().trim().min(1).max(max)
 
 export const nameSuggestionSchema = z.object({
+  category: z.enum(CATEGORIES).optional(),
   source: requiredText(NAME_MAX),
   target: z.enum(['en', 'ja']),
 })

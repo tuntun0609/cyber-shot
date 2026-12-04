@@ -110,7 +110,7 @@ test('按需翻译未保存的中文原名，候选在明确采用前不替换�
   select('英文')
   await act(async () => button('从中文翻译').click())
   expect(translate.mock.calls).toEqual([
-    [{ data: { source: '短波波头', target: 'en' } }],
+    [{ data: { category: 'hair', source: '短波波头', target: 'en' } }],
   ])
   expect(host.textContent).toContain('Short bob')
   expect(field().value).toBe('Bob')
