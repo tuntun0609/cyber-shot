@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { PersonStandingIcon, ScissorsIcon } from 'lucide-react'
+import { HeartIcon, PersonStandingIcon, ScissorsIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { TOOL_LINKS } from '@/components/site/tool-links'
 import {
@@ -28,6 +28,12 @@ const NAV_GROUPS = [
         summary: '查找坐姿、站姿与近景的白模参考图',
         title: '姿势库',
         to: '/pose',
+      },
+      {
+        icon: HeartIcon,
+        summary: '找回你点过喜欢的素材',
+        title: '我的喜欢',
+        to: '/likes',
       },
     ],
   },

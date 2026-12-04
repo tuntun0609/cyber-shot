@@ -3,7 +3,7 @@ import {
   CatalogBrowser,
   CatalogBrowserFallback,
 } from '@/components/catalog/catalog-browser'
-import { loadCatalog } from '@/lib/catalog/catalog.functions'
+import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
 import { validateCatalogSearch } from '@/lib/catalog/search'
 import type { BrowseCategory } from '@/lib/catalog/view'
 
@@ -12,9 +12,9 @@ const POSE_PATH = /^\/(?:catalog-modal\/)?pose(?:\/|$)/u
 
 export const Route = createFileRoute('/_catalog')({
   component: CatalogLayout,
-  loader: () => loadCatalog(),
+  loader: () => loadBrowseCatalog(),
   pendingComponent: CatalogBrowserFallback,
-  staleTime: Number.POSITIVE_INFINITY,
+  staleTime: 30_000,
   validateSearch: validateCatalogSearch,
 })
 

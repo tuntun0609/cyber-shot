@@ -43,7 +43,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   window.gtag = gtag
   const history = createMemoryHistory({ initialEntries: ['/hair?q=private'] })
   const base = createRootRoute()
-  const routes = ['/hair', '/admin', '/privacy'].map((path) =>
+  const routes = ['/hair', '/admin', '/likes', '/privacy'].map((path) =>
     createRoute({ getParentRoute: () => base, path })
   )
   const router = createRouter({
@@ -88,6 +88,8 @@ test('public pages are measured by default, without a prompt or search terms, un
   await navigate('/hair?q=private#fragment')
   await navigate('/hair?q=changed')
   await navigate('/admin')
+  expect(window[`ga-disable-${id}`]).toBe(true)
+  await navigate('/likes')
   expect(window[`ga-disable-${id}`]).toBe(true)
   await navigate('/privacy')
   click('关闭统计')

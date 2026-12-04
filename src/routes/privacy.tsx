@@ -27,7 +27,7 @@ function PrivacyPage() {
             隐私政策
           </h1>
           <p className='text-muted-foreground text-sm'>
-            最后更新：<time dateTime='2026-12-03'>2026 年 12 月 3 日</time>
+            最后更新：<time dateTime='2026-12-04'>2026 年 12 月 4 日</time>
           </p>
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>
@@ -45,6 +45,10 @@ function PrivacyPage() {
                 账号和登录信息：当你注册或登录时，身份认证服务 Clerk
                 会处理邮箱、姓名或昵称、头像、账号标识，以及登录会话和安全验证信息。
                 本站使用账号标识及权限信息识别用户、显示账号状态和控制后台访问。
+              </li>
+              <li>
+                素材喜欢：点击喜欢后，本站保存你的账号标识、素材标识和喜欢时间。
+                其他人只能看到喜欢的总人数，不能查看你的清单。取消喜欢或移除失效素材后，相应记录会删除。
               </li>
               <li>
                 访问和安全信息：提供网站和身份认证服务时，托管及认证服务商可能处理
@@ -92,11 +96,12 @@ function PrivacyPage() {
             <p>
               Clerk 使用 Cookie 等技术保存登录会话、完成认证并保护账号安全。
               网站也会在浏览器本地存储中保存浅色或深色主题偏好。
+              如果你在登录前点喜欢，当前标签页会暂存这次操作，以便登录成功后完成。
               你可以通过浏览器设置清除或限制这些数据，但这可能使你退出登录或重置偏好设置。
             </p>
             <p>
               本站默认使用 Google Analytics 4 的统计 Cookie
-              了解公开页面的访问量、访问来源和设备概况。登录页和后台不参与统计。
+              了解公开页面的访问量、访问来源和设备概况。登录页、我的喜欢和后台不参与统计。
               页面访问统计不包含网址查询参数、登录资料、提示词或图片内容，不用于个性化广告。
               你可以在这里关闭统计，不影响其他功能。关闭后不再统计此浏览器的后续访问；
               清除站点数据会恢复默认设置。

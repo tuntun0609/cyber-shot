@@ -47,6 +47,10 @@ export interface CaseView {
   prompt: string | null
 }
 
+export interface BrowseItemView extends ItemView {
+  likeCount: number
+}
+
 export const CASE_STATUS_LABELS = {
   approved: '已通过',
   pending: '待审核',

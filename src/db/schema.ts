@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -70,6 +71,21 @@ export const catalogItems = sqliteTable(
 )
 
 export type CatalogRow = typeof catalogItems.$inferSelect
+
+export const catalogItemLikes = sqliteTable(
+  'catalog_item_likes',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => catalogItems.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.itemId, table.userId] }),
+    index('catalog_item_likes_user_time_idx').on(table.userId, table.createdAt),
+  ]
+)
 
 export const catalogCases = sqliteTable(
   'catalog_cases',

@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import type { ItemView } from '@/lib/catalog/view'
+import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
   GENDER_LABELS,
@@ -22,6 +22,7 @@ import {
 import { cn } from '@/lib/utils'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
+import { ItemLikeButton } from './item-like-button'
 
 type ImageKind = 'photo' | 'skeleton'
 type PromptLang = 'zh' | 'en'
@@ -161,7 +162,7 @@ export function ItemDetail({
   item,
 }: {
   children?: ReactNode
-  item: ItemView
+  item: BrowseItemView
 }) {
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
@@ -182,9 +183,12 @@ export function ItemDetail({
           <p className='text-muted-foreground text-xs tracking-wide'>
             {CATEGORY_LABELS[item.category]} / #{item.id}
           </p>
-          <h1 className='text-3xl font-semibold tracking-tight text-balance'>
-            {item.name}
-          </h1>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <h1 className='text-3xl font-semibold tracking-tight text-balance'>
+              {item.name}
+            </h1>
+            {item.deprecated ? null : <ItemLikeButton item={item} />}
+          </div>
           <p className='text-muted-foreground text-sm'>
             适用性别：{GENDER_LABELS[item.gender]}
           </p>

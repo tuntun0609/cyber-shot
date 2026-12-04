@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { measurePage } from '@/lib/analytics'
 
 const STORAGE_KEY = 'cyber-shot:analytics-consent'
-const PRIVATE_PATH = /^\/(?:admin|sign-in)(?:\/|$)/iu
+const PRIVATE_PATH = /^\/(?:admin|likes|sign-in)(?:\/|$)/iu
 type Choice = 'allow' | 'deny'
 
 const PreferencesContext = createContext<{

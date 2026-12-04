@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteRouteImport } from './routes/_catalog/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as BlogRouteRouteImport } from './routes/blog/route'
+import { Route as LikesRouteImport } from './routes/likes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CategoryIdRouteImport } from './routes/$category/$id'
@@ -50,6 +51,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const BlogRouteRoute = BlogRouteRouteImport.update({
   id: '/blog',
   path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LikesRoute = LikesRouteImport.update({
+  id: '/likes',
+  path: '/likes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/blog': typeof BlogRouteRouteWithChildren
+  '/likes': typeof LikesRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$category': typeof AdminCategoryRouteRouteWithChildren
@@ -175,6 +182,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/likes': typeof LikesRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$category/$id': typeof CategoryIdRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/_catalog': typeof CatalogRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/blog': typeof BlogRouteRouteWithChildren
+  '/likes': typeof LikesRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$category': typeof AdminCategoryRouteRouteWithChildren
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blog'
+    | '/likes'
     | '/privacy'
     | '/sitemap.xml'
     | '/admin/$category'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/likes'
     | '/privacy'
     | '/sitemap.xml'
     | '/$category/$id'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/_catalog'
     | '/admin'
     | '/blog'
+    | '/likes'
     | '/privacy'
     | '/sitemap.xml'
     | '/admin/$category'
@@ -298,6 +310,7 @@ export interface RootRouteChildren {
   CatalogRouteRoute: typeof CatalogRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   BlogRouteRoute: typeof BlogRouteRouteWithChildren
+  LikesRoute: typeof LikesRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CategoryIdRoute: typeof CategoryIdRoute
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/likes': {
+      id: '/likes'
+      path: '/likes'
+      fullPath: '/likes'
+      preLoaderRoute: typeof LikesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogRouteRoute: CatalogRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   BlogRouteRoute: BlogRouteRouteWithChildren,
+  LikesRoute: LikesRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CategoryIdRoute: CategoryIdRoute,

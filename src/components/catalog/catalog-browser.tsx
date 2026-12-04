@@ -1,12 +1,12 @@
 import {
   Link,
-  linkOptions,
   useNavigate,
   useRouterState,
   useSearch,
 } from '@tanstack/react-router'
 import {
   ChevronDownIcon,
+  HeartIcon,
   SearchIcon,
   SearchXIcon,
   SlidersHorizontalIcon,
@@ -39,6 +39,7 @@ import {
   hairGroupOf,
   hairKeyLine,
 } from '@/lib/catalog/hair-facets'
+import { itemLinkOptions } from '@/lib/catalog/item-link'
 import type {
   CatalogSearch,
   CatalogView,
@@ -53,7 +54,11 @@ import {
   readFilters,
   writeFilters,
 } from '@/lib/catalog/search'
-import type { BrowseCategory, ItemView } from '@/lib/catalog/view'
+import type {
+  BrowseCategory,
+  BrowseItemView,
+  ItemView,
+} from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
   GENDER_LABELS,
@@ -274,18 +279,13 @@ function ActiveFilter({
   )
 }
 
-function itemLinkOptions(item: ItemView, search: CatalogSearch) {
-  const params = { category: item.category, id: String(item.id) }
-  return linkOptions({
-    mask: { params, search: {}, to: '/$category/$id', unmaskOnReload: true },
-    params,
-    resetScroll: false,
-    search,
-    to: '/catalog-modal/$category/$id',
-  })
-}
-
-function ItemCard({ item, search }: { item: ItemView; search: CatalogSearch }) {
+function ItemCard({
+  item,
+  search,
+}: {
+  item: BrowseItemView
+  search: CatalogSearch
+}) {
   const detailLink = itemLinkOptions(item, search)
   const previewAspectRatio =
     item.category === 'pose' ? (item.thumbAspectRatio ?? 3 / 4) : 4 / 5
@@ -377,9 +377,14 @@ function ItemCard({ item, search }: { item: ItemView; search: CatalogSearch }) {
           >
             {item.name}
           </Link>
-          <p className='text-muted-foreground truncate text-xs'>
-            {keyLine || ' '}
-          </p>
+          <div className='text-muted-foreground flex items-center justify-between gap-2 text-xs'>
+            <p className='min-w-0 truncate'>{keyLine || ' '}</p>
+            <span className='inline-flex shrink-0 items-center gap-1 tabular-nums'>
+              <HeartIcon aria-hidden className='size-3' />
+              {item.likeCount}
+              <span className='sr-only'>人喜欢</span>
+            </span>
+          </div>
         </div>
       </Card>
     </li>
@@ -390,7 +395,7 @@ function ItemsGrid({
   items,
   search,
 }: {
-  items: ItemView[]
+  items: BrowseItemView[]
   search: CatalogSearch
 }) {
   return (
@@ -455,10 +460,10 @@ function ResultsContent({
 }: {
   activeConditions: ActiveCondition[]
   clearAll: () => void
-  groupedSections: { items: ItemView[]; key: string; label: string }[]
+  groupedSections: { items: BrowseItemView[]; key: string; label: string }[]
   hasFilters: boolean
   search: CatalogSearch
-  visible: ItemView[]
+  visible: BrowseItemView[]
 }) {
   if (visible.length === 0) {
     return (
@@ -517,7 +522,7 @@ export function CatalogBrowser({
   items,
 }: {
   category: BrowseCategory
-  items: ItemView[]
+  items: BrowseItemView[]
 }) {
   const search = useSearch({ from: '/_catalog' })
   const navigate = useNavigate()
@@ -624,7 +629,7 @@ export function CatalogBrowser({
     if (!isHair || view === 'flat') {
       return []
     }
-    const byBucket = new Map<string, ItemView[]>(
+    const byBucket = new Map<string, BrowseItemView[]>(
       HAIR_BUCKETS.map((bucket) => [bucket.key, []])
     )
     for (const item of visible) {
@@ -740,14 +745,19 @@ export function CatalogBrowser({
       return
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      if (
+        event.defaultPrevented ||
+        (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+      ) {
         return
       }
       const { target } = event
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
-        (target instanceof HTMLElement && target.isContentEditable)
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.closest('[role="dialog"] [role="dialog"]')))
       ) {
         return
       }
