@@ -1,18 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
-import { loadAdminItems } from '@/lib/admin/admin.functions'
+import { loadTags } from '@/lib/admin/translations.functions'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
 
 export const Route = createFileRoute('/admin/$category/new')({
   component: NewItemPage,
-  loader: () => loadAdminItems(),
+  loader: () => loadTags(),
 })
 
 function NewItemPage() {
-  const items = Route.useLoaderData()
+  const tagSuggestions = Route.useLoaderData()
   const { category } = Route.useRouteContext()
-  const tagSuggestions = [...new Set(items.flatMap((item) => item.tags))]
   return (
     <div className='grid gap-6'>
       <AdminPageHeader

@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { UploadedImage } from '@/components/admin/image-field'
 import { ImageField } from '@/components/admin/image-field'
-import { ItemCardPreview } from '@/components/admin/item-card-preview'
+import { ItemNameEditor } from '@/components/admin/item-name-editor'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,15 +28,18 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { createItem, updateItem } from '@/lib/admin/admin.functions'
 import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
+import type { CatalogTag, Translations } from '@/lib/catalog/translations'
 import type { Category, ItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
+import type { Locale } from '@/lib/i18n/routing'
 
 const TAG_SPLIT = /[,，]/u
 const TAG_SUGGESTION_LIMIT = 10
 const FIELD_LABELS: Record<string, string> = {
   gender: '性别',
   image: '图片',
-  name: '名称',
+  name: '中文原名',
+  names: '译名',
   promptEn: '英文提示词',
   promptZh: '中文提示词',
   skeleton: '骨架图',
@@ -103,13 +106,14 @@ export function ItemForm({
   category: Category
   children?: ReactNode
   initial?: ItemView
-  tagSuggestions: string[]
+  tagSuggestions: CatalogTag[]
 }) {
   const router = useRouter()
   const create = useServerFn(createItem)
   const update = useServerFn(updateItem)
   const [gender, setGender] = useState<Gender>(initial?.gender ?? 'any')
   const [name, setName] = useState(initial?.name ?? '')
+  const [editedNames, setEditedNames] = useState<Translations>({})
   const [promptZh, setPromptZh] = useState(initial?.promptZh ?? '')
   const [promptEn, setPromptEn] = useState(initial?.promptEn ?? '')
   const [tagsText, setTagsText] = useState(initial?.tags.join(', ') ?? '')
@@ -133,10 +137,13 @@ export function ItemForm({
       setGender(value as Gender)
     }
   }, [])
-  const handleName = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => setName(event.target.value),
-    []
-  )
+  const handleName = useCallback((locale: Locale, value: string) => {
+    if (locale === 'zh') {
+      setName(value)
+    } else {
+      setEditedNames((draft) => ({ ...draft, [locale]: value }))
+    }
+  }, [])
   const handlePromptZh = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) =>
       setPromptZh(event.target.value),
@@ -177,7 +184,13 @@ export function ItemForm({
       return
     }
     const parsed = initial
-      ? updateItemSchema.safeParse({ ...base, id: initial.id, image, skeleton })
+      ? updateItemSchema.safeParse({
+          ...base,
+          id: initial.id,
+          image,
+          names: editedNames,
+          skeleton,
+        })
       : createItemSchema.safeParse({
           ...base,
           category,
@@ -212,6 +225,7 @@ export function ItemForm({
   }, [
     category,
     create,
+    editedNames,
     gender,
     image,
     initial,
@@ -225,7 +239,9 @@ export function ItemForm({
   ])
 
   const showSkeleton = category === 'pose'
-  const suggestions = tagSuggestions.filter((tag) => !tags.includes(tag))
+  const suggestions = tagSuggestions
+    .map((tag) => tag.zh)
+    .filter((tag) => !tags.includes(tag))
   const visibleSuggestions = showAllSuggestions
     ? suggestions
     : suggestions.slice(0, TAG_SUGGESTION_LIMIT)
@@ -241,41 +257,43 @@ export function ItemForm({
   return (
     <div className='grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start'>
       <div className='grid min-w-0 gap-5'>
+        <ItemNameEditor
+          item={{
+            category,
+            gender,
+            name,
+            names: initial ? { ...initial.names, ...editedNames } : undefined,
+            tags,
+            tagEntries: tagSuggestions,
+            thumbSrc: cardPreviewSrc,
+            thumbAspectRatio: cardPreviewAspectRatio,
+          }}
+          onChange={handleName}
+        />
         <Card>
           <CardHeader>
-            <CardTitle>基本信息</CardTitle>
-            <CardDescription>名称、性别与标签</CardDescription>
+            <CardTitle>共享信息</CardTitle>
+            <CardDescription>性别和标签适用于所有语言</CardDescription>
           </CardHeader>
           <CardContent className='grid gap-5'>
-            <div className='grid gap-5 sm:grid-cols-2'>
-              <div className='grid gap-2'>
-                <Label htmlFor='name'>名称</Label>
-                <Input
-                  id='name'
-                  maxLength={50}
-                  onChange={handleName}
-                  value={name}
-                />
-              </div>
-              <div className='grid gap-2'>
-                <Label htmlFor='gender'>性别</Label>
-                <Select
-                  items={GENDER_LABELS}
-                  onValueChange={handleGender}
-                  value={gender}
-                >
-                  <SelectTrigger className='w-full' id='gender'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(GENDER_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className='grid gap-2'>
+              <Label htmlFor='gender'>性别</Label>
+              <Select
+                items={GENDER_LABELS}
+                onValueChange={handleGender}
+                value={gender}
+              >
+                <SelectTrigger className='w-full' id='gender'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(GENDER_LABELS).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className='grid gap-2'>
               <Label htmlFor='tags'>标签</Label>
@@ -357,22 +375,6 @@ export function ItemForm({
               label='图片'
               onUploaded={setImage}
             />
-            <div className='grid gap-2 border-t pt-4'>
-              <div className='flex items-baseline justify-between gap-3'>
-                <span className='text-xs font-medium'>列表卡片预览</span>
-                <span className='text-muted-foreground text-xs'>
-                  保存后生效
-                </span>
-              </div>
-              <ItemCardPreview
-                category={category}
-                gender={gender}
-                imageSrc={cardPreviewSrc}
-                name={name}
-                tags={tags}
-                thumbAspectRatio={cardPreviewAspectRatio}
-              />
-            </div>
             {showSkeleton && (
               <div className='grid content-start gap-2 border-t pt-5'>
                 <ImageField

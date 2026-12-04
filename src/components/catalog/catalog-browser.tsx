@@ -37,7 +37,6 @@ import {
   HAIR_TAG_GROUPS,
   hairBucketOf,
   hairGroupOf,
-  hairKeyLine,
 } from '@/lib/catalog/hair-facets'
 import { itemLinkOptions } from '@/lib/catalog/item-link'
 import type {
@@ -59,7 +58,6 @@ import {
   contentLanguage,
   itemName,
   searchAliases,
-  tagName,
   translated,
 } from '@/lib/catalog/translations'
 import type {
@@ -70,6 +68,7 @@ import type {
 import {
   CATEGORY_LABELS,
   GENDER_LABELS,
+  itemCardTagLine,
   itemImageAlt,
 } from '@/lib/catalog/view'
 import { useLocale } from '@/lib/i18n/use-locale'
@@ -317,16 +316,7 @@ function ItemCard({
   const previewAspectRatio =
     item.category === 'pose' ? (item.thumbAspectRatio ?? 3 / 4) : 4 / 5
   const thumbAspectRatio = item.thumbAspectRatio ?? previewAspectRatio
-  const keyTags =
-    item.category === 'hair'
-      ? hairKeyLine(item.tags).split(' · ')
-      : item.tags.slice(0, 3)
-  const keyLine = keyTags
-    .map((zh) => {
-      const entry = item.tagEntries?.find((tag) => tag.zh === zh)
-      return entry ? tagName(entry) : zh
-    })
-    .join(' · ')
+  const keyLine = itemCardTagLine(item)
 
   return (
     <li className='min-w-0'>

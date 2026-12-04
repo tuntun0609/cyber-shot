@@ -185,15 +185,14 @@ export function hairBucketOf(tags: readonly string[]): string {
   return 'other'
 }
 
-export function hairKeyLine(tags: readonly string[]): string {
+export function hairKeyTags(tags: readonly string[]): string[] {
   const bangs = HAIR_TAG_GROUPS.find((group) => group.key === 'bangs')?.tags
   const curl = HAIR_TAG_GROUPS.find((group) => group.key === 'curl')?.tags
   const bang =
     tags.find((tag) => bangs?.includes(tag)) ??
     tags.find((tag) => ['中分', '侧分', '微分'].includes(tag))
   const curlTag = tags.find((tag) => curl?.includes(tag))
-  return [primaryLength(tags), bang, curlTag]
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(' · ')
+  return [primaryLength(tags), bang, curlTag].filter(
+    (tag): tag is string => tag !== undefined
+  )
 }

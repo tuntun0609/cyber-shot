@@ -89,6 +89,17 @@ describe('updateItemSchema', () => {
     expect(okUpdate(update)).toBe(true)
   })
 
+  test('译名按语言局部更新，区分未提交与显式清空', () => {
+    expect(updateItemSchema.parse(update).names).toBeUndefined()
+    expect(
+      updateItemSchema.parse({ ...update, names: { ja: '  ' } }).names
+    ).toEqual({ ja: '' })
+    expect(
+      updateItemSchema.parse({ ...update, names: { en: ' Bob ' } }).names
+    ).toEqual({ en: 'Bob' })
+    expect(okUpdate({ ...update, names: { en: 'a'.repeat(161) } })).toBe(false)
+  })
+
   test('skeleton 为 null 表示清除，字符串表示替换', () => {
     expect(okUpdate({ ...update, skeleton: null })).toBe(true)
     expect(okUpdate({ ...update, skeleton: SKELETON_KEY })).toBe(true)

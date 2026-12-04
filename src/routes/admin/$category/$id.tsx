@@ -3,26 +3,23 @@ import { ArrowRightIcon } from 'lucide-react'
 import { CaseManager } from '@/components/admin/case-manager'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
-import { TranslationFields } from '@/components/admin/translation-fields'
 import { buttonVariants } from '@/components/ui/button'
-import { loadAdminItem, loadAdminItems } from '@/lib/admin/admin.functions'
+import { loadAdminItem } from '@/lib/admin/admin.functions'
+import { loadTags } from '@/lib/admin/translations.functions'
 import { CATEGORY_LABELS, isBrowseCategory } from '@/lib/catalog/view'
 
 export const Route = createFileRoute('/admin/$category/$id')({
   component: EditItemPage,
   loader: async ({ params }) => {
     const id = Number(params.id)
-    const [item, items] = await Promise.all([
+    const [item, tagSuggestions] = await Promise.all([
       loadAdminItem({ data: id }),
-      loadAdminItems(),
+      loadTags(),
     ])
     if (item.category !== params.category) {
       throw notFound()
     }
-    return {
-      item,
-      tagSuggestions: [...new Set(items.flatMap((entry) => entry.tags))],
-    }
+    return { item, tagSuggestions }
   },
 })
 
@@ -57,15 +54,9 @@ function EditItemPage() {
       <ItemForm
         category={item.category}
         initial={item}
-        key={`${item.id}-${item.name}`}
+        key={item.id}
         tagSuggestions={tagSuggestions}
       >
-        <TranslationFields
-          id={item.id}
-          kind='item'
-          zh={item.name}
-          {...item.names}
-        />
         {isBrowseCategory(item.category) && (
           <CaseManager
             cases={item.cases}

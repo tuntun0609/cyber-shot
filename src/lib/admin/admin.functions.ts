@@ -8,6 +8,7 @@ import { readItemTranslations } from '../catalog/translations.server'
 import { isBrowseCategory } from '../catalog/view'
 import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
+import { writeItemName } from './item-names.server'
 import { logAdminOperation, serializeError } from './logging.server'
 import { adminMiddleware } from './middleware'
 import {
@@ -173,7 +174,7 @@ export const updateItem = createServerFn({ method: 'POST' })
       // skeleton：undefined 保留，null 清除，字符串替换
       const skeleton =
         data.skeleton === undefined ? old.skeleton : data.skeleton
-      await db
+      const update = db
         .update(catalogItems)
         .set({
           gender: data.gender,
@@ -191,6 +192,14 @@ export const updateItem = createServerFn({ method: 'POST' })
           }),
         })
         .where(eq(catalogItems.id, data.id))
+
+      const nameWrites = (['en', 'ja'] as const).flatMap((locale) => {
+        const name = data.names?.[locale]
+        return name === undefined
+          ? []
+          : [writeItemName(db, data.id, locale, name)]
+      })
+      await db.batch([update, ...nameWrites])
 
       // 数据库已指向新图，再清理被替换的旧对象
       await deleteObjects(

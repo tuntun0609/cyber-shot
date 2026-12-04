@@ -2,9 +2,11 @@ import { createServerFn } from '@tanstack/react-start'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '@/db/client'
-import { itemTranslations, tagTranslations } from '@/db/schema'
+import { tagTranslations } from '@/db/schema'
 import { readTags } from '@/lib/catalog/translations.server'
+import { writeItemName } from './item-names.server'
 import { adminMiddleware } from './middleware'
+import { TRANSLATED_NAME_MAX } from './schema'
 
 export const loadTags = createServerFn()
   .middleware([adminMiddleware])
@@ -13,8 +15,8 @@ export const loadTags = createServerFn()
 const edit = z.object({
   kind: z.enum(['item', 'tag']),
   id: z.number().int().positive(),
-  ja: z.string().trim().max(160),
-  en: z.string().trim().max(160),
+  ja: z.string().trim().max(TRANSLATED_NAME_MAX),
+  en: z.string().trim().max(TRANSLATED_NAME_MAX),
 })
 export const saveTranslations = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
@@ -41,22 +43,7 @@ export const saveTranslations = createServerFn({ method: 'POST' })
                 )
               )
       }
-      return value
-        ? db
-            .insert(itemTranslations)
-            .values({ itemId: data.id, locale, name: value })
-            .onConflictDoUpdate({
-              target: [itemTranslations.itemId, itemTranslations.locale],
-              set: { name: value },
-            })
-        : db
-            .delete(itemTranslations)
-            .where(
-              and(
-                eq(itemTranslations.itemId, data.id),
-                eq(itemTranslations.locale, locale)
-              )
-            )
+      return writeItemName(db, data.id, locale, value)
     }
     await db.batch([write('ja'), write('en')])
   })

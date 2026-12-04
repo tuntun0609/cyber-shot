@@ -7,7 +7,8 @@ export const IMAGE_EXTENSIONS = ['png', 'jpg', 'webp'] as const
 
 export type ImageExtension = (typeof IMAGE_EXTENSIONS)[number]
 
-const NAME_MAX = 50
+export const NAME_MAX = 50
+export const TRANSLATED_NAME_MAX = 160
 const PROMPT_MAX = 1000
 const TAG_MAX = 20
 const TAGS_MAX = 10
@@ -57,6 +58,14 @@ export const updateItemSchema = z.object({
   ...fields,
   id: z.number().int().positive(),
   image: uploadedImageSchema.optional(),
+  // 未提交的语言保留原译名；显式空串表示清除译名。
+  names: z
+    .object({
+      en: z.string().trim().max(TRANSLATED_NAME_MAX),
+      ja: z.string().trim().max(TRANSLATED_NAME_MAX),
+    })
+    .partial()
+    .optional(),
   skeleton: uploadKeySchema.nullable().optional(),
 })
 

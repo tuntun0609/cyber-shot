@@ -1,6 +1,8 @@
 import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
+import { hairKeyTags } from './hair-facets'
 import type { TranslatedItem } from './translations'
-import { itemName, tagName } from './translations'
+import { itemName, tagName, translated } from './translations'
 
 export const CATEGORIES = ['hair', 'body', 'pose'] as const
 
@@ -65,6 +67,23 @@ export interface CaseView {
 
 export interface BrowseItemView extends ItemView {
   likeCount: number
+}
+
+export function itemCardTagLine(
+  item: Pick<ItemView, 'category' | 'tags' | 'tagEntries'>,
+  locale = getLocale()
+) {
+  const tags =
+    item.category === 'hair' ? hairKeyTags(item.tags) : item.tags.slice(0, 3)
+  return tags
+    .map((zh) =>
+      translated(
+        zh,
+        item.tagEntries?.find((tag) => tag.zh === zh),
+        locale
+      )
+    )
+    .join(' · ')
 }
 
 export const CASE_STATUS_LABELS = {
