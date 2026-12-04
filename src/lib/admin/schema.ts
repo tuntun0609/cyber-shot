@@ -21,6 +21,12 @@ export const uploadKeySchema = z.string().regex(UPLOAD_KEY_PATTERN)
 
 const requiredText = (max: number) => z.string().trim().min(1).max(max)
 
+export const nameSuggestionSchema = z.object({
+  source: requiredText(NAME_MAX),
+  target: z.enum(['en', 'ja']),
+})
+export type NameSuggestionInput = z.infer<typeof nameSuggestionSchema>
+
 // 去重后保存，顺序保持用户输入顺序
 const tagsSchema = z
   .array(requiredText(TAG_MAX))

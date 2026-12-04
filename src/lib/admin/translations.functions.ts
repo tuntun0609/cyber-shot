@@ -1,16 +1,22 @@
 import { createServerFn } from '@tanstack/react-start'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { getDb } from '@/db/client'
+import { getAi, getDb } from '@/db/client'
 import { tagTranslations } from '@/db/schema'
 import { readTags } from '@/lib/catalog/translations.server'
-import { writeItemName } from './item-names.server'
+import { generateItemName, writeItemName } from './item-names.server'
 import { adminMiddleware } from './middleware'
-import { TRANSLATED_NAME_MAX } from './schema'
+import type { NameSuggestionInput } from './schema'
+import { nameSuggestionSchema, TRANSLATED_NAME_MAX } from './schema'
 
 export const loadTags = createServerFn()
   .middleware([adminMiddleware])
   .handler(async () => readTags(await getDb()))
+
+export const suggestItemName = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .validator((input: NameSuggestionInput) => nameSuggestionSchema.parse(input))
+  .handler(async ({ data }) => generateItemName(await getAi(), data))
 
 const edit = z.object({
   kind: z.enum(['item', 'tag']),

@@ -29,6 +29,10 @@
     "directory": "./dist/client",
     "html_handling": "drop-trailing-slash"
   },
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
   "r2_buckets": [
     {
       "binding": "BUCKET",

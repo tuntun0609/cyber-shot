@@ -28,6 +28,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { createItem, updateItem } from '@/lib/admin/admin.functions'
 import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
+import { suggestItemName } from '@/lib/admin/translations.functions'
 import type { CatalogTag, Translations } from '@/lib/catalog/translations'
 import type { Category, ItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
@@ -111,6 +112,7 @@ export function ItemForm({
   const router = useRouter()
   const create = useServerFn(createItem)
   const update = useServerFn(updateItem)
+  const translate = useServerFn(suggestItemName)
   const [gender, setGender] = useState<Gender>(initial?.gender ?? 'any')
   const [name, setName] = useState(initial?.name ?? '')
   const [editedNames, setEditedNames] = useState<Translations>({})
@@ -269,6 +271,7 @@ export function ItemForm({
             thumbAspectRatio: cardPreviewAspectRatio,
           }}
           onChange={handleName}
+          translate={translate}
         />
         <Card>
           <CardHeader>
