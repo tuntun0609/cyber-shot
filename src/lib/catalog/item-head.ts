@@ -1,5 +1,7 @@
-import { canonicalLink } from '@/lib/canonical'
+import { canonicalLinks } from '@/lib/canonical'
 import { pageMeta } from '@/lib/site'
+import * as m from '@/paraglide/messages'
+import { itemName } from './translations'
 import type { ItemView } from './view'
 import { CATEGORY_LABELS } from './view'
 
@@ -12,10 +14,10 @@ export function catalogItemHead({
     return {}
   }
   return {
-    links: [canonicalLink(item.category, item.id)],
+    links: canonicalLinks(item.category, item.id),
     meta: pageMeta(
-      `${item.name} · ${CATEGORY_LABELS[item.category]}`,
-      item.promptZh
+      `${itemName(item)} · ${CATEGORY_LABELS[item.category]}`,
+      m.catalog_detail_description({ name: itemName(item) })
     ),
   }
 }

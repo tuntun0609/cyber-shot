@@ -13,11 +13,30 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import * as m from '@/paraglide/messages'
 
 const THEMES = [
-  { icon: SunIcon, label: '浅色', value: 'light' },
-  { icon: MoonIcon, label: '深色', value: 'dark' },
-  { icon: MonitorIcon, label: '跟随系统', value: 'system' },
+  {
+    icon: SunIcon,
+    get label() {
+      return m.theme_toggle_light()
+    },
+    value: 'light',
+  },
+  {
+    icon: MoonIcon,
+    get label() {
+      return m.theme_toggle_dark()
+    },
+    value: 'dark',
+  },
+  {
+    icon: MonitorIcon,
+    get label() {
+      return m.theme_toggle_system()
+    },
+    value: 'system',
+  },
 ] as const
 
 export function ThemeToggle() {
@@ -40,13 +59,19 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button aria-label='切换主题' size='icon-lg' variant='ghost' />}
+        render={
+          <Button
+            aria-label={m.theme_toggle_change_theme()}
+            size='icon-lg'
+            variant='ghost'
+          />
+        }
       >
         <CurrentIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-36'>
         <DropdownMenuGroup>
-          <DropdownMenuLabel>主题</DropdownMenuLabel>
+          <DropdownMenuLabel>{m.theme_toggle_theme()}</DropdownMenuLabel>
           <DropdownMenuRadioGroup onValueChange={handleChange} value={theme}>
             {THEMES.map(({ icon: Icon, label, value }) => (
               <DropdownMenuRadioItem key={value} value={value}>

@@ -10,6 +10,7 @@
 
 ```bash
 bun install
+bun run db:migrate:local
 bun run dev
 ```
 
@@ -21,9 +22,17 @@ bun run dev
 
 发型使用自然深棕发色，生成模板和逐款完整提示词保存在 `content/hairstyles-generation.json`；用于复制的中英文发型提示词、标签、性别和图片路径保存在 D1 的 `catalog_items` 表中。
 
+## 语言与译文
+
+- 公开页面使用 `/zh`、`/ja`、`/en` 前缀。分享 `/ja/hair/12` 始终打开日文；只有裸首页 `/` 按手动偏好、浏览器语言、简体中文的顺序选择语言。旧公开链接永久重定向到中文并保留筛选参数。
+- 界面文案在 `messages/{zh,ja,en}.json`，由 Paraglide 在构建时编译。单独运行 `bun run i18n` 可生成类型与运行时；不要手改 `src/paraglide/`。
+- 素材名称在中文后台的素材编辑页补录译名；共享标签在 `/admin/tags` 集中管理。留空只回退该字段的中文原文，不经英文，也不隐藏素材。筛选按标签 ID 关联，旧中文标签链接仍可用。搜索匹配已录入的各语言名称、标签和原有提示词。
+- 界面语言不改变提示词输出：无草稿时中文界面默认输出中文，日英界面默认输出英文。已有草稿、手写内容及中英 JSON 格式不变。
+- 发布此版本时，先应用 D1 迁移 `0007_catalog_translations`，再部署 Worker。迁移关联已有中文标签，不自动生成日英译文。
+
 ## 博客
 
-`/blog` 展示文章列表，按发布日期从新到旧排列。新增文章时，在 `content/blog/` 下创建 `<slug>.mdx`（文件名使用小写英文、数字和连字符），即可访问 `/blog/<slug>`，无需注册路由或修改数据库。
+在 `content/blog/` 下创建中文原文 `<slug>.mdx`（slug 使用小写英文、数字和连字符），按需添加 `<slug>.ja.mdx`、`<slug>.en.mdx`。访问 `/<语言>/blog/<slug>` 时，缺译会保留界面语言并注明中文原文；只有真实译本会进入 sitemap 与 `hreflang`。文章列表按日期倒序，无需修改路由或数据库。
 
 ```mdx
 ---
@@ -173,7 +182,7 @@ bun test tests/lib/admin/auth.test.ts
 - `/hair`、`/pose`：发型库和姿势库，由 `_catalog/hair.tsx`、`_catalog/pose.tsx` 定义，与弹窗共享 `_catalog/route.tsx` 提供的无路径布局。筛选条件保存在 `g`（性别）、`q`（搜索）、`t`（标签）参数中，姿势页不显示性别筛选。
 - `/$category/$id`：由 `$category/$id.tsx` 定义，Worker 在请求时渲染详情；不存在的素材返回 404。
 - `/admin` 及其子页面：素材后台，仅 `publicMetadata.role === "admin"` 的用户可访问。
-- `/sign-in` 及其子路径：Clerk 官方登录组件，成功后仅允许回跳到本站后台路径。
+- `/<语言>/sign-in`：Clerk 官方登录组件，访客回到站内公开页面。原有后台登录入口 `/sign-in` 保留，后台回跳仍须鉴权。
 - 在 `/hair`、`/pose` 点击素材时，TanStack Router 通过路由掩码显示弹窗，地址栏仍使用独立详情页的地址。直接访问或刷新时打开独立页，关闭弹窗或后退会恢复列表筛选。
 
 ## 内容规范

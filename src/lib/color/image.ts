@@ -1,5 +1,6 @@
 import { sniffImageExtension } from '@/lib/admin/image'
 import { canvasBlob } from '@/lib/canvas'
+import * as m from '@/paraglide/messages'
 import { regionBounds } from './analysis'
 import { grayChannel } from './color-space'
 import type { Pixels, Region, SourceImage } from './types'
@@ -14,30 +15,30 @@ export function canvasContext(canvas: HTMLCanvasElement) {
     willReadFrequently: true,
   })
   if (!context) {
-    throw new Error('浏览器无法读取图片，请使用支持 Canvas 的浏览器。')
+    throw new Error(m.image_cannot_read_the_image_use_a_browser_with_c())
   }
   return context
 }
 
 export async function loadSourceImage(file: File): Promise<SourceImage> {
   if (file.size > MAX_FILE_SIZE) {
-    throw new Error('单张图片不能超过 20 MB。')
+    throw new Error(m.image_each_image_must_be_20_mb_or_smaller())
   }
   const header = new Uint8Array(await file.slice(0, 12).arrayBuffer())
   if (!sniffImageExtension(header)) {
-    throw new Error('请选择 JPG、PNG 或 WebP 图片。')
+    throw new Error(m.image_choose_a_jpg_png_or_webp_image())
   }
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
   } catch (cause) {
-    throw new Error('无法解码这张图片，文件可能已损坏或格式不受支持。', {
+    throw new Error(m.image_could_not_decode_the_image_the_file_may_be(), {
       cause,
     })
   }
   try {
     if (bitmap.width * bitmap.height > MAX_PIXELS) {
-      throw new Error('图片不能超过 4000 万像素，请缩小后重试。')
+      throw new Error(m.image_limit_40_megapixels_resize_the_image_and_r())
     }
     const ratio = Math.min(
       1,
@@ -52,7 +53,7 @@ export async function loadSourceImage(file: File): Promise<SourceImage> {
     const blob = await canvasBlob(canvas)
     return {
       id: crypto.randomUUID(),
-      name: file.name || '粘贴的图片.png',
+      name: file.name || m.image_pasted_image_png(),
       originalWidth: bitmap.width,
       originalHeight: bitmap.height,
       width: canvas.width,

@@ -1,4 +1,6 @@
 import type { Category, ItemView } from '@/lib/catalog/view'
+import { fieldLabel } from '@/lib/prompt/ui-label'
+import * as m from '@/paraglide/messages'
 import type { PromptConfig, SectionState } from './build'
 import { cleanPromptText, createEmptyState, isRecord } from './build'
 import type { Lang, PromptField, PromptSection } from './fields'
@@ -23,7 +25,7 @@ interface ImportPreview {
 
 function readText(value: unknown, path: string): string {
   if (typeof value !== 'string') {
-    throw new Error(`${path} 应为字符串。`)
+    throw new Error(m.import_must_be_a_string({ v0: String(path) }))
   }
   return value.trim()
 }
@@ -33,7 +35,7 @@ function readValues(value: unknown, path: string, multiple: boolean): string[] {
     return [readText(value, path)].filter(Boolean)
   }
   if (!Array.isArray(value)) {
-    throw new Error(`${path} 应为字符串数组。`)
+    throw new Error(m.import_must_be_an_array_of_strings({ v0: String(path) }))
   }
   return value.map((text, i) => readText(text, `${path}[${i}]`)).filter(Boolean)
 }
@@ -70,8 +72,15 @@ function restoreDescription(
         cleanPromptText(item.promptEn) === description)
   )
   if (matches.length !== 1) {
-    const reason = matches.length ? '匹配到多个素材' : '未匹配到在用素材'
-    context.warnings.push(`${path}：${reason}，描述已保留在补充中。`)
+    const reason = matches.length
+      ? m.import_multiple_matching_resources()
+      : m.import_no_matching_active_resource()
+    context.warnings.push(
+      m.import_description_preserved_in_notes({
+        v0: String(path),
+        v1: String(reason),
+      })
+    )
     return [text]
   }
   const [match] = matches
@@ -102,7 +111,12 @@ function restoreField(
     if (typeof raw === 'string' && (!raw.trim() || Number.isNaN(Number(raw)))) {
       return [raw.trim()].filter(Boolean)
     }
-    throw new Error(`${path} 应为大于或等于 ${field.min} 的有限数值。`)
+    throw new Error(
+      m.import_must_be_a_finite_number_of_at_least({
+        v0: String(path),
+        v1: String(field.min),
+      })
+    )
   }
   const ids = new Set<string>()
   const unmatched: string[] = []
@@ -142,7 +156,12 @@ function restoreBlock(
       ? restoreField(field, raw, path, target, context.languages)
       : readValues(raw, path, Array.isArray(raw))
     if (unmatched.length) {
-      context.warnings.push(`${path}：${unmatched.join('、')} 已转为补充。`)
+      context.warnings.push(
+        m.import_moved_to_notes({
+          v0: String(path),
+          v1: String(unmatched.join('、')),
+        })
+      )
       extra.push(
         field ? unmatched.join('\n') : `${key}: ${unmatched.join(', ')}`
       )
@@ -155,10 +174,12 @@ function restoreBlock(
     }
   }
   const text = extra.join('\n')
-  const reference = section.referencePrompts?.find(
-    (prompt) => cleanPromptText(prompt.text) === text
-  )
-  target.extra = reference?.text ?? text
+  const references = section.referencePrompts?.flatMap((prompt) => [
+    prompt.text,
+    prompt.en,
+  ])
+  target.extra =
+    references?.find((reference) => cleanPromptText(reference) === text) ?? text
   return (
     target.itemId !== undefined ||
     !!cleanPromptText(target.extra) ||
@@ -175,10 +196,12 @@ export function parsePromptJson(
   try {
     raw = JSON.parse(source)
   } catch (cause) {
-    throw new Error('JSON 语法有误，请检查引号、逗号和括号。', { cause })
+    throw new Error(m.import_invalid_json_check_quotes_commas_and_brack(), {
+      cause,
+    })
   }
   if (!isRecord(raw)) {
-    throw new Error('请粘贴以分块名称为键的 JSON 对象。')
+    throw new Error(m.import_paste_a_json_object_keyed_by_section_name())
   }
   const state = createEmptyState()
   const sections: string[] = []
@@ -186,17 +209,21 @@ export function parsePromptJson(
   for (const [key, block] of Object.entries(raw)) {
     const section = SECTIONS.find((entry) => entry.jsonKey === key)
     if (!section) {
-      throw new Error(`无法识别分块「${key}」，请使用本页输出的 JSON 格式。`)
+      throw new Error(
+        m.import_unknown_section_use_json_exported_from_thi({ v0: String(key) })
+      )
     }
     if (!isRecord(block)) {
-      throw new Error(`${key} 应为包含字段的 JSON 对象。`)
+      throw new Error(
+        m.import_must_be_a_json_object_containing_fields({ v0: String(key) })
+      )
     }
     if (restoreBlock(section, block, state[section.key], context)) {
-      sections.push(section.label.zh)
+      sections.push(fieldLabel(section.label.zh))
     }
   }
   if (!sections.length) {
-    throw new Error('没有可导入的内容，当前草稿不会被替换。')
+    throw new Error(m.import_nothing_to_import_your_draft_has_not_chang())
   }
   const [detected] = context.languages
   const lang = context.languages.size === 1 ? detected : currentLang

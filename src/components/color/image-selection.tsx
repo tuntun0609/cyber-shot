@@ -4,6 +4,7 @@ import { clamp } from '@/lib/color/color-space'
 import { canvasContext, grayscaleCanvas } from '@/lib/color/image'
 import type { Region, SourceImage } from '@/lib/color/types'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 interface Point {
   x: number
@@ -41,7 +42,9 @@ function GrayImage({ source }: { source: SourceImage }) {
   }, [source])
   return (
     <canvas
-      aria-label={`${source.name} 的感知黑白视图`}
+      aria-label={m.image_selection_perceptual_grayscale_of({
+        v0: String(source.name),
+      })}
       className='pointer-events-none block h-auto w-full'
       ref={ref}
       role='img'
@@ -149,7 +152,9 @@ export function ImageSelection({
   return (
     <div className='bg-muted/45 flex w-full justify-center overflow-hidden rounded-xl p-2'>
       <button
-        aria-label={`在 ${source.name} 上框选分析区域。回车选择中央区域，方向键移动，Shift 加方向键调整大小，Escape 清除。`}
+        aria-label={m.image_selection_select_a_region_on_enter_selects_the_cente(
+          { v0: String(source.name) }
+        )}
         className={cn(
           'ring-foreground/8 relative block max-w-full cursor-crosshair touch-none overflow-hidden rounded-lg shadow-sm ring-1 select-none focus-visible:outline-2 focus-visible:outline-offset-4'
         )}

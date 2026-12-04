@@ -36,7 +36,9 @@ import type { ReportItem } from '@/lib/color/report'
 import { downloadReport } from '@/lib/color/report'
 import type { AnalysisSettings } from '@/lib/color/types'
 import { DEFAULT_SETTINGS } from '@/lib/color/types'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 import {
   ColorSection,
   LightnessSection,
@@ -61,30 +63,26 @@ function HelpContent() {
   return (
     <div className='space-y-5 text-sm leading-relaxed'>
       <section className='space-y-2'>
-        <h3 className='font-medium'>分析方法与结果边界</h3>
+        <h3 className='font-medium'>{m.color_tool_method_and_limitations()}</h3>
         <p className='text-muted-foreground'>
-          使用浏览器转换后的 sRGB 像素，按 D65 白点计算 CIE
-          Lab。图片自动校正方向，长边最多 1280
-          px；缩小采样会影响细小色块的占比。色板以 Lab
-          距离进行确定性聚类，数量是上限，代表色和占比均为估计值。
+          {m.color_tool_the_browser_converts_pixels_to_srgb_we_cal()}
         </p>
         <p className='text-muted-foreground'>
-          全透明像素排除，半透明像素按 alpha
-          加权，不把预览底色算入图片。有彩像素单独聚类，肤色与米色不会自动排除。明度范围与色相集中程度不能直接衡量美感；可切换到感知黑白视图人工观察明暗空间组织。
+          {m.color_tool_transparent_pixels_are_excluded_partial_tr()}
         </p>
         <p className='text-muted-foreground'>
-          图片不上传、不写入浏览器历史存储；刷新后需要重新导入。PNG 与 JSON
-          报告包含当前可见图片的全图结果和已有框选结果。每张图片最多 20 MB、4000
-          万像素，动态图仅分析解码得到的首帧。
+          {m.color_tool_images_stay_in_this_tab_and_must_be_import()}
         </p>
       </section>
       <section className='space-y-2'>
-        <h3 className='font-medium'>局部框选键盘快捷键</h3>
+        <h3 className='font-medium'>
+          {m.color_tool_region_keyboard_shortcuts()}
+        </h3>
         <ul className='text-muted-foreground list-disc space-y-1 pl-5'>
-          <li>Enter / Space：选择中央区域</li>
-          <li>方向键：移动选区</li>
-          <li>Shift + 方向键：调整选区大小</li>
-          <li>Esc：清除选区</li>
+          <li>{m.color_tool_enter_space_select_the_center()}</li>
+          <li>{m.color_tool_arrow_keys_move_selection()}</li>
+          <li>{m.color_tool_shift_arrows_resize_selection()}</li>
+          <li>{m.color_tool_esc_clear_selection()}</li>
         </ul>
       </section>
     </div>
@@ -102,9 +100,9 @@ function HelpDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className='max-h-[85svh] overflow-y-auto sm:max-w-2xl'>
         <DialogHeader>
-          <DialogTitle>分析方法与快捷键</DialogTitle>
+          <DialogTitle>{m.color_tool_method_and_shortcuts()}</DialogTitle>
           <DialogDescription>
-            色彩分析在浏览器本地完成，结果为辅助观察的估计值。
+            {m.color_tool_analysis_runs_locally_in_your_browser_resu()}
           </DialogDescription>
         </DialogHeader>
         <HelpContent />
@@ -138,44 +136,55 @@ function SettingsPopover({
   const fields = [
     {
       key: 'colors',
-      label: '代表色',
+      label: m.color_tool_palette_colors(),
       min: 3,
       max: 12,
-      note: '近似颜色合并；单色图可少于设定数量。',
+      note: m.color_tool_similar_colors_merge_monochrome_images_may(),
     },
     {
       key: 'neutralChroma',
-      label: '有彩阈值 C*',
+      label: m.color_tool_chromatic_threshold_c(),
       min: 4,
       max: 30,
-      note: '低于此值的像素归入低彩度范围。',
+      note: m.color_tool_pixels_below_this_value_count_as_low_chrom(),
     },
     {
       key: 'highChroma',
-      label: '高彩阈值 C*',
+      label: m.color_tool_high_chroma_threshold_c(),
       min: 35,
       max: 100,
-      note: '严格高于此值才计入高彩度占比。',
+      note: m.color_tool_only_pixels_strictly_above_this_value_coun(),
     },
   ] as const
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button aria-label='分析参数' size='sm' variant='outline' />}
+        render={
+          <Button
+            aria-label={m.color_tool_analysis_settings()}
+            size='sm'
+            variant='outline'
+          />
+        }
       >
-        <SlidersHorizontalIcon /> 参数
+        <SlidersHorizontalIcon /> {m.color_tool_settings()}
         {!!changed && (
           <span aria-hidden className='bg-primary size-1.5 rounded-full' />
         )}
       </PopoverTrigger>
       <PopoverContent align='end' className='w-72 space-y-3'>
         <div className='flex items-center justify-between gap-2'>
-          <h2 className='text-sm font-semibold'>分析参数</h2>
+          <h2 className='text-sm font-semibold'>
+            {m.color_tool_analysis_settings()}
+          </h2>
           <Button onClick={resetSettings} size='xs' variant='ghost'>
-            <RotateCcwIcon /> 恢复默认
+            <RotateCcwIcon /> {m.color_tool_reset_defaults()}
           </Button>
         </div>
-        <fieldset aria-label='分析参数，双图共用' className='space-y-3'>
+        <fieldset
+          aria-label={m.color_tool_shared_analysis_settings_for_both_images()}
+          className='space-y-3'
+        >
           {fields.map((field) => (
             <div className='min-w-0' key={field.key}>
               <label
@@ -264,9 +273,11 @@ function EmptyState({
   return (
     <main className='mx-auto flex min-h-[calc(100svh-12rem)] max-w-3xl flex-col items-center justify-center px-4 py-10'>
       <div className='mb-8 text-center'>
-        <h1 className='text-3xl font-semibold tracking-tight'>色彩分析</h1>
+        <h1 className='text-3xl font-semibold tracking-tight'>
+          {m.color_tool_color_analysis()}
+        </h1>
         <p className='text-muted-foreground mt-2'>
-          在浏览器本地提取主色、分析 CIE Lab 色相与明暗结构
+          {m.color_tool_explore_dominant_colors_cie_lab_hue_and_to()}
         </p>
       </div>
       <div
@@ -281,9 +292,11 @@ function EmptyState({
             <ImagePlusIcon className='size-7' />
           </span>
           <div>
-            <p className='font-medium'>拖入图片、点击选择，或直接粘贴</p>
+            <p className='font-medium'>
+              {m.color_tool_drop_an_image_choose_a_file_or_paste()}
+            </p>
             <p className='text-muted-foreground mt-1 text-sm'>
-              一次拖入两张图片可自动进入双图对照
+              {m.color_tool_drop_two_images_to_compare_them_side_by_si()}
             </p>
           </div>
           {!!firstError && (
@@ -293,17 +306,17 @@ function EmptyState({
           )}
           <div className='flex flex-wrap justify-center gap-2'>
             <Button onClick={chooseFile} size='lg'>
-              <ImagePlusIcon /> 选择图片
+              <ImagePlusIcon /> {m.color_tool_choose_image()}
             </Button>
             <Button onClick={onCompare} size='lg' variant='outline'>
-              双图对照
+              {m.color_tool_compare_two_images()}
             </Button>
           </div>
         </div>
       </div>
       <input
         accept='image/jpeg,image/png,image/webp'
-        aria-label='选择图片'
+        aria-label={m.color_tool_choose_image()}
         className='sr-only'
         multiple
         onChange={handleFileChange}
@@ -312,13 +325,13 @@ function EmptyState({
         type='file'
       />
       <p className='text-muted-foreground mt-5 text-center text-xs'>
-        JPG / PNG / WebP · 单张最大 20 MB · 图片仅在本机处理 ·{' '}
+        {m.color_tool_jpg_png_webp_20_mb_per_image_local_process()}{' '}
         <button
           className='hover:text-foreground underline underline-offset-3'
           onClick={openHelp}
           type='button'
         >
-          分析方法与快捷键
+          {m.color_tool_method_and_shortcuts()}
         </button>
       </p>
       <HelpDialog onOpenChange={setHelpOpen} open={helpOpen} />
@@ -359,7 +372,11 @@ function ModuleShell({
   )
 }
 
-function Placeholder({ text = '导入图片后显示对应分析' }: { text?: string }) {
+function Placeholder({
+  text = m.color_tool_import_an_image_to_see_its_analysis(),
+}: {
+  text?: string
+}) {
   return (
     <div className='bg-muted/40 ring-foreground/6 text-muted-foreground flex min-h-28 items-center justify-center rounded-2xl px-4 text-center text-sm ring-1'>
       {text}
@@ -376,7 +393,7 @@ function BusyBlock({ className }: { className?: string }) {
       )}
       role='status'
     >
-      <span className='sr-only'>正在更新分析</span>
+      <span className='sr-only'>{m.color_tool_updating_analysis()}</span>
     </div>
   )
 }
@@ -538,6 +555,7 @@ function CompareRow({
 }
 
 export function ColorTool() {
+  useLocale()
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [compare, setCompare] = useState(false)
   const [portrait, setPortrait] = useState(false)
@@ -566,7 +584,7 @@ export function ColorTool() {
         setCompare(true)
       }
       if (files.length > 2) {
-        toast.info('一次最多导入两张图片，已读取前两张。')
+        toast.info(m.color_tool_two_images_at_a_time_the_first_two_were_im())
       }
     },
     [first, second]
@@ -614,10 +632,14 @@ export function ColorTool() {
       setExporting(format)
       try {
         await downloadReport(format, items, settings, portrait)
-        toast.success(`${format.toUpperCase()} 报告已生成`)
+        toast.success(
+          m.color_tool_report_ready({ v0: String(format.toUpperCase()) })
+        )
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : '报告导出失败，请重试。'
+          error instanceof Error
+            ? error.message
+            : m.color_tool_export_failed_try_again()
         )
       } finally {
         setExporting(null)
@@ -642,20 +664,20 @@ export function ColorTool() {
       ) : (
         <>
           <section
-            aria-label='分析工具栏'
+            aria-label={m.color_tool_analysis_toolbar()}
             className='bg-background/90 sticky top-14 z-20 border-b backdrop-blur-md'
           >
             <div className='mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6'>
               <div className='flex flex-wrap items-center gap-2'>
                 <h1 className='hidden text-sm font-semibold tracking-tight sm:inline'>
-                  色彩分析
+                  {m.color_tool_color_analysis()}
                 </h1>
                 <span
                   aria-hidden
                   className='bg-border hidden h-4 w-px sm:block'
                 />
                 <fieldset
-                  aria-label='分析布局'
+                  aria-label={m.color_tool_analysis_layout()}
                   className='bg-muted flex gap-0.5 rounded-full p-0.5'
                 >
                   <Button
@@ -669,7 +691,7 @@ export function ColorTool() {
                     size='sm'
                     variant='ghost'
                   >
-                    单图
+                    {m.color_tool_single()}
                   </Button>
                   <Button
                     aria-pressed={compare}
@@ -682,7 +704,7 @@ export function ColorTool() {
                     size='sm'
                     variant='ghost'
                   >
-                    双图
+                    {m.color_tool_compare()}
                   </Button>
                 </fieldset>
                 <Button
@@ -692,7 +714,7 @@ export function ColorTool() {
                   size='sm'
                   variant={portrait ? 'secondary' : 'ghost'}
                 >
-                  <UserRoundIcon /> 人像模式
+                  <UserRoundIcon /> {m.color_tool_portrait_mode()}
                 </Button>
               </div>
               <div className='flex flex-wrap items-center gap-1.5'>
@@ -712,26 +734,26 @@ export function ColorTool() {
                     ) : (
                       <ArrowDownToLineIcon />
                     )}
-                    导出
+                    {m.color_tool_export()}
                     <ChevronDownIcon className='text-muted-foreground' />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align='end' className='w-44'>
                     <DropdownMenuItem onClick={exportPng}>
-                      PNG 报告
+                      {m.color_tool_png_report()}
                       <span className='text-muted-foreground ml-auto text-xs'>
-                        长图
+                        {m.color_tool_long_image()}
                       </span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={exportJson}>
-                      JSON 数据
+                      {m.color_tool_json_data()}
                       <span className='text-muted-foreground ml-auto text-xs'>
-                        数值
+                        {m.color_tool_values()}
                       </span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button
-                  aria-label='分析方法与快捷键'
+                  aria-label={m.color_tool_method_and_shortcuts()}
                   onClick={openHelp}
                   size='icon-sm'
                   variant='ghost'
@@ -745,7 +767,7 @@ export function ColorTool() {
           {compare ? (
             <main className='mx-auto max-w-[1600px] space-y-5 px-4 py-5 sm:px-6'>
               <section
-                aria-label='画布对照'
+                aria-label={m.color_tool_compare_images()}
                 className='grid items-stretch gap-4 lg:grid-cols-2'
               >
                 <ImageCanvasPanel
@@ -788,7 +810,7 @@ export function ColorTool() {
                         settings={settings}
                       />
                     }
-                    title='指标对照'
+                    title={m.color_tool_compare_metrics()}
                   />
                   <CompareRow
                     first={
@@ -807,7 +829,7 @@ export function ColorTool() {
                         settings={settings}
                       />
                     }
-                    title='色彩对照'
+                    title={m.color_tool_compare_colors()}
                   />
                   <CompareRow
                     first={
@@ -820,7 +842,7 @@ export function ColorTool() {
                         scope={secondScope}
                       />
                     }
-                    title='明暗对照'
+                    title={m.color_tool_compare_tones()}
                   />
                   <CompareRow
                     first={
@@ -841,7 +863,7 @@ export function ColorTool() {
                         settings={settings}
                       />
                     }
-                    title='解读对照'
+                    title={m.color_tool_compare_observations()}
                   />
                 </>
               )}

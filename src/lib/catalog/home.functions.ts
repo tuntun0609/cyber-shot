@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
-import type { CatalogItem } from '.'
-import { getItems, toView } from '.'
+import { getAllViews } from '.'
+import type { CatalogTag } from './translations'
 import type { ItemView } from './view'
 
 type HomeCategory = 'hair' | 'pose'
@@ -16,37 +16,34 @@ const TAG_LIMIT = 4
 export interface HomeSection {
   count: number
   items: ItemView[]
-  tags: string[]
+  tags: CatalogTag[]
 }
 
-async function getLive(category: HomeCategory): Promise<CatalogItem[]> {
-  const items = await getItems(category)
-  return items.filter((item) => !item.deprecated)
-}
-
-function pickFeatured(category: HomeCategory, live: CatalogItem[]) {
+function pickFeatured(category: HomeCategory, live: ItemView[]) {
   const picked = FEATURED_IDS[category]
     .map((id) => live.find((item) => item.id === id))
-    .filter((item): item is CatalogItem => item !== undefined)
+    .filter((item): item is ItemView => item !== undefined)
   const rest = live.filter((item) => !picked.includes(item))
-  return [...picked, ...rest].slice(0, FEATURED_SIZE).map(toView)
+  return [...picked, ...rest].slice(0, FEATURED_SIZE)
 }
 
-function topTags(live: CatalogItem[]) {
-  const counts = new Map<string, number>()
+function topTags(live: ItemView[]) {
+  const counts = new Map<number, { tag: CatalogTag; count: number }>()
   for (const item of live) {
-    for (const tag of item.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1)
+    for (const tag of item.tagEntries ?? []) {
+      counts.set(tag.id, { tag, count: (counts.get(tag.id)?.count ?? 0) + 1 })
     }
   }
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count)
     .slice(0, TAG_LIMIT)
-    .map(([tag]) => tag)
+    .map(({ tag }) => tag)
 }
 
-async function buildSection(category: HomeCategory): Promise<HomeSection> {
-  const live = await getLive(category)
+function buildSection(category: HomeCategory, items: ItemView[]): HomeSection {
+  const live = items.filter(
+    (item) => item.category === category && !item.deprecated
+  )
   return {
     count: live.length,
     items: pickFeatured(category, live),
@@ -55,9 +52,9 @@ async function buildSection(category: HomeCategory): Promise<HomeSection> {
 }
 
 export const loadHome = createServerFn().handler(async () => {
-  const [hair, pose] = await Promise.all([
-    buildSection('hair'),
-    buildSection('pose'),
-  ])
-  return { hair, pose }
+  const items = await getAllViews()
+  return {
+    hair: buildSection('hair', items),
+    pose: buildSection('pose', items),
+  }
 })

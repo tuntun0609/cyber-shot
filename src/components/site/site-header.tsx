@@ -4,12 +4,17 @@ import { SiteNavigation } from '@/components/site/site-navigation'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { SITE_NAME } from '@/lib/site'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
+import { LanguagePicker } from './language-picker'
 
 function SiteAccount() {
   const { isLoaded, isSignedIn } = useUser()
-  const returnTo = useLocation({ select: (location) => location.href })
+  const returnTo = useLocation({
+    select: (location) => (location.maskedLocation ?? location).publicHref,
+  })
 
   if (!isLoaded) {
     return <Skeleton aria-hidden className='size-8 rounded-full' />
@@ -29,12 +34,13 @@ function SiteAccount() {
       mode='modal'
       signUpForceRedirectUrl={returnTo}
     >
-      <Button>登录</Button>
+      <Button>{m.site_header_sign_in()}</Button>
     </SignInButton>
   )
 }
 
 export function SiteHeader({ wide = false }: { wide?: boolean }) {
+  useLocale()
   return (
     <header className='bg-background/85 sticky top-0 z-30 h-14 border-b backdrop-blur-md'>
       <div
@@ -44,7 +50,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
         )}
       >
         <Link
-          aria-label={`${SITE_NAME} 首页`}
+          aria-label={m.site_header_home({ v0: String(SITE_NAME) })}
           className='flex shrink-0 items-center gap-2'
           to='/'
         >
@@ -61,6 +67,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
         </Link>
         <SiteNavigation />
         <div className='ml-auto flex shrink-0 items-center gap-1'>
+          <LanguagePicker />
           <ThemeToggle />
           <div className='ml-1 flex min-w-8 shrink-0 items-center justify-center'>
             <SiteAccount />

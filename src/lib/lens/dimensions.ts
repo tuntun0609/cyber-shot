@@ -1,3 +1,4 @@
+import * as m from '@/paraglide/messages'
 export interface LensColumn {
   key: string
   label: string
@@ -32,29 +33,60 @@ export interface LensDimension {
 
 export const LENS_DIMENSIONS = [
   {
-    baseline: [
-      '同一人物与姿势',
-      '侧身看向镜头',
-      '头部大小一致',
-      '平视机位',
-      '对焦近眼',
-      '银杏老街',
-      '金色时刻逆光',
-      'f/2.8',
-    ],
+    get baseline() {
+      return [
+        m.dimensions_same_subject_and_pose(),
+        m.dimensions_turned_toward_the_camera(),
+        m.dimensions_same_head_size_in_frame(),
+        m.dimensions_eye_level_camera(),
+        m.dimensions_focus_on_near_eye(),
+        m.dimensions_old_street_lined_with_ginkgo_trees(),
+        m.dimensions_golden_hour_backlight(),
+        'f/2.8',
+      ]
+    },
     columns: [
-      { key: 'fov', label: '对角视角', type: 'text' },
-      { key: 'distance', label: '拍摄距离', type: 'text' },
-      { key: 'distortion', label: '透视变形', type: 'level' },
-      { key: 'compression', label: '背景压缩', type: 'level' },
+      {
+        key: 'fov',
+        get label() {
+          return m.dimensions_diagonal_field_of_view()
+        },
+        type: 'text',
+      },
+      {
+        key: 'distance',
+        get label() {
+          return m.dimensions_camera_distance()
+        },
+        type: 'text',
+      },
+      {
+        key: 'distortion',
+        get label() {
+          return m.dimensions_perspective_distortion()
+        },
+        type: 'level',
+      },
+      {
+        key: 'compression',
+        get label() {
+          return m.dimensions_background_compression()
+        },
+        type: 'level',
+      },
     ],
     compareId: '24mm',
     defaultId: '85mm',
-    description:
-      '为了让头部在画面中保持同样大小，广角要靠近拍，长焦要退远拍。近拍时鼻尖相对两颊更突出；退远后五官的远近差异减弱，身后的门窗相对人脸显得更大。',
+    get description() {
+      return m.dimensions_to_keep_the_head_the_same_size_move_closer()
+    },
     key: 'focal',
-    label: '焦段',
-    note: '表中视角按未裁切的全画幅计算，距离为相机到近眼的约数。3:4 参考图以同一 AI 人像和街景为底图，按估计深度模拟透视与 f/2.8 虚化，并非镜头实拍。',
+    get label() {
+      return m.dimensions_focal_length()
+    },
+    get note() {
+      return m.dimensions_angles_assume_uncropped_full_frame_distanc()
+    },
     options: [
       {
         id: '16mm',
@@ -69,9 +101,16 @@ export const LENS_DIMENSIONS = [
           distortion: 5,
           fov: '107°',
         },
-        summary:
-          '贴近拍摄，鼻尖相对两颊和耳朵明显放大。两侧的树干、屋檐和脚下延伸的石板路都进入画面。',
-        traits: ['视角极宽', '近大远小', '边缘拉伸'],
+        get summary() {
+          return m.dimensions_at_close_range_the_nose_is_much_larger_rel()
+        },
+        get traits() {
+          return [
+            m.dimensions_ultra_wide_view(),
+            m.dimensions_exaggerated_perspective(),
+            m.dimensions_stretched_edges(),
+          ]
+        },
       },
       {
         id: '24mm',
@@ -80,9 +119,16 @@ export const LENS_DIMENSIONS = [
         promptEn: '24mm wide-angle lens, environmental portrait, shot up close',
         promptZh: '24mm 广角镜头，近距离拍摄环境人像',
         specs: { compression: 1, distance: '0.3 m', distortion: 4, fov: '84°' },
-        summary:
-          '鼻尖仍比远侧脸颊突出，但不如 16mm 夸张。树干和门面向街尾收拢，纵深感明显。',
-        traits: ['环境感强', '纵深强', '轻微变形'],
+        get summary() {
+          return m.dimensions_the_nose_still_projects_less_than_at_16_mm()
+        },
+        get traits() {
+          return [
+            m.dimensions_strong_environmental_context(),
+            m.dimensions_deep_perspective(),
+            m.dimensions_slight_distortion(),
+          ]
+        },
       },
       {
         id: '35mm',
@@ -91,8 +137,15 @@ export const LENS_DIMENSIONS = [
         promptEn: '35mm lens, documentary style portrait',
         promptZh: '35mm 镜头，纪实风格人像',
         specs: { compression: 2, distance: '0.5 m', distortion: 3, fov: '63°' },
-        summary: '人文纪实视角，人物与环境兼顾，透视自然但仍有临场感。',
-        traits: ['纪实感', '人景兼顾'],
+        get summary() {
+          return m.dimensions_a_documentary_view_balances_subject_and_su()
+        },
+        get traits() {
+          return [
+            m.dimensions_documentary_feel(),
+            m.dimensions_subject_and_setting(),
+          ]
+        },
       },
       {
         id: '50mm',
@@ -101,9 +154,15 @@ export const LENS_DIMENSIONS = [
         promptEn: '50mm lens, natural perspective',
         promptZh: '50mm 标准镜头，自然透视',
         specs: { compression: 2, distance: '0.7 m', distortion: 2, fov: '47°' },
-        summary:
-          '鼻子与两颊的比例更自然。街尾的门窗比广角画面中更大，仍能辨认建筑轮廓。',
-        traits: ['接近人眼', '比例自然'],
+        get summary() {
+          return m.dimensions_natural_nose_to_cheek_proportions_distant_()
+        },
+        get traits() {
+          return [
+            m.dimensions_eye_like_view(),
+            m.dimensions_natural_proportions(),
+          ]
+        },
       },
       {
         id: '85mm',
@@ -112,9 +171,16 @@ export const LENS_DIMENSIONS = [
         promptEn: '85mm portrait lens, flattering perspective',
         promptZh: '85mm 人像镜头，五官比例自然',
         specs: { compression: 3, distance: '1.2 m', distortion: 1, fov: '29°' },
-        summary:
-          '近拍时突出的鼻尖不再抢眼。取景只留下一小段门面，虚化的灯笼衬出脸部轮廓。',
-        traits: ['经典人像', '比例自然', '背景压缩'],
+        get summary() {
+          return m.dimensions_the_nose_no_longer_dominates_only_a_narrow()
+        },
+        get traits() {
+          return [
+            m.dimensions_classic_portrait(),
+            m.dimensions_natural_proportions(),
+            m.dimensions_background_compression(),
+          ]
+        },
       },
       {
         id: '135mm',
@@ -123,9 +189,16 @@ export const LENS_DIMENSIONS = [
         promptEn: '135mm telephoto lens, compressed background',
         promptZh: '135mm 长焦镜头，背景呈现空间压缩感',
         specs: { compression: 4, distance: '1.9 m', distortion: 1, fov: '18°' },
-        summary:
-          '鼻尖、颧骨和耳朵之间的远近感减弱。远处墙面相对人脸显得更大，街道的纵深感变弱。',
-        traits: ['脸部更平', '背景压缩', '画面简洁'],
+        get summary() {
+          return m.dimensions_less_apparent_depth_between_nose_cheeks_an()
+        },
+        get traits() {
+          return [
+            m.dimensions_flatter_face(),
+            m.dimensions_background_compression(),
+            m.dimensions_simple_frame(),
+          ]
+        },
       },
       {
         id: '200mm',
@@ -135,170 +208,402 @@ export const LENS_DIMENSIONS = [
           '200mm telephoto lens, shot from far away, heavily compressed background',
         promptZh: '200mm 长焦镜头，远距离拍摄，背景压缩感强烈',
         specs: { compression: 5, distance: '2.8 m', distortion: 1, fov: '12°' },
-        summary:
-          '脸部透视与 135mm 已很接近；更明显的差别在背景，门框和红灯笼进一步放大，虚化成大片色块。',
-        traits: ['极强压缩', '抓拍感', '背景色块化'],
+        get summary() {
+          return m.dimensions_facial_perspective_is_close_to_135_mm_the_()
+        },
+        get traits() {
+          return [
+            m.dimensions_strong_compression(),
+            m.dimensions_candid_feel(),
+            m.dimensions_background_color_blocks(),
+          ]
+        },
       },
     ],
-    tips: [
-      '透视取决于拍摄距离。提示词可补充“贴近拍摄”（shot up close）或“远距离拍摄”（shot from far away）。',
-      '先比较鼻翼相对两颊的宽度，再看街尾门窗相对头部的大小。背景压缩看的是相对大小，不只是虚化程度。',
-      '对比时固定景别，才能看出透视差异；固定距离则对比的是视角大小。',
-    ],
+    get tips() {
+      return [
+        m.dimensions_perspective_depends_on_shooting_distance_s(),
+        m.dimensions_compare_nose_width_against_cheeks_then_dis(),
+        m.dimensions_keep_framing_fixed_to_compare_perspective_(),
+      ]
+    },
   },
   {
-    baseline: [
-      '同一人物',
-      '半身景别',
-      '85mm',
-      '对焦最近的眼睛',
-      '夜景街道点光源',
-    ],
+    get baseline() {
+      return [
+        m.dimensions_same_subject(),
+        m.dimensions_half_length_framing(),
+        '85mm',
+        m.dimensions_focus_on_the_nearest_eye(),
+        m.dimensions_street_lights_at_night(),
+      ]
+    },
     columns: [
-      { key: 'dof', label: '景深范围', type: 'text' },
-      { key: 'stops', label: '进光量（相对 f/1.2）', type: 'text' },
-      { key: 'blur', label: '背景虚化', type: 'level' },
+      {
+        key: 'dof',
+        get label() {
+          return m.dimensions_depth_of_field()
+        },
+        type: 'text',
+      },
+      {
+        key: 'stops',
+        get label() {
+          return m.dimensions_light_relative_to_f_1_2()
+        },
+        type: 'text',
+      },
+      {
+        key: 'blur',
+        get label() {
+          return m.dimensions_background_blur()
+        },
+        type: 'level',
+      },
     ],
     compareId: 'f8',
     defaultId: 'f1.8',
-    description:
-      '光圈决定景深深浅和焦外虚化程度。光圈越大（f 值越小）焦平面越薄、背景越虚；光圈越小，人与环境越清晰。',
+    get description() {
+      return m.dimensions_a_wider_aperture_smaller_f_number_gives_sh()
+    },
     key: 'aperture',
-    label: '光圈',
-    note: '景深按全画幅 85mm、对焦距离 2 m、弥散圆 0.03 mm 估算。',
+    get label() {
+      return m.dimensions_aperture()
+    },
+    get note() {
+      return m.dimensions_estimated_for_full_frame_85_mm_2_m_focus_d()
+    },
     options: [
       {
         id: 'f1.2',
         label: 'f/1.2',
         promptEn: 'f/1.2, razor-thin depth of field, creamy bokeh',
         promptZh: 'f/1.2，极浅景深，奶油般柔滑的焦外光斑',
-        specs: { blur: 5, dof: '约 4 cm', stops: '基准' },
-        summary: '焦平面极薄，睫毛清晰而耳朵已虚，背景化为奶油般的光斑。',
-        traits: ['极浅景深', '奶油焦外', '梦幻感'],
+        specs: {
+          blur: 5,
+          get dof() {
+            return m.dimensions_about_4_cm()
+          },
+          get stops() {
+            return m.dimensions_baseline()
+          },
+        },
+        get summary() {
+          return m.dimensions_a_very_thin_focus_zone_keeps_eyelashes_sha()
+        },
+        get traits() {
+          return [
+            m.dimensions_very_shallow_depth(),
+            m.dimensions_creamy_bokeh(),
+            m.dimensions_dreamlike(),
+          ]
+        },
       },
       {
         id: 'f1.8',
         label: 'f/1.8',
         promptEn: 'f/1.8, shallow depth of field, soft bokeh',
         promptZh: 'f/1.8，浅景深，柔和的焦外光斑',
-        specs: { blur: 4, dof: '约 6 cm', stops: '−1.2 档' },
-        summary: '主流大光圈人像，面部清晰，背景大幅虚化、主体突出。',
-        traits: ['浅景深', '主体突出'],
+        specs: {
+          blur: 4,
+          get dof() {
+            return m.dimensions_about_6_cm()
+          },
+          get stops() {
+            return m.dimensions_1_2_stops()
+          },
+        },
+        get summary() {
+          return m.dimensions_a_classic_wide_aperture_portrait_sharp_fac()
+        },
+        get traits() {
+          return [
+            m.dimensions_shallow_depth(),
+            m.dimensions_subject_isolation(),
+          ]
+        },
       },
       {
         id: 'f2.8',
         label: 'f/2.8',
         promptEn: 'f/2.8, moderately shallow depth of field',
         promptZh: 'f/2.8，景深较浅',
-        specs: { blur: 3, dof: '约 9 cm', stops: '−2.4 档' },
-        summary: '面部整体清晰，背景虚化但仍能分辨轮廓。',
-        traits: ['面部全清', '背景可辨'],
+        specs: {
+          blur: 3,
+          get dof() {
+            return m.dimensions_about_9_cm()
+          },
+          get stops() {
+            return m.dimensions_2_4_stops()
+          },
+        },
+        get summary() {
+          return m.dimensions_the_whole_face_is_sharp_background_outline()
+        },
+        get traits() {
+          return [
+            m.dimensions_full_face_sharp(),
+            m.dimensions_recognizable_background(),
+          ]
+        },
       },
       {
         id: 'f4',
         label: 'f/4',
         promptEn: 'f/4, moderate depth of field',
         promptZh: 'f/4，中等景深',
-        specs: { blur: 2, dof: '约 13 cm', stops: '−3.5 档' },
-        summary: '人物完整清晰，背景轻度虚化，保留环境信息。',
-        traits: ['中等景深', '环境可读'],
+        specs: {
+          blur: 2,
+          get dof() {
+            return m.dimensions_about_13_cm()
+          },
+          get stops() {
+            return m.dimensions_3_5_stops()
+          },
+        },
+        get summary() {
+          return m.dimensions_the_subject_stays_sharp_with_mild_backgrou()
+        },
+        get traits() {
+          return [
+            m.dimensions_moderate_depth(),
+            m.dimensions_readable_setting(),
+          ]
+        },
       },
       {
         id: 'f8',
         label: 'f/8',
         promptEn: 'f/8, deep focus, background in focus',
         promptZh: 'f/8，大景深，背景也清晰',
-        specs: { blur: 1, dof: '约 26 cm', stops: '−5.5 档' },
-        summary: '人与环境都清晰，适合环境人像和多人合影。',
-        traits: ['深景深', '人景同清'],
+        specs: {
+          blur: 1,
+          get dof() {
+            return m.dimensions_about_26_cm()
+          },
+          get stops() {
+            return m.dimensions_5_5_stops()
+          },
+        },
+        get summary() {
+          return m.dimensions_both_subject_and_surroundings_are_sharp_us()
+        },
+        get traits() {
+          return [
+            m.dimensions_deep_depth(),
+            m.dimensions_subject_and_background_sharp(),
+          ]
+        },
       },
       {
         id: 'f16',
         label: 'f/16',
         promptEn: 'f/16, everything sharp, starburst light sources',
         promptZh: 'f/16，前后景均清晰，点光源呈现星芒',
-        specs: { blur: 1, dof: '约 52 cm', stops: '−7.5 档' },
-        summary: '前后全部清晰，点光源出现星芒效果。',
-        traits: ['全景深', '星芒'],
+        specs: {
+          blur: 1,
+          get dof() {
+            return m.dimensions_about_52_cm()
+          },
+          get stops() {
+            return m.dimensions_7_5_stops()
+          },
+        },
+        get summary() {
+          return m.dimensions_foreground_and_background_are_sharp_and_po()
+        },
+        get traits() {
+          return [m.dimensions_deep_focus(), m.dimensions_starbursts()]
+        },
       },
     ],
-    tips: [
-      '除了 f 值，还可写明想要的效果，例如“浅景深”（shallow depth of field）或“焦外光斑”（bokeh）。',
-      '纯色背景几乎看不出光圈差异，对比时请使用带点光源或细节的背景。',
-      '与提示词构建中的“背景虚化”字段同时使用时注意避免矛盾，例如 f/8 配强烈虚化。',
-    ],
+    get tips() {
+      return [
+        m.dimensions_describe_the_result_as_well_as_the_f_numbe(),
+        m.dimensions_a_plain_background_hides_aperture_differen(),
+        m.dimensions_avoid_conflicting_settings_in_the_builder_(),
+      ]
+    },
   },
   {
-    baseline: [
-      '同一人物',
-      '半身 3/4 侧脸',
-      '85mm f/1.4',
-      '前景手持花束',
-      '街景背景',
-    ],
+    get baseline() {
+      return [
+        m.dimensions_same_subject(),
+        m.dimensions_half_length_three_quarter_profile(),
+        '85mm f/1.4',
+        m.dimensions_handheld_bouquet_in_foreground(),
+        m.dimensions_street_background(),
+      ]
+    },
     columns: [
-      { key: 'plane', label: '焦平面', type: 'text' },
-      { key: 'guide', label: '视线引导', type: 'text' },
-      { key: 'use', label: '适用场景', type: 'text' },
+      {
+        key: 'plane',
+        get label() {
+          return m.dimensions_focus_plane()
+        },
+        type: 'text',
+      },
+      {
+        key: 'guide',
+        get label() {
+          return m.dimensions_visual_emphasis()
+        },
+        type: 'text',
+      },
+      {
+        key: 'use',
+        get label() {
+          return m.dimensions_best_use()
+        },
+        type: 'text',
+      },
     ],
     compareId: 'background',
     defaultId: 'near-eye',
-    description:
-      '在浅景深下，焦平面落在哪里决定了视线引导和画面情绪。对焦位置的变化能让同一张构图讲出完全不同的重点。',
+    get description() {
+      return m.dimensions_with_shallow_depth_of_field_focus_placemen()
+    },
     key: 'focus',
-    label: '对焦',
+    get label() {
+      return m.dimensions_focus()
+    },
     options: [
       {
         id: 'near-eye',
-        label: '最近的眼睛',
+        get label() {
+          return m.dimensions_nearest_eye()
+        },
         promptEn: 'sharp focus on the nearest eye, shallow depth of field',
         promptZh: '对焦离镜头最近的眼睛，眼部锐利，浅景深',
-        specs: { guide: '眼神', plane: '近侧眼睛', use: '标准人像' },
-        summary: '人像标准做法，近侧眼睛锐利，眼神有力。',
-        traits: ['标准人像', '眼神锐利'],
+        specs: {
+          get guide() {
+            return m.dimensions_gaze()
+          },
+          get plane() {
+            return m.dimensions_near_eye()
+          },
+          get use() {
+            return m.dimensions_standard_portrait()
+          },
+        },
+        get summary() {
+          return m.dimensions_the_classic_portrait_approach_a_sharp_near()
+        },
+        get traits() {
+          return [m.dimensions_standard_portrait(), m.dimensions_sharp_eyes()]
+        },
       },
       {
         id: 'far-eye',
-        label: '远侧眼睛',
+        get label() {
+          return m.dimensions_far_eye()
+        },
         promptEn: 'focus on the far eye, near eye slightly soft',
         promptZh: '对焦远侧眼睛，近侧眼睛轻微虚化',
-        specs: { guide: '画面失衡', plane: '远侧眼睛', use: '反例对照' },
-        summary: '近侧眼睛轻微失焦，画面略显失衡，可作为对照反例。',
-        traits: ['反例对照', '略显失焦'],
+        specs: {
+          get guide() {
+            return m.dimensions_uneven_balance()
+          },
+          get plane() {
+            return m.dimensions_far_eye()
+          },
+          get use() {
+            return m.dimensions_counterexample()
+          },
+        },
+        get summary() {
+          return m.dimensions_the_near_eye_is_slightly_out_of_focus_maki()
+        },
+        get traits() {
+          return [
+            m.dimensions_counterexample(),
+            m.dimensions_slightly_out_of_focus(),
+          ]
+        },
       },
       {
         id: 'foreground',
-        label: '前景道具',
+        get label() {
+          return m.dimensions_foreground_prop()
+        },
         promptEn:
           "focus on the flowers in the foreground, subject's face softly blurred",
         promptZh: '对焦前景花束，人物面部柔和虚化',
-        specs: { guide: '道具', plane: '前景花束', use: '叙事、产品' },
-        summary: '焦点落在手中花束，人物脸部柔化，视线被引向道具。',
-        traits: ['叙事感', '道具突出'],
+        specs: {
+          get guide() {
+            return m.dimensions_prop()
+          },
+          get plane() {
+            return m.dimensions_foreground_bouquet()
+          },
+          get use() {
+            return m.dimensions_storytelling_product()
+          },
+        },
+        get summary() {
+          return m.dimensions_focus_on_the_bouquet_softens_the_face_and_()
+        },
+        get traits() {
+          return [m.dimensions_narrative_feel(), m.dimensions_prop_emphasis()]
+        },
       },
       {
         id: 'background',
-        label: '背景',
+        get label() {
+          return m.dimensions_background()
+        },
         promptEn: 'focus on the background, subject out of focus in foreground',
         promptZh: '对焦背景，前景人物失焦',
-        specs: { guide: '环境', plane: '背景街景', use: '情绪、氛围' },
-        summary: '人物整体虚化成剪影般的前景，强调环境与情绪。',
-        traits: ['情绪化', '环境主导'],
+        specs: {
+          get guide() {
+            return m.dimensions_setting()
+          },
+          get plane() {
+            return m.dimensions_background_street()
+          },
+          get use() {
+            return m.dimensions_mood_and_atmosphere()
+          },
+        },
+        get summary() {
+          return m.dimensions_the_figure_becomes_a_soft_silhouette_in_th()
+        },
+        get traits() {
+          return [m.dimensions_moody(), m.dimensions_environment_led()]
+        },
       },
       {
         id: 'soft',
-        label: '故意跑焦',
+        get label() {
+          return m.dimensions_deliberate_defocus()
+        },
         promptEn: 'slightly out of focus, missed focus, candid snapshot',
         promptZh: '轻微跑焦，随手抓拍感',
-        specs: { guide: '整体氛围', plane: '无明确焦点', use: '胶片随拍' },
-        summary: '整体轻微失焦，模拟胶片随手拍的真实感。',
-        traits: ['随手拍', '胶片感'],
+        specs: {
+          get guide() {
+            return m.dimensions_overall_mood()
+          },
+          get plane() {
+            return m.dimensions_no_defined_focal_point()
+          },
+          get use() {
+            return m.dimensions_film_snapshot()
+          },
+        },
+        get summary() {
+          return m.dimensions_slight_overall_defocus_gives_a_casual_film()
+        },
+        get traits() {
+          return [m.dimensions_snapshot(), m.dimensions_film_look()]
+        },
       },
     ],
-    tips: [
-      '对焦对比需要浅景深前提，建议固定 f/1.4 或 f/1.8。',
-      '想让枝叶成为虚化的前景，可写“透过枝叶拍摄”（shooting through foliage），并指定对焦人物。',
-    ],
+    get tips() {
+      return [
+        m.dimensions_use_shallow_depth_of_field_to_compare_focu(),
+        m.dimensions_for_a_blurred_leafy_foreground_specify_sho(),
+      ]
+    },
   },
 ] as const satisfies readonly LensDimension[]
 

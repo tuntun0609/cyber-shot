@@ -4,6 +4,7 @@ import { getBucket, getDb } from '../../db/client'
 import { catalogCases, catalogItems } from '../../db/schema'
 import { getAllViews, toView } from '../catalog'
 import { getAdminItemCases } from '../catalog/cases.server'
+import { readItemTranslations } from '../catalog/translations.server'
 import { isBrowseCategory } from '../catalog/view'
 import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
@@ -80,7 +81,13 @@ export const loadAdminItem = createServerFn()
     const cases = isBrowseCategory(row.category)
       ? await getAdminItemCases(db, id)
       : []
-    return { ...toView(row), cases, imageBaseUrl: getEnv().IMAGE_BASE_URL }
+    const dictionary = await readItemTranslations(db, id)
+    return {
+      ...toView(row),
+      ...dictionary(id),
+      cases,
+      imageBaseUrl: getEnv().IMAGE_BASE_URL,
+    }
   })
 
 export const uploadImage = createServerFn({ method: 'POST' })

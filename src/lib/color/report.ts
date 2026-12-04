@@ -1,5 +1,6 @@
 import { canvasBlob } from '@/lib/canvas'
 import { SITE_NAME } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 import { canvasContext, previewCanvas } from './image'
 import {
   explanations,
@@ -122,7 +123,7 @@ function drawPalette(
   width: number
 ): number {
   if (!colors.length) {
-    text(ctx, '无明显有彩主色', x, y + 18, 13, MUTED)
+    text(ctx, m.report_no_dominant_chromatic_color(), x, y + 18, 13, MUTED)
     return y + 40
   }
   const cell = width / 6
@@ -170,10 +171,10 @@ function drawWheel(
     ctx.arc(160, 160, 134, -((i + 1) * Math.PI) / 60, -(i * Math.PI) / 60)
     ctx.stroke()
   })
-  text(ctx, '+b* 黄', 140, 14, 10, MUTED)
-  text(ctx, '−b* 蓝', 140, 315, 10, MUTED)
-  text(ctx, '−a* 绿', 0, 309, 10, MUTED)
-  text(ctx, '+a* 红', 277, 309, 10, MUTED)
+  text(ctx, m.charts_b_yellow(), 140, 14, 10, MUTED)
+  text(ctx, m.charts_b_blue(), 140, 315, 10, MUTED)
+  text(ctx, m.charts_a_green(), 0, 309, 10, MUTED)
+  text(ctx, m.charts_a_red(), 277, 309, 10, MUTED)
   for (const color of analysis.palette) {
     const point = wheelPoint(color)
     ctx.beginPath()
@@ -195,21 +196,37 @@ function drawDistribution(
   y: number,
   width: number
 ) {
-  text(ctx, '明度分布 · L*', x, y, 15, INK, true)
+  text(ctx, m.report_lightness_distribution_l(), x, y, 15, INK, true)
   const max = Math.max(1, ...analysis.lightness.histogram)
   analysis.lightness.histogram.forEach((value, i) => {
     const height = (value / max) * 80
     ctx.fillStyle = MUTED
     ctx.fillRect(x + (i * width) / 10, y + 100 - height, width / 10 - 5, height)
   })
-  text(ctx, '0 暗', x, y + 120, 11, MUTED)
-  text(ctx, '亮 100', x + width - 40, y + 120, 11, MUTED)
+  text(ctx, m.charts_0_dark(), x, y + 120, 11, MUTED)
+  text(ctx, m.charts_light_100(), x + width - 40, y + 120, 11, MUTED)
   const rows = [
-    `暗 / 中 / 亮：${percent(analysis.lightness.darkPercentage)} / ${percent(analysis.lightness.midPercentage)} / ${percent(analysis.lightness.lightPercentage)}`,
-    `有彩像素 C* ≥ ${settings.neutralChroma}：${percent(analysis.chromaticPercentage)}`,
-    `高彩度 C* > ${settings.highChroma}：${percent(analysis.highChromaPercentage)}`,
-    `平均 L* ${analysis.lightness.mean.toFixed(1)} · 平均 C* ${analysis.meanChroma.toFixed(1)}`,
-    `中间 90% 像素：L* ${analysis.lightness.p05}–${analysis.lightness.p95}`,
+    m.report_shadows_midtones_highlights({
+      v0: String(percent(analysis.lightness.darkPercentage)),
+      v1: String(percent(analysis.lightness.midPercentage)),
+      v2: String(percent(analysis.lightness.lightPercentage)),
+    }),
+    m.report_chromatic_c({
+      v0: String(settings.neutralChroma),
+      v1: String(percent(analysis.chromaticPercentage)),
+    }),
+    m.report_high_chroma_c({
+      v0: String(settings.highChroma),
+      v1: String(percent(analysis.highChromaPercentage)),
+    }),
+    m.report_mean_l_mean_c({
+      v0: String(analysis.lightness.mean.toFixed(1)),
+      v1: String(analysis.meanChroma.toFixed(1)),
+    }),
+    m.report_middle_90_l({
+      v0: String(analysis.lightness.p05),
+      v1: String(analysis.lightness.p95),
+    }),
   ]
   rows.forEach((row, i) => {
     text(ctx, row, x, y + 158 + i * 27, 12)
@@ -226,7 +243,10 @@ function drawPreviews(
 ) {
   const cell = width / 2
   const kinds = ['original', 'gray'] as const
-  const labels = ['原图', '感知黑白']
+  const labels = [
+    m.item_detail_original(),
+    m.image_workspace_perceptual_grayscale(),
+  ]
   kinds.forEach((kind, i) => {
     const preview = previewCanvas(item.source, region, kind)
     const ratio = Math.min((cell - 12) / preview.width, 210 / preview.height)
@@ -260,12 +280,25 @@ function drawScope(
   const width = COLUMN_WIDTH - 40
   const region = scope === 'region' ? item.region : null
   let y = startY
-  text(ctx, region ? '框选区域分析' : '全图分析', x, y, 19, INK, true)
+  text(
+    ctx,
+    region ? m.report_region_analysis() : m.report_full_image_analysis(),
+    x,
+    y,
+    19,
+    INK,
+    true
+  )
   y += 26
   if (region) {
     y = wrappedText(
       ctx,
-      `选区 x ${percent(region.x * 100)} / y ${percent(region.y * 100)} / 宽 ${percent(region.width * 100)} / 高 ${percent(region.height * 100)}`,
+      m.report_region_x_y_width_height({
+        v0: String(percent(region.x * 100)),
+        v1: String(percent(region.y * 100)),
+        v2: String(percent(region.width * 100)),
+        v3: String(percent(region.height * 100)),
+      }),
       x,
       y,
       width
@@ -274,14 +307,21 @@ function drawScope(
   drawPreviews(ctx, item, region, x, y, width)
   y += 270
   if (!analysis.effectivePixels) {
-    text(ctx, '当前范围完全透明，没有可分析的颜色。', x, y, 14, MUTED)
+    text(
+      ctx,
+      m.report_this_area_is_completely_transparent_no_col(),
+      x,
+      y,
+      14,
+      MUTED
+    )
     return y + 50
   }
-  text(ctx, '面积主色 / 完整色板', x, y, 15, INK, true)
+  text(ctx, m.report_dominant_colors_full_palette(), x, y, 15, INK, true)
   y = drawPalette(ctx, analysis.palette, x, y + 18, width) + 15
   text(
     ctx,
-    `有彩主色 / 有彩色板（C* ≥ ${settings.neutralChroma}）`,
+    m.report_chromatic_colors_palette_c({ v0: String(settings.neutralChroma) }),
     x,
     y,
     15,
@@ -289,9 +329,24 @@ function drawScope(
     true
   )
   y = drawPalette(ctx, analysis.chromaticPalette, x, y + 18, width)
-  text(ctx, '两组占比均以当前范围内全部有效像素为分母。', x, y + 4, 12, MUTED)
+  text(
+    ctx,
+    m.report_both_shares_are_relative_to_all_effective_(),
+    x,
+    y + 4,
+    12,
+    MUTED
+  )
   y += 43
-  text(ctx, 'Lab 色相与彩度 · 圆点面积表示占比', x, y, 14, INK, true)
+  text(
+    ctx,
+    m.report_lab_hue_and_chroma_dot_area_indicates_shar(),
+    x,
+    y,
+    14,
+    INK,
+    true
+  )
   drawWheel(ctx, analysis, x, y + 14)
   drawDistribution(ctx, analysis, settings, x + 340, y + 30, width - 340)
   y += 355
@@ -324,10 +379,21 @@ async function pngReport(
   const ctx = canvasContext(canvas)
   ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  text(ctx, `${SITE_NAME} / 色彩分析报告`, 32, 48, 26, INK, true)
   text(
     ctx,
-    `${portrait ? '人像模式' : '通用分析'} · sRGB / CIE Lab D65 · ${settings.colors} 个代表色 · 仅本地处理`,
+    m.report_color_analysis_report({ v0: String(SITE_NAME) }),
+    32,
+    48,
+    26,
+    INK,
+    true
+  )
+  text(
+    ctx,
+    m.report_srgb_cie_lab_d65_palette_colors_local_anal({
+      v0: portrait ? m.color_tool_portrait_mode() : m.general_analysis(),
+      v1: String(settings.colors),
+    }),
     32,
     78,
     13,
@@ -335,7 +401,7 @@ async function pngReport(
   )
   text(
     ctx,
-    '透明像素排除，半透明按 alpha 加权。长边最多 1280 px 采样；数据为估计值，非美感评分。',
+    m.report_transparent_pixels_excluded_partial_alpha_(),
     32,
     101,
     12,
@@ -355,7 +421,12 @@ async function pngReport(
     )
     y = wrappedText(
       ctx,
-      `原图 ${item.source.originalWidth} × ${item.source.originalHeight} / 分析 ${item.source.width} × ${item.source.height}`,
+      m.report_original_analyzed({
+        v0: String(item.source.originalWidth),
+        v1: String(item.source.originalHeight),
+        v2: String(item.source.width),
+        v3: String(item.source.height),
+      }),
       x,
       y + 5,
       COLUMN_WIDTH - 45,
@@ -372,7 +443,9 @@ async function pngReport(
   output.drawImage(canvas, 0, 0)
   text(
     output,
-    `${SITE_NAME} · /tools/color · 色板为近似聚类，完整参数与数值可另存 JSON。`,
+    m.report_tools_color_approximate_palette_clusters_e({
+      v0: String(SITE_NAME),
+    }),
     32,
     result.height - 25,
     12,

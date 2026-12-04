@@ -8,6 +8,7 @@ import {
 import type { ComponentType } from 'react'
 import { TOOL_LINKS } from '@/components/site/tool-links'
 import type { BlogToolKey } from '@/lib/blog'
+import * as m from '@/paraglide/messages'
 
 interface BlogToolMeta {
   icon: ComponentType<{ className?: string }>
@@ -24,15 +25,23 @@ const BLOG_TOOL_MAP: Record<BlogToolKey, BlogToolMeta> = {
   color: TOOL_BY_PATH['/tools/color'],
   hair: {
     icon: ScissorsIcon,
-    summary: '按长度与风格浏览发型三视图',
-    title: '发型库',
+    get summary() {
+      return m.blog_tools_explore_three_view_hairstyles_by_length_an()
+    },
+    get title() {
+      return m.blog_tools_hair_library()
+    },
     to: '/hair',
   },
   lens: TOOL_BY_PATH['/tools/lens'],
   pose: {
     icon: PersonStandingIcon,
-    summary: '查找坐姿、站姿与近景的白模参考图',
-    title: '姿势库',
+    get summary() {
+      return m.blog_tools_find_mannequin_references_for_seated_stand()
+    },
+    get title() {
+      return m.blog_tools_pose_library()
+    },
     to: '/pose',
   },
   prompt: TOOL_BY_PATH['/tools/prompt'],
@@ -58,9 +67,12 @@ export function BlogRelatedTools({
   }
 
   return (
-    <section aria-label='配套素材与工具' className='mt-12 border-t pt-8'>
+    <section
+      aria-label={m.blog_tools_related_resources_and_tools()}
+      className='mt-12 border-t pt-8'
+    >
       <h2 className='text-muted-foreground mb-4 text-xs font-medium tracking-widest'>
-        配套素材与工具
+        {m.blog_tools_related_resources_and_tools()}
       </h2>
       <div className='grid gap-4 sm:grid-cols-2'>
         {items.map(({ icon: Icon, summary, title, to }) => (
@@ -104,7 +116,7 @@ export function BlogSidebarTools({
   return (
     <div className='bg-card ring-foreground/8 rounded-2xl p-4 ring-1'>
       <p className='text-muted-foreground mb-2.5 text-xs font-medium'>
-        文内关联
+        {m.blog_tools_in_this_article()}
       </p>
       <ul className='grid gap-1.5'>
         {items.map(({ icon: Icon, title, to }) => (

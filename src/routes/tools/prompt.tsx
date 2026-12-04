@@ -1,16 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PromptTool } from '@/components/prompt/prompt-tool'
-import { canonicalLink } from '@/lib/canonical'
+import { canonicalLinks } from '@/lib/canonical'
 import { loadCatalog } from '@/lib/catalog/catalog.functions'
 import { pageMeta } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 export const Route = createFileRoute('/tools/prompt')({
   component: PromptPage,
   head: () => ({
-    links: [canonicalLink('tools', 'prompt')],
+    links: canonicalLinks('tools', 'prompt'),
     meta: pageMeta(
-      '提示词构建',
-      '按主体、取景、姿势、发型、光线、镜头等构成逐块填写，实时拼出中英文人物生图提示词，支持文本与 JSON。'
+      m.prompt_tool_prompt_builder(),
+      m.prompt_build_portrait_prompts_from_subjects_frami()
     ),
   }),
   loader: () => loadCatalog(),

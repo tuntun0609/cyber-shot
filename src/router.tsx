@@ -4,6 +4,8 @@ import {
   defaultStringifySearch,
 } from '@tanstack/react-router'
 import { RouteError } from '@/components/site/route-error'
+import { isPublicPath, localizedPath, unprefix } from '@/lib/i18n/routing'
+import { getLocale } from '@/paraglide/runtime'
 import { routeTree } from './routeTree.gen'
 
 const FILTER_KEYS = ['g', 'q', 't'] as const
@@ -37,6 +39,21 @@ export function getRouter() {
     defaultErrorComponent: RouteError,
     parseSearch,
     routeTree,
+    rewrite: {
+      input: ({ url }) => {
+        const path = unprefix(url.pathname)
+        if (isPublicPath(path)) {
+          url.pathname = path
+        }
+        return url
+      },
+      output: ({ url }) => {
+        if (isPublicPath(url.pathname)) {
+          url.pathname = localizedPath(url.pathname, getLocale())
+        }
+        return url
+      },
+    },
     scrollRestoration: true,
     stringifySearch,
   })

@@ -14,9 +14,17 @@ import { BlogRelatedTools } from '@/components/blog/blog-tools'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BlogPost } from '@/lib/blog'
-import { blogPosts, getBlogNeighbors } from '@/lib/blog'
-import { canonicalLink } from '@/lib/canonical'
+import {
+  articleLocales,
+  blogCategory,
+  getBlogNeighbors,
+  localizedPosts,
+} from '@/lib/blog'
+import { localeLinks } from '@/lib/canonical'
+import { LANGUAGE_TAG } from '@/lib/i18n/routing'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { pageMeta } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 interface ArticleBodyProps {
   newer: BlogPost | null
@@ -41,10 +49,13 @@ const articles = Object.fromEntries(
                 <div className='min-w-0'>
                   {toc.length > 0 && (
                     <div className='mb-8 lg:hidden'>
-                      <InlineTOC items={toc}>本文目录</InlineTOC>
+                      <InlineTOC items={toc}>{m.blog_toc_contents()}</InlineTOC>
                     </div>
                   )}
-                  <div className='prose max-w-none [&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20'>
+                  <div
+                    className='prose max-w-none [&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20'
+                    lang={LANGUAGE_TAG[post.locale]}
+                  >
                     <Content components={mdxComponents} />
                   </div>
                   <BlogRelatedTools tools={post.tools} />
@@ -82,7 +93,7 @@ function ArticleBodySkeleton() {
 export const Route = createFileRoute('/blog/$slug')({
   component: BlogArticle,
   loader: ({ params }) => {
-    const post = blogPosts.find(({ slug }) => slug === params.slug)
+    const post = localizedPosts().find(({ slug }) => slug === params.slug)
     if (!post) {
       throw notFound()
     }
@@ -95,7 +106,12 @@ export const Route = createFileRoute('/blog/$slug')({
       return { meta: [] }
     }
     return {
-      links: [canonicalLink('blog', post.slug)],
+      links: localeLinks(
+        post.locale,
+        articleLocales(post.slug),
+        'blog',
+        post.slug
+      ),
       meta: [
         ...pageMeta(post.title, post.description),
         { content: 'article', property: 'og:type' },
@@ -107,11 +123,17 @@ export const Route = createFileRoute('/blog/$slug')({
 
 function BlogArticle() {
   const { newer, older, post } = Route.useLoaderData()
-  const ArticleBody = articles[`../../../content/blog/${post.slug}.mdx`]
+  const locale = useLocale()
+  const ArticleBody = articles[`../../../content/blog/${post.filename}`]
 
   return (
     <article className='mx-auto max-w-5xl'>
       <header className='max-w-3xl space-y-4'>
+        {locale !== post.locale && (
+          <p className='text-muted-foreground text-sm' role='note'>
+            {m.blog_fallback()}
+          </p>
+        )}
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <Link
             className='text-muted-foreground can-hover:hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors'
@@ -119,12 +141,12 @@ function BlogArticle() {
             to='/blog'
           >
             <ArrowLeftIcon aria-hidden className='size-4' />
-            博客
+            {m.site_navigation_blog()}
           </Link>
           <div className='text-muted-foreground flex flex-wrap items-center gap-2 text-xs'>
             {post.category ? (
               <Link search={{ category: post.category }} to='/blog'>
-                <Badge variant='secondary'>{post.category}</Badge>
+                <Badge variant='secondary'>{blogCategory(post.category)}</Badge>
               </Link>
             ) : null}
             <time className='tabular-nums' dateTime={post.date}>
@@ -133,15 +155,23 @@ function BlogArticle() {
             {post.readingTime ? (
               <>
                 <span aria-hidden>·</span>
-                <span>约 {post.readingTime}</span>
+                <span>
+                  {m.page_slug_about()} {post.readingTime}
+                </span>
               </>
             ) : null}
           </div>
         </div>
-        <h1 className='font-heading text-3xl font-semibold tracking-tight sm:text-4xl'>
+        <h1
+          className='font-heading text-3xl font-semibold tracking-tight sm:text-4xl'
+          lang={LANGUAGE_TAG[post.locale]}
+        >
           {post.title}
         </h1>
-        <p className='text-muted-foreground text-base leading-relaxed sm:text-lg'>
+        <p
+          className='text-muted-foreground text-base leading-relaxed sm:text-lg'
+          lang={LANGUAGE_TAG[post.locale]}
+        >
           {post.description}
         </p>
       </header>

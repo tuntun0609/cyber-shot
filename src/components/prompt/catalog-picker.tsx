@@ -11,14 +11,31 @@ import { SearchInput } from '@/components/ui/search-input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { GenderFilter } from '@/lib/catalog/search'
 import { isGenderFilter, matchesQueryWords } from '@/lib/catalog/search'
+import { itemName, searchAliases } from '@/lib/catalog/translations'
 import type { Category, ItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 const GENDER_OPTIONS: { label: string; value: GenderFilter }[] = [
-  { label: '全部', value: 'all' },
-  { label: '女', value: 'female' },
-  { label: '男', value: 'male' },
+  {
+    get label() {
+      return m.catalog_browser_all()
+    },
+    value: 'all',
+  },
+  {
+    get label() {
+      return m.catalog_browser_women()
+    },
+    value: 'female',
+  },
+  {
+    get label() {
+      return m.catalog_browser_men()
+    },
+    value: 'male',
+  },
 ]
 
 function PickerItem({
@@ -52,7 +69,7 @@ function PickerItem({
             src={item.thumbSrc}
           />
         </span>
-        <span className='line-clamp-2 px-0.5 text-xs'>{item.name}</span>
+        <span className='line-clamp-2 px-0.5 text-xs'>{itemName(item)}</span>
       </button>
     </li>
   )
@@ -84,7 +101,7 @@ export function CatalogPicker({
           (gender === 'all' ||
             item.gender === gender ||
             item.gender === 'any') &&
-          matchesQueryWords(query, [item.name, ...item.tags])
+          matchesQueryWords(query, [...searchAliases(item), ...item.tags])
       ),
     [gender, items, query]
   )
@@ -106,21 +123,27 @@ export function CatalogPicker({
     <Dialog onOpenChange={handleOpenChange} open>
       <DialogContent className='flex max-h-[85svh] flex-col sm:max-w-3xl'>
         <DialogHeader>
-          <DialogTitle>从{label}库选择</DialogTitle>
+          <DialogTitle>
+            {m.catalog_picker_choose_from_the()}
+            {label}
+            {m.catalog_picker_library()}
+          </DialogTitle>
           <DialogDescription>
-            选中后会把该素材的提示词带入「{label}」一块。
+            {m.catalog_picker_the_selected_prompt_is_inserted_into_the()}
+            {label}
+            {m.catalog_picker_section()}
           </DialogDescription>
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
           <SearchInput
-            aria-label={`搜索${label}`}
+            aria-label={m.catalog_picker_search({ v0: String(label) })}
             className='max-w-xs'
             onSearch={setQuery}
-            placeholder='按名称或标签搜索'
+            placeholder={m.catalog_picker_search_by_name_or_tag()}
             value={query}
           />
           <ToggleGroup
-            aria-label='性别'
+            aria-label={m.catalog_browser_gender_51()}
             onValueChange={handleGender}
             size='sm'
             spacing={1}
@@ -152,7 +175,8 @@ export function CatalogPicker({
             </ul>
           ) : (
             <p className='text-muted-foreground py-10 text-center'>
-              没有符合条件的{label}。
+              {m.catalog_picker_no_matches()}
+              {label}。
             </p>
           )}
         </div>

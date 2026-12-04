@@ -3,6 +3,7 @@ import { getDb } from '../../db/client'
 import type { CatalogRow } from '../../db/schema'
 import { catalogItems } from '../../db/schema'
 import { getEnv } from '../env'
+import { readItemTranslations } from './translations.server'
 import type { Category, ItemView } from './view'
 import { CATEGORY_ORDER } from './view'
 
@@ -66,10 +67,10 @@ export function toView(item: CatalogItem): ItemView {
 
 export async function getAllViews(): Promise<ItemView[]> {
   const db = await getDb()
-  const rows = await db
-    .select()
-    .from(catalogItems)
-    .orderBy(asc(catalogItems.id))
+  const [dictionary, rows] = await Promise.all([
+    readItemTranslations(db),
+    db.select().from(catalogItems).orderBy(asc(catalogItems.id)),
+  ])
   const order = new Map(
     CATEGORY_ORDER.map((category, index) => [category, index])
   )
@@ -81,5 +82,5 @@ export async function getAllViews(): Promise<ItemView[]> {
         (order.get(a.row.category) ?? 0) - (order.get(b.row.category) ?? 0) ||
         a.index - b.index
     )
-    .map(({ row }) => toView(row))
+    .map(({ row }) => ({ ...toView(row), ...dictionary(row.id) }))
 }

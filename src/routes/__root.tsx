@@ -1,4 +1,4 @@
-import { zhCN } from '@clerk/localizations'
+import { enUS, jaJP, zhCN } from '@clerk/localizations'
 import { ClerkProvider } from '@clerk/tanstack-react-start'
 import { shadcn } from '@clerk/ui/themes'
 import {
@@ -14,7 +14,11 @@ import { GoogleAnalytics } from '@/components/site/google-analytics'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { getEnv } from '@/lib/env'
+import { LANGUAGE_TAG, localizedPath } from '@/lib/i18n/routing'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { SITE_NAME } from '@/lib/site'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 import '@/styles/globals.css'
 
 const loadMeasurementId = createServerFn().handler(
@@ -39,18 +43,25 @@ export const Route = createRootRoute({
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
       { title: SITE_NAME },
       {
-        content: '人物写真素材库：发型与姿势，附中英文提示词与参考图。',
+        content: m.page__root_portrait_hairstyles_and_poses_with_referen(),
         name: 'description',
       },
       { content: 'website', property: 'og:type' },
       { content: SITE_NAME, property: 'og:site_name' },
-      { content: `${SITE_NAME} · 人物写真素材库`, property: 'og:title' },
       {
-        content:
-          '发型与姿势素材，每条都带中英文提示词与参考图，浏览、复制、下载。',
+        content: m.page__root_portrait_resource_library({
+          v0: String(SITE_NAME),
+        }),
+        property: 'og:title',
+      },
+      {
+        content: m.page__root_browse_hairstyles_and_poses_copy_chinese_a(),
         property: 'og:description',
       },
-      { content: 'zh_CN', property: 'og:locale' },
+      {
+        content: { zh: 'zh_CN', ja: 'ja_JP', en: 'en_US' }[getLocale()],
+        property: 'og:locale',
+      },
       { content: 'summary', name: 'twitter:card' },
     ],
     links: [
@@ -72,6 +83,7 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
+  const locale = useLocale()
   const measurementId = Route.useLoaderData()
   return (
     <ThemeProvider
@@ -90,9 +102,9 @@ function RootLayout() {
           },
           theme: shadcn,
         }}
-        localization={zhCN}
-        signInFallbackRedirectUrl='/admin'
-        signInUrl='/sign-in'
+        localization={{ zh: zhCN, ja: jaJP, en: enUS }[locale]}
+        signInFallbackRedirectUrl={localizedPath('/', locale)}
+        signInUrl={localizedPath('/sign-in', locale)}
       >
         {measurementId ? (
           <GoogleAnalytics measurementId={measurementId}>
@@ -110,9 +122,11 @@ function RootLayout() {
 function NotFoundPage() {
   return (
     <main className='mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6'>
-      <h1 className='text-2xl font-semibold'>找不到这个页面</h1>
+      <h1 className='text-2xl font-semibold'>
+        {m.page__root_page_not_found()}
+      </h1>
       <Link className='w-fit underline' to='/'>
-        返回首页
+        {m.route_error_back_to_home()}
       </Link>
     </main>
   )
@@ -120,7 +134,7 @@ function NotFoundPage() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang='zh-CN' suppressHydrationWarning>
+    <html lang={LANGUAGE_TAG[useLocale()]} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

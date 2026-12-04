@@ -20,6 +20,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import type { CaseView } from '@/lib/catalog/view'
+import * as m from '@/paraglide/messages'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
 
@@ -38,7 +39,7 @@ function CasePromptBar({ prompt }: { prompt: string }) {
       <Popover>
         <PopoverTrigger render={<Button size='lg' variant='secondary' />}>
           <TextAlignStartIcon aria-hidden='true' className='hidden sm:block' />
-          提示词
+          {m.case_gallery_prompt()}
           <ChevronUpIcon
             aria-hidden='true'
             className='size-3.5 transition-transform group-aria-expanded/button:rotate-180'
@@ -46,19 +47,21 @@ function CasePromptBar({ prompt }: { prompt: string }) {
         </PopoverTrigger>
         <PopoverContent
           align='start'
-          aria-label='完整提示词'
+          aria-label={m.case_gallery_full_prompt()}
           className='max-h-[min(24rem,50svh,var(--available-height))] w-[min(24rem,calc(100vw-3rem))] max-w-(--available-width) space-y-2 overflow-y-auto overscroll-contain'
           side='top'
           sideOffset={10}
         >
-          <h3 className='text-sm font-semibold'>完整提示词</h3>
+          <h3 className='text-sm font-semibold'>
+            {m.case_gallery_full_prompt()}
+          </h3>
           <p className='leading-relaxed wrap-anywhere whitespace-pre-wrap select-text'>
             {prompt}
           </p>
         </PopoverContent>
       </Popover>
       <CopyButton
-        label='复制完整提示词'
+        label={m.case_gallery_copy_full_prompt()}
         size='lg'
         text={prompt}
         variant='default'
@@ -86,7 +89,7 @@ function CasePreview({ entry, label }: CasePreviewProps) {
           </DialogTitle>
         </div>
         <DialogClose
-          aria-label='关闭成图预览'
+          aria-label={m.case_gallery_close_image_preview()}
           render={<Button size='icon' variant='secondary' />}
         >
           <XIcon aria-hidden='true' />
@@ -129,10 +132,10 @@ export function CaseGallery({
         style={{ display: 'grid' }}
       >
         {cases.map((entry, index) => {
-          const label = `${name} · ${entry.isFeatured ? '精选成图' : '成图'} ${index + 1}`
+          const label = `${name} · ${entry.isFeatured ? m.case_gallery_featured_result() : m.case_gallery_result()} ${index + 1}`
           return (
             <DialogTrigger
-              aria-label={`查看大图：${label}`}
+              aria-label={m.case_gallery_enlarge({ v0: String(label) })}
               className='bg-muted ring-foreground/8 relative block w-full min-w-0 cursor-zoom-in overflow-hidden rounded-2xl ring-1'
               id={`case-preview-${entry.id}`}
               key={entry.id}
@@ -146,7 +149,7 @@ export function CaseGallery({
               />
               {entry.isFeatured ? (
                 <Badge aria-hidden='true' className='absolute top-2 left-2'>
-                  精选
+                  {m.case_gallery_featured()}
                 </Badge>
               ) : null}
               <span
@@ -163,11 +166,14 @@ export function CaseGallery({
   )
 
   return (
-    <section aria-label='成图案例' className='grid gap-4 border-t pt-6'>
+    <section
+      aria-label={m.case_gallery_gallery()}
+      className='grid gap-4 border-t pt-6'
+    >
       <header className='flex items-baseline gap-3'>
-        <h2 className='text-xl font-semibold'>成图案例</h2>
+        <h2 className='text-xl font-semibold'>{m.case_gallery_gallery()}</h2>
         <span className='text-muted-foreground text-sm tabular-nums'>
-          {cases.length} 张
+          {cases.length} {m.case_gallery_images()}
         </span>
       </header>
       <Dialog<CasePreviewProps>>

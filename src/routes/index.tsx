@@ -2,39 +2,41 @@ import { SignOutButton } from '@clerk/tanstack-react-start'
 import { createFileRoute } from '@tanstack/react-router'
 import { HomePage } from '@/components/site/home-page'
 import { Button } from '@/components/ui/button'
-import { canonicalLink, canonicalUrl } from '@/lib/canonical'
+import { canonicalLinks, canonicalUrl } from '@/lib/canonical'
 import { loadHome } from '@/lib/catalog/home.functions'
 import { SITE_NAME } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
-const HOME_TITLE = `${SITE_NAME}｜人物写真发型与姿势参考图 中英文提示词库`
+const HOME_TITLE = () => m.index_({ v0: String(SITE_NAME) })
 const SHARE_IMAGE = canonicalUrl('studio-notes.png')
-const SHARE_IMAGE_ALT =
-  'Cyber Shot「开拍之前」：偏分外翻短发三视图、侧倾双手比心站姿线稿，以及模特采用同款发型和姿势的黑白写真。'
+const SHARE_IMAGE_ALT = () =>
+  m.index_cyber_shot_three_views_of_a_side_parted_fl()
 
 export const Route = createFileRoute('/')({
   component: Home,
   head: () => ({
-    links: [canonicalLink()],
+    links: canonicalLinks(),
     meta: [
-      { title: HOME_TITLE },
+      { title: HOME_TITLE() },
       {
-        content: `${SITE_NAME}, 人物写真, 发型参考图, 发型三视图, 姿势参考图, 中英文提示词库`,
+        content: m.index_portraits_hairstyle_references_three_view_({
+          v0: String(SITE_NAME),
+        }),
         name: 'keywords',
       },
-      { content: HOME_TITLE, property: 'og:title' },
+      { content: HOME_TITLE(), property: 'og:title' },
       {
-        content:
-          '找发型，看三视图；选姿势，看动作线稿。每款素材都附中英文提示词，可直接复制，参考原图也可下载。',
+        content: m.index_explore_hair_from_three_angles_and_poses_i(),
         property: 'og:description',
       },
       { content: SHARE_IMAGE, property: 'og:image' },
       { content: 'image/png', property: 'og:image:type' },
       { content: '1200', property: 'og:image:width' },
       { content: '630', property: 'og:image:height' },
-      { content: SHARE_IMAGE_ALT, property: 'og:image:alt' },
+      { content: SHARE_IMAGE_ALT(), property: 'og:image:alt' },
       { content: 'summary_large_image', name: 'twitter:card' },
       { content: SHARE_IMAGE, name: 'twitter:image' },
-      { content: SHARE_IMAGE_ALT, name: 'twitter:image:alt' },
+      { content: SHARE_IMAGE_ALT(), name: 'twitter:image:alt' },
     ],
   }),
   loader: () => loadHome(),
@@ -55,10 +57,10 @@ function Home() {
           className='bg-muted flex flex-wrap items-center justify-center gap-3 px-4 py-3 text-sm'
           role='alert'
         >
-          <p>当前账号没有后台访问权限。</p>
+          <p>{m.index_this_account_does_not_have_admin_access()}</p>
           <SignOutButton redirectUrl='/sign-in'>
             <Button size='sm' variant='outline'>
-              切换账号
+              {m.index_switch_account()}
             </Button>
           </SignOutButton>
         </div>

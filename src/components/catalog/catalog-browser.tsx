@@ -54,6 +54,14 @@ import {
   readFilters,
   writeFilters,
 } from '@/lib/catalog/search'
+import type { CatalogTag } from '@/lib/catalog/translations'
+import {
+  contentLanguage,
+  itemName,
+  searchAliases,
+  tagName,
+  translated,
+} from '@/lib/catalog/translations'
 import type {
   BrowseCategory,
   BrowseItemView,
@@ -64,7 +72,10 @@ import {
   GENDER_LABELS,
   itemImageAlt,
 } from '@/lib/catalog/view'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 import { CopyButton } from './copy-button'
 import { HairLengthIcon } from './hair-length-icon'
 import { ItemImage } from './item-image'
@@ -75,13 +86,21 @@ const CATEGORY_PATHS = {
 } as const satisfies Record<BrowseCategory, string>
 
 const BROWSER_TITLES: Record<BrowseCategory, string> = {
-  hair: '发型库',
-  pose: '姿势库',
+  get hair() {
+    return m.blog_tools_hair_library()
+  },
+  get pose() {
+    return m.blog_tools_pose_library()
+  },
 }
 
 const VIEW_LABELS: Record<CatalogView, string> = {
-  flat: '平铺',
-  grouped: '按长度分组',
+  get flat() {
+    return m.catalog_browser_grid()
+  },
+  get grouped() {
+    return m.catalog_browser_group_by_length()
+  },
 }
 
 const MODAL_PATH_PATTERN = /^\/catalog-modal\/[^/]+\/\d+\/?$/u
@@ -106,7 +125,7 @@ function matchesGender(item: ItemView, gender: GenderFilter) {
 function matchesQuery(item: ItemView, query: string) {
   return matchesQueryWords(query, [
     String(item.id),
-    item.name,
+    ...searchAliases(item),
     item.promptZh,
     item.promptEn,
     ...item.tags,
@@ -115,11 +134,13 @@ function matchesQuery(item: ItemView, query: string) {
 
 function TagToggle({
   count,
+  label,
   onTag,
   selected,
   value,
 }: {
   count: number
+  label: string
   onTag: (value: string, checked: boolean) => void
   selected: boolean
   value: string
@@ -144,7 +165,7 @@ function TagToggle({
       size='sm'
       variant='outline'
     >
-      <span>{value}</span>
+      <span>{label}</span>
       <span
         className={cn(
           'text-muted-foreground text-[11px] tabular-nums',
@@ -159,12 +180,14 @@ function TagToggle({
 
 function FilterGroup({
   counts,
+  dictionary,
   filters,
   group,
   idPrefix,
   onTag,
 }: {
   counts: Record<string, number>
+  dictionary: Map<string, CatalogTag>
   filters: Filters
   group: FacetGroup
   idPrefix: string
@@ -190,7 +213,7 @@ function FilterGroup({
         {group.label}
         {selectedCount > 0 ? (
           <span className='text-primary text-xs font-normal'>
-            已选 {selectedCount}
+            {m.catalog_browser_selected()} {selectedCount}
           </span>
         ) : null}
         <ChevronDownIcon
@@ -209,6 +232,7 @@ function FilterGroup({
             <TagToggle
               count={counts[value] ?? 0}
               key={value}
+              label={translated(value, dictionary.get(value))}
               onTag={onTag}
               selected={filters.tags.includes(value)}
               value={value}
@@ -222,6 +246,7 @@ function FilterGroup({
 
 function FilterPanel({
   category,
+  dictionary,
   facetCounts,
   filters,
   groups,
@@ -229,6 +254,7 @@ function FilterPanel({
   onTag,
 }: {
   category: BrowseCategory
+  dictionary: Map<string, CatalogTag>
   facetCounts: Record<string, Record<string, number>>
   filters: Filters
   groups: FacetGroup[]
@@ -239,12 +265,13 @@ function FilterPanel({
     <div className='grid gap-3'>
       {category === 'hair' ? (
         <p className='text-muted-foreground px-1 text-xs leading-relaxed'>
-          同组多选为“或”，不同组为“且”
+          {m.catalog_browser_within_a_group_any_tag_matches_across_grou()}
         </p>
       ) : null}
       {groups.map((group) => (
         <FilterGroup
           counts={facetCounts[group.key] ?? {}}
+          dictionary={dictionary}
           filters={filters}
           group={group}
           idPrefix={idPrefix}
@@ -267,7 +294,7 @@ function ActiveFilter({
     <Badge className='h-7 gap-1 pr-1 pl-2.5 text-xs' variant='outline'>
       {label}
       <Button
-        aria-label={`移除 ${label}`}
+        aria-label={m.catalog_browser_remove({ v0: String(label) })}
         className='rounded-full'
         onClick={onRemove}
         size='icon-xs'
@@ -290,10 +317,16 @@ function ItemCard({
   const previewAspectRatio =
     item.category === 'pose' ? (item.thumbAspectRatio ?? 3 / 4) : 4 / 5
   const thumbAspectRatio = item.thumbAspectRatio ?? previewAspectRatio
-  const keyLine =
+  const keyTags =
     item.category === 'hair'
-      ? hairKeyLine(item.tags)
-      : item.tags.slice(0, 3).join(' · ')
+      ? hairKeyLine(item.tags).split(' · ')
+      : item.tags.slice(0, 3)
+  const keyLine = keyTags
+    .map((zh) => {
+      const entry = item.tagEntries?.find((tag) => tag.zh === zh)
+      return entry ? tagName(entry) : zh
+    })
+    .join(' · ')
 
   return (
     <li className='min-w-0'>
@@ -343,27 +376,31 @@ function ItemCard({
               className='absolute top-2 left-2 rounded-md bg-white/90 px-1.5 text-[11px] text-black shadow-sm'
               variant='secondary'
             >
-              男
+              {m.catalog_browser_men()}
             </Badge>
           ) : null}
           <CopyButton
             className='can-hover:hidden absolute top-2 right-2 shadow-sm'
-            label='复制'
+            label={
+              getLocale() === 'zh'
+                ? m.catalog_browser_copy_chinese()
+                : m.catalog_browser_copy_english()
+            }
             size='sm'
-            text={item.promptZh}
+            text={getLocale() === 'zh' ? item.promptZh : item.promptEn}
             variant='secondary'
           />
           <div className='can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100 pointer-events-none absolute inset-x-0 bottom-0 flex gap-2 bg-linear-to-t from-black/55 to-transparent p-2 pt-8 opacity-0 transition-opacity'>
             <CopyButton
               className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
-              label='复制中文'
+              label={m.catalog_browser_copy_chinese()}
               size='xs'
               text={item.promptZh}
               variant='secondary'
             />
             <CopyButton
               className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
-              label='复制 EN'
+              label={m.catalog_browser_copy_english()}
               size='xs'
               text={item.promptEn}
               variant='secondary'
@@ -373,16 +410,22 @@ function ItemCard({
         <div className='flex flex-1 flex-col gap-1 p-3'>
           <Link
             className='can-hover:hover:text-primary min-w-0 truncate text-sm font-medium transition-colors'
+            lang={contentLanguage(item.names)}
+            title={
+              getLocale() !== 'zh' && contentLanguage(item.names) === 'zh-CN'
+                ? m.original()
+                : undefined
+            }
             {...detailLink}
           >
-            {item.name}
+            {itemName(item)}
           </Link>
           <div className='text-muted-foreground flex items-center justify-between gap-2 text-xs'>
             <p className='min-w-0 truncate'>{keyLine || ' '}</p>
             <span className='inline-flex shrink-0 items-center gap-1 tabular-nums'>
               <HeartIcon aria-hidden className='size-3' />
               {item.likeCount}
-              <span className='sr-only'>人喜欢</span>
+              <span className='sr-only'>{m.catalog_browser_likes()}</span>
             </span>
           </div>
         </div>
@@ -469,15 +512,19 @@ function ResultsContent({
     return (
       <div className='grid place-items-center gap-3 rounded-2xl border border-dashed px-6 py-20 text-center'>
         <SearchXIcon className='text-muted-foreground size-8' />
-        <p className='font-medium'>没有符合条件的素材</p>
+        <p className='font-medium'>
+          {m.catalog_browser_no_matching_resources()}
+        </p>
         <p className='text-muted-foreground max-w-sm text-sm'>
           {hasFilters
-            ? '当前的搜索词、性别或标签组合太窄了，放宽条件试试。'
-            : '这个类别暂时还没有素材。'}
+            ? m.catalog_browser_try_a_broader_search_or_remove_a_gender_or()
+            : m.catalog_browser_no_resources_in_this_category_yet()}
         </p>
         {activeConditions.length > 0 ? (
           <div className='flex flex-wrap items-center justify-center gap-2'>
-            <span className='text-muted-foreground text-xs'>试试去掉：</span>
+            <span className='text-muted-foreground text-xs'>
+              {m.catalog_browser_try_removing()}
+            </span>
             {activeConditions.slice(-2).map((condition) => (
               <ActiveFilter
                 key={condition.key}
@@ -489,7 +536,7 @@ function ResultsContent({
         ) : null}
         {hasFilters ? (
           <Button className='mt-2' onClick={clearAll} size='lg'>
-            清除筛选
+            {m.catalog_browser_clear_filters()}
           </Button>
         ) : null}
       </div>
@@ -504,7 +551,7 @@ function ResultsContent({
             <h2 className='flex items-baseline gap-2 text-sm font-semibold'>
               {section.label}
               <span className='text-muted-foreground text-xs font-normal'>
-                {section.items.length} 款
+                {section.items.length} {m.catalog_browser_items()}
               </span>
             </h2>
             <ItemsGrid items={section.items} search={search} />
@@ -526,7 +573,29 @@ export function CatalogBrowser({
 }) {
   const search = useSearch({ from: '/_catalog' })
   const navigate = useNavigate()
-  const filters = readFilters(search)
+  const locale = useLocale()
+  const dictionary = useMemo(
+    () =>
+      new Map(
+        items.flatMap((item) =>
+          (item.tagEntries ?? []).map((tag) => [tag.zh, tag] as const)
+        )
+      ),
+    [items]
+  )
+  const byId = useMemo(
+    () =>
+      new Map([...dictionary.values()].map((tag) => [`id:${tag.id}`, tag.zh])),
+    [dictionary]
+  )
+  const decode = useCallback(
+    (input: CatalogSearch) => {
+      const state = readFilters(input)
+      return { ...state, tags: state.tags.map((tag) => byId.get(tag) ?? tag) }
+    },
+    [byId]
+  )
+  const filters = decode(search)
   const { gender, query, tags, view } = filters
   const isHair = category === 'hair'
 
@@ -535,10 +604,19 @@ export function CatalogBrowser({
       navigate({
         replace: true,
         resetScroll: false,
-        search: (previous) => writeFilters(patch(readFilters(previous))),
+        search: (previous) => {
+          const next = patch(decode(previous))
+          return writeFilters({
+            ...next,
+            tags: next.tags.map((tag) => {
+              const entry = dictionary.get(tag)
+              return entry ? `id:${entry.id}` : tag
+            }),
+          })
+        },
         to: CATEGORY_PATHS[category],
       }),
-    [category, navigate]
+    [category, decode, dictionary, navigate]
   )
 
   const groupOf = useCallback(
@@ -569,7 +647,13 @@ export function CatalogBrowser({
 
   const filterGroups = useMemo<FacetGroup[]>(() => {
     if (!isHair) {
-      return [{ key: 'tags', label: '标签', tags: categoryTags }]
+      return [
+        {
+          key: 'tags',
+          label: m.catalog_browser_tags({}, { locale }),
+          tags: categoryTags,
+        },
+      ]
     }
     const groups: FacetGroup[] = HAIR_TAG_GROUPS.filter(
       (group) => group.key !== 'length'
@@ -583,10 +667,14 @@ export function CatalogBrowser({
       .filter((group) => group.tags.length > 0)
     const otherTags = categoryTags.filter((tag) => hairGroupOf(tag) === 'other')
     if (otherTags.length > 0) {
-      groups.push({ key: 'other', label: '其他', tags: otherTags })
+      groups.push({
+        key: 'other',
+        label: m.catalog_browser_other({}, { locale }),
+        tags: otherTags,
+      })
     }
     return groups
-  }, [categoryTags, isHair])
+  }, [categoryTags, isHair, locale])
 
   const countGroups = useMemo<FacetGroup[]>(() => {
     if (!isHair) {
@@ -595,7 +683,7 @@ export function CatalogBrowser({
     return [
       {
         key: 'length',
-        label: '长度',
+        label: m.catalog_browser_length(),
         tags: HAIR_LENGTHS.map(({ tag }) => tag),
       },
       ...filterGroups,
@@ -705,20 +793,37 @@ export function CatalogBrowser({
         : [
             {
               key: 'gender',
-              label: `性别：${GENDER_LABELS[gender]}`,
+              label: m.catalog_browser_gender({
+                v0: String(GENDER_LABELS[gender]),
+              }),
               remove: clearGender,
             },
           ]),
       ...tags.map((value) => ({
         key: `tag-${value}`,
-        label: value,
+        label: translated(value, dictionary.get(value), locale),
         remove: () => handleTag(value, false),
       })),
       ...(query
-        ? [{ key: 'query', label: `搜索：“${query}”`, remove: clearQuery }]
+        ? [
+            {
+              key: 'query',
+              label: m.catalog_browser_search({ v0: String(query) }),
+              remove: clearQuery,
+            },
+          ]
         : []),
     ],
-    [clearGender, clearQuery, gender, handleTag, query, tags]
+    [
+      clearGender,
+      clearQuery,
+      dictionary,
+      gender,
+      handleTag,
+      locale,
+      query,
+      tags,
+    ]
   )
 
   const modalItemId = useRouterState({
@@ -778,6 +883,7 @@ export function CatalogBrowser({
 
   const panelProps = {
     category,
+    dictionary,
     facetCounts,
     filters,
     groups: filterGroups,
@@ -785,8 +891,8 @@ export function CatalogBrowser({
   }
   const lengthCounts = facetCounts.length
   const searchPlaceholder = isHair
-    ? '搜索发型名、标签或提示词'
-    : '搜索名称、标签或提示词'
+    ? m.catalog_browser_search_hairstyles_tags_or_prompts()
+    : m.catalog_browser_search_names_tags_or_prompts()
 
   return (
     <>
@@ -798,18 +904,18 @@ export function CatalogBrowser({
               {BROWSER_TITLES[category]}
             </h1>
             <span className='text-muted-foreground hidden text-sm sm:inline'>
-              共{' '}
+              {m.catalog_browser_total()}{' '}
               <span className='text-foreground tabular-nums'>
                 {categoryLive.length}
               </span>{' '}
-              款
+              {m.catalog_browser_items()}
             </span>
           </div>
 
           <div className='relative order-3 min-w-0 flex-1 basis-full md:order-0 md:max-w-md md:basis-auto'>
             <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2' />
             <SearchInput
-              aria-label='搜索素材'
+              aria-label={m.catalog_browser_search_resources()}
               className='h-10 pr-10 pl-9'
               clearOnEscape
               key={category}
@@ -819,7 +925,7 @@ export function CatalogBrowser({
             />
             {query ? (
               <Button
-                aria-label='清空搜索'
+                aria-label={m.catalog_browser_clear_search()}
                 className='absolute top-1/2 right-1 -translate-y-1/2'
                 onClick={clearQuery}
                 size='icon'
@@ -833,15 +939,21 @@ export function CatalogBrowser({
           <div className='ml-auto flex items-center gap-2'>
             {isHair ? (
               <ToggleGroup
-                aria-label='性别'
+                aria-label={m.catalog_browser_gender_51()}
                 onValueChange={handleGenderSegment}
                 spacing={0}
                 value={[gender]}
                 variant='outline'
               >
-                <ToggleGroupItem value='all'>全部</ToggleGroupItem>
-                <ToggleGroupItem value='female'>女</ToggleGroupItem>
-                <ToggleGroupItem value='male'>男</ToggleGroupItem>
+                <ToggleGroupItem value='all'>
+                  {m.catalog_browser_all()}
+                </ToggleGroupItem>
+                <ToggleGroupItem value='female'>
+                  {m.catalog_browser_women()}
+                </ToggleGroupItem>
+                <ToggleGroupItem value='male'>
+                  {m.catalog_browser_men()}
+                </ToggleGroupItem>
               </ToggleGroup>
             ) : null}
 
@@ -852,16 +964,17 @@ export function CatalogBrowser({
                 }
               >
                 <SlidersHorizontalIcon />
-                筛选
+                {m.catalog_browser_filters()}
                 {activeCount > 0 ? (
                   <Badge className='tabular-nums'>{activeCount}</Badge>
                 ) : null}
               </SheetTrigger>
               <SheetContent className='w-80' side='left'>
                 <SheetHeader>
-                  <SheetTitle>筛选</SheetTitle>
+                  <SheetTitle>{m.catalog_browser_filters()}</SheetTitle>
                   <SheetDescription>
-                    {CATEGORY_LABELS[category]} · 显示 {visible.length} 款
+                    {CATEGORY_LABELS[category]} {m.catalog_browser_showing()}{' '}
+                    {visible.length} {m.catalog_browser_items()}
                   </SheetDescription>
                 </SheetHeader>
                 <ScrollArea className='min-h-0 flex-1 px-4'>
@@ -873,7 +986,7 @@ export function CatalogBrowser({
                     onClick={clearAll}
                     variant='outline'
                   >
-                    清除筛选
+                    {m.catalog_browser_clear_filters()}
                   </Button>
                 </SheetFooter>
               </SheetContent>
@@ -888,7 +1001,11 @@ export function CatalogBrowser({
                 count={lengthCounts[tag] ?? 0}
                 height={height}
                 key={tag}
-                label={label}
+                label={
+                  locale === 'zh'
+                    ? label
+                    : translated(tag, dictionary.get(tag), locale)
+                }
                 onTag={handleTag}
                 selected={tags.includes(tag)}
                 tag={tag}
@@ -900,7 +1017,7 @@ export function CatalogBrowser({
 
       <div className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'>
         <aside
-          aria-label='筛选'
+          aria-label={m.catalog_browser_filters()}
           className={cn(
             'bg-sidebar text-sidebar-foreground sticky hidden border-r md:block',
             isHair
@@ -918,11 +1035,11 @@ export function CatalogBrowser({
         <main className='grid content-start gap-4 px-4 py-4 md:px-6 md:py-5'>
           <div className='flex min-h-8 flex-wrap items-center gap-2'>
             <p aria-live='polite' className='text-muted-foreground text-sm'>
-              显示{' '}
+              {m.catalog_browser_showing_56()}{' '}
               <span className='text-foreground font-medium tabular-nums'>
                 {visible.length}
               </span>{' '}
-              款
+              {m.catalog_browser_items()}
             </p>
             {activeConditions.map((condition) => (
               <ActiveFilter
@@ -938,12 +1055,12 @@ export function CatalogBrowser({
                 size='sm'
                 variant='link'
               >
-                清除全部
+                {m.catalog_browser_clear_all()}
               </Button>
             ) : null}
             {isHair ? (
               <ToggleGroup
-                aria-label='结果视图'
+                aria-label={m.catalog_browser_results_view()}
                 className='ml-auto'
                 onValueChange={handleView}
                 spacing={0}

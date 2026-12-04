@@ -3,6 +3,7 @@ import { ArrowRightIcon } from 'lucide-react'
 import { CaseManager } from '@/components/admin/case-manager'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
+import { TranslationFields } from '@/components/admin/translation-fields'
 import { buttonVariants } from '@/components/ui/button'
 import { loadAdminItem, loadAdminItems } from '@/lib/admin/admin.functions'
 import { CATEGORY_LABELS, isBrowseCategory } from '@/lib/catalog/view'
@@ -59,6 +60,12 @@ function EditItemPage() {
         key={`${item.id}-${item.name}`}
         tagSuggestions={tagSuggestions}
       >
+        <TranslationFields
+          id={item.id}
+          kind='item'
+          zh={item.name}
+          {...item.names}
+        />
         {isBrowseCategory(item.category) && (
           <CaseManager
             cases={item.cases}

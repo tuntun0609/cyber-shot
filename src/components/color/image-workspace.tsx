@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { percent } from '@/lib/color/presentation'
 import type { Region } from '@/lib/color/types'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 import { ImageSelection } from './image-selection'
 import type { ColorImageState } from './use-color-image'
 
@@ -125,7 +126,9 @@ export function ImageCanvasPanel({
         image.loadFile(file)
       }
       if ((event.dataTransfer?.files.length ?? 0) > 1) {
-        toast.info('每个位置仅接收一张图片，已读取第一张。')
+        toast.info(
+          m.image_workspace_one_image_per_slot_the_first_image_was_imp()
+        )
       }
     }
     element.addEventListener('dragover', over)
@@ -140,7 +143,7 @@ export function ImageCanvasPanel({
 
   return (
     <section
-      aria-label={`图片 ${label}`}
+      aria-label={m.image_workspace_image({ v0: String(label) })}
       className={cn(
         'bg-card ring-foreground/8 flex h-full min-w-0 flex-col overflow-hidden rounded-2xl ring-1 transition-shadow',
         dragging && 'ring-foreground/40 ring-2'
@@ -156,12 +159,18 @@ export function ImageCanvasPanel({
           )}
           <div className='min-w-0'>
             <h2 className='truncate text-sm font-medium' title={source?.name}>
-              {source?.name ?? `导入图片 ${label}`}
+              {source?.name ??
+                m.image_workspace_import_image({ v0: String(label) })}
             </h2>
             <p className='text-muted-foreground text-xs tabular-nums'>
               {source
-                ? `${source.originalWidth} × ${source.originalHeight} · 分析 ${source.width} × ${source.height}`
-                : 'JPG / PNG / WebP · 最大 20 MB'}
+                ? m.image_workspace_analyzed_at({
+                    v0: String(source.originalWidth),
+                    v1: String(source.originalHeight),
+                    v2: String(source.width),
+                    v3: String(source.height),
+                  })
+                : m.image_workspace_jpg_png_webp_up_to_20_mb()}
             </p>
           </div>
         </div>
@@ -173,16 +182,21 @@ export function ImageCanvasPanel({
               size='xs'
               variant={active ? 'secondary' : 'ghost'}
             >
-              <ClipboardIcon /> {active ? '粘贴目标' : '设为粘贴目标'}
+              <ClipboardIcon />{' '}
+              {active
+                ? m.image_workspace_paste_target()
+                : m.image_workspace_set_as_paste_target()}
             </Button>
           )}
           {!!source && (
             <>
               <Button onClick={chooseFile} size='sm' variant='outline'>
-                替换
+                {m.image_workspace_replace()}
               </Button>
               <Button
-                aria-label={`移除图片 ${label}`}
+                aria-label={m.image_workspace_remove_image({
+                  v0: String(label),
+                })}
                 onClick={clearImage}
                 size='icon-sm'
                 variant='ghost'
@@ -195,7 +209,7 @@ export function ImageCanvasPanel({
       </div>
       <input
         accept='image/jpeg,image/png,image/webp'
-        aria-label={`选择图片 ${label}`}
+        aria-label={m.image_workspace_choose_image({ v0: String(label) })}
         className='sr-only'
         onChange={handleFileChange}
         ref={inputRef}
@@ -221,11 +235,15 @@ export function ImageCanvasPanel({
             <span className='bg-muted text-muted-foreground grid size-10 place-items-center rounded-xl'>
               <ImagePlusIcon className='size-5' />
             </span>
-            <p className='text-sm'>拖入图片，或从剪贴板粘贴</p>
+            <p className='text-sm'>
+              {m.image_workspace_drop_an_image_or_paste_from_clipboard()}
+            </p>
             <Button onClick={chooseFile} size='sm' variant='outline'>
-              <ImagePlusIcon /> 选择图片 {label}
+              <ImagePlusIcon /> {m.color_tool_choose_image()} {label}
             </Button>
-            <p className='text-muted-foreground text-xs'>图片仅在本机处理</p>
+            <p className='text-muted-foreground text-xs'>
+              {m.image_workspace_images_stay_on_your_device()}
+            </p>
           </div>
         )}
       </div>
@@ -237,20 +255,20 @@ export function ImageCanvasPanel({
                 active={activeScope === 'full'}
                 onClick={showFull}
               >
-                全图
+                {m.image_workspace_full_image()}
               </SmallSegmentButton>
               <SmallSegmentButton
                 active={activeScope === 'region'}
                 disabled={!region}
                 onClick={showRegion}
               >
-                选区
+                {m.image_workspace_selection()}
               </SmallSegmentButton>
             </div>
             {region ? (
               <>
                 <Button
-                  aria-label='清除选区'
+                  aria-label={m.image_workspace_clear_selection()}
                   onClick={clearRegion}
                   size='icon-xs'
                   variant='ghost'
@@ -264,7 +282,9 @@ export function ImageCanvasPanel({
               </>
             ) : (
               <p className='text-muted-foreground/75 text-xs'>
-                {portrait ? '拖动框选皮肤、服装或背景' : '拖动图片框选局部'}
+                {portrait
+                  ? m.image_workspace_drag_to_select_skin_clothing_or_background()
+                  : m.image_workspace_drag_to_select_a_region()}
               </p>
             )}
           </div>
@@ -273,10 +293,10 @@ export function ImageCanvasPanel({
               active={viewMode === 'original'}
               onClick={showOriginal}
             >
-              原图
+              {m.item_detail_original()}
             </SmallSegmentButton>
             <SmallSegmentButton active={viewMode === 'gray'} onClick={showGray}>
-              感知黑白
+              {m.image_workspace_perceptual_grayscale()}
             </SmallSegmentButton>
           </div>
         </div>

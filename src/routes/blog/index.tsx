@@ -4,18 +4,25 @@ import { BlogCover } from '@/components/blog/blog-cover'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import type { BlogPost } from '@/lib/blog'
-import { blogCategories, blogPosts, validateBlogSearch } from '@/lib/blog'
-import { canonicalLink } from '@/lib/canonical'
+import {
+  blogCategories,
+  blogCategory,
+  localizedPosts,
+  validateBlogSearch,
+} from '@/lib/blog'
+import { canonicalLinks } from '@/lib/canonical'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { pageMeta } from '@/lib/site'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
-const description = '关于人物写真、姿势参考与色彩的创作笔记。'
+const description = () => m.index_studio_notes_on_portraits_pose_references_()
 
 export const Route = createFileRoute('/blog/')({
   component: BlogIndex,
   head: () => ({
-    links: [canonicalLink('blog')],
-    meta: pageMeta('博客', description),
+    links: canonicalLinks('blog'),
+    meta: pageMeta(m.site_navigation_blog(), description()),
   }),
   validateSearch: validateBlogSearch,
 })
@@ -41,7 +48,9 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
         <div className='space-y-3'>
           <div className='text-muted-foreground flex flex-wrap items-center gap-2 text-xs'>
             <span className='leading-5 font-medium'>
-              {post.category ? `精选 · ${post.category}` : '精选'}
+              {post.category
+                ? m.index_featured({ v0: blogCategory(post.category) })
+                : m.case_gallery_featured()}
             </span>
             {post.readingTime ? <span>{post.readingTime}</span> : null}
           </div>
@@ -65,7 +74,7 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
               'border-border text-foreground can-hover:group-hover:underline group-focus-visible:underline'
             )}
           >
-            阅读全文
+            {m.index_read_article()}
             <ArrowRightIcon
               aria-hidden
               className='transition-transform group-hover:translate-x-0.5'
@@ -96,7 +105,7 @@ function PostGridCard({ post }: { post: BlogPost }) {
       <div className='flex flex-1 flex-col gap-2 px-1 pb-1'>
         <div className='text-muted-foreground flex flex-wrap items-center gap-2 text-xs'>
           {post.category ? (
-            <Badge variant='outline'>{post.category}</Badge>
+            <Badge variant='outline'>{blogCategory(post.category)}</Badge>
           ) : null}
           <time className='tabular-nums' dateTime={post.date}>
             {post.date}
@@ -120,6 +129,8 @@ function PostGridCard({ post }: { post: BlogPost }) {
 }
 
 function BlogIndex() {
+  useLocale()
+  const blogPosts = localizedPosts()
   const { category } = Route.useSearch()
   const filteredPosts = category
     ? blogPosts.filter((post) => post.category === category)
@@ -132,17 +143,20 @@ function BlogIndex() {
       <header className='flex flex-col gap-6 md:flex-row md:items-end md:justify-between'>
         <div className='space-y-2.5'>
           <p className='text-muted-foreground text-xs tracking-widest'>
-            创作笔记
+            {m.blog_cover_studio_notes()}
           </p>
           <h1 className='font-heading text-3xl font-semibold tracking-tight sm:text-4xl'>
-            博客
+            {m.site_navigation_blog()}
           </h1>
           <p className='text-muted-foreground max-w-xl text-sm sm:text-base'>
-            {description}
+            {description()}
           </p>
         </div>
 
-        <nav aria-label='文章分类' className='flex flex-wrap gap-2'>
+        <nav
+          aria-label={m.index_article_categories()}
+          className='flex flex-wrap gap-2'
+        >
           <Link
             aria-current={category ? undefined : 'page'}
             className={buttonVariants({
@@ -152,7 +166,7 @@ function BlogIndex() {
             search={{}}
             to='/blog'
           >
-            全部
+            {m.catalog_browser_all()}
           </Link>
           {blogCategories.map((item) => {
             const active = category === item
@@ -167,7 +181,7 @@ function BlogIndex() {
                 search={{ category: item }}
                 to='/blog'
               >
-                {item}
+                {blogCategory(item)}
               </Link>
             )
           })}
@@ -176,16 +190,19 @@ function BlogIndex() {
 
       {filteredPosts.length === 0 ? (
         <div className='bg-card ring-foreground/8 flex flex-col items-center gap-4 rounded-3xl px-6 py-14 text-center ring-1'>
-          <p className='font-medium'>「{category}」分类暂时还没有文章</p>
+          <p className='font-medium'>
+            「{category}
+            {m.index_has_no_articles_yet()}
+          </p>
           <p className='text-muted-foreground text-sm'>
-            后续会陆续补充这一主题的创作笔记，可以先看看其他文章。
+            {m.index_more_notes_on_this_topic_are_coming_explor()}
           </p>
           <Link
             className={buttonVariants({ size: 'sm', variant: 'outline' })}
             search={{}}
             to='/blog'
           >
-            查看全部文章
+            {m.index_view_all_articles()}
           </Link>
         </div>
       ) : (

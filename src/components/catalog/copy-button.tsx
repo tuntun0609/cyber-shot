@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { buttonVariants } from '@/components/ui/button'
 import { Button } from '@/components/ui/button'
+import * as m from '@/paraglide/messages'
 
 export function useCopy() {
   const [copied, setCopied] = useState(false)
@@ -19,10 +20,10 @@ export function useCopy() {
       setCopied(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setCopied(false), 1500)
-      toast.success('已复制到剪贴板')
+      toast.success(m.copy_button_copied_to_clipboard())
     } catch {
       // 剪贴板不可用时用户仍可手动选中文字复制
-      toast.error('复制失败，请手动选中文字复制')
+      toast.error(m.copy_button_copy_failed_select_the_text_and_copy_it_ma())
     }
   }, [])
 
@@ -31,7 +32,7 @@ export function useCopy() {
 
 export function CopyButton({
   className,
-  copiedLabel = '已复制',
+  copiedLabel = m.copy_button_copied(),
   label,
   size,
   text,

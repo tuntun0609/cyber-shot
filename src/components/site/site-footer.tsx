@@ -1,41 +1,49 @@
 import { Link } from '@tanstack/react-router'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { SITE_NAME } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 export function SiteFooter() {
+  useLocale()
   return (
     <footer className='border-t'>
       <div className='text-muted-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm sm:px-6'>
-        <span>{SITE_NAME} · 人物写真素材库</span>
-        <nav aria-label='页脚导航' className='flex gap-4'>
+        <span>
+          {SITE_NAME} {m.site_footer_portrait_resource_library()}
+        </span>
+        <nav
+          aria-label={m.site_footer_footer_navigation()}
+          className='flex gap-4'
+        >
           <Link
             className='can-hover:hover:text-foreground transition-colors'
             to='/hair'
           >
-            发型库
+            {m.blog_tools_hair_library()}
           </Link>
           <Link
             className='can-hover:hover:text-foreground transition-colors'
             to='/pose'
           >
-            姿势库
+            {m.blog_tools_pose_library()}
           </Link>
           <Link
             className='can-hover:hover:text-foreground transition-colors'
             to='/tools/color'
           >
-            色彩分析
+            {m.color_tool_color_analysis()}
           </Link>
           <Link
             className='can-hover:hover:text-foreground transition-colors'
             to='/tools/prompt'
           >
-            提示词构建
+            {m.prompt_tool_prompt_builder()}
           </Link>
           <Link
             className='can-hover:hover:text-foreground transition-colors'
             to='/privacy'
           >
-            隐私政策
+            {m.site_footer_privacy_policy()}
           </Link>
         </nav>
       </div>

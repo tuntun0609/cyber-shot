@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useLocale } from '@/lib/i18n/use-locale'
 import type {
   LensColumn,
   LensDimension,
@@ -33,6 +34,7 @@ import {
 } from '@/lib/lens/dimensions'
 import type { LensImages } from '@/lib/lens/lens.functions'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 type Slot = 'a' | 'b'
 type LensMode = 'compare' | 'single'
@@ -49,8 +51,18 @@ const PREVIEW_RATIO = 3 / 4
 const LEVEL_STEPS = [1, 2, 3, 4, 5] as const
 const SLOT_LABELS: Record<Slot, string> = { a: 'A', b: 'B' }
 const MODE_OPTIONS: { label: string; value: LensMode }[] = [
-  { label: '单图', value: 'single' },
-  { label: '双图对比', value: 'compare' },
+  {
+    get label() {
+      return m.color_tool_single()
+    },
+    value: 'single',
+  },
+  {
+    get label() {
+      return m.lens_tool_side_by_side_comparison()
+    },
+    value: 'compare',
+  },
 ]
 const SELECTED_CHIP =
   'aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary'
@@ -108,7 +120,7 @@ function SpecValue({
 function LensPrompts({ option }: { option: LensOption }) {
   const prompts = [
     { label: '中文', lang: 'zh-CN', text: option.promptZh },
-    { label: '英文', lang: 'en', text: option.promptEn },
+    { label: m.lens_tool_english(), lang: 'en', text: option.promptEn },
   ]
   return (
     <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2'>
@@ -119,9 +131,14 @@ function LensPrompts({ option }: { option: LensOption }) {
         >
           <div className='flex flex-wrap items-center justify-between gap-1'>
             <h3 className='text-muted-foreground text-xs font-medium'>
-              {label}提示词
+              {label}
+              {m.case_gallery_prompt()}
             </h3>
-            <CopyButton label={`复制${label}`} size='xs' text={text} />
+            <CopyButton
+              label={m.item_detail_copy({ v0: String(label) })}
+              size='xs'
+              text={text}
+            />
           </div>
           <p className='text-sm leading-relaxed break-words' lang={lang}>
             {text}
@@ -159,7 +176,10 @@ function ComparePanel({
   )
   const handlePrev = useCallback(() => step(-1), [step])
   const handleNext = useCallback(() => step(1), [step])
-  const alt = `${dimension.label} ${option.label} 效果图`
+  const alt = m.lens_tool_preview({
+    v0: String(dimension.label),
+    v1: String(option.label),
+  })
   const prefix = single ? '' : `${SLOT_LABELS[slot]} `
 
   return (
@@ -174,7 +194,7 @@ function ComparePanel({
         </span>
         <span className='ml-auto flex sm:ml-0'>
           <Button
-            aria-label={`${prefix}上一个取值`}
+            aria-label={m.lens_tool_previous_value({ v0: String(prefix) })}
             disabled={index <= 0}
             onClick={handlePrev}
             size='icon-sm'
@@ -183,7 +203,7 @@ function ComparePanel({
             <ChevronLeftIcon />
           </Button>
           <Button
-            aria-label={`${prefix}下一个取值`}
+            aria-label={m.lens_tool_next_value({ v0: String(prefix) })}
             disabled={index >= dimension.options.length - 1}
             onClick={handleNext}
             size='icon-sm'
@@ -212,7 +232,7 @@ function ComparePanel({
             <span className='text-foreground text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl'>
               {option.label}
             </span>
-            <span className='text-xs'>效果图待补充</span>
+            <span className='text-xs'>{m.lens_tool_preview_coming_soon()}</span>
           </div>
         )}
       </div>
@@ -241,7 +261,10 @@ function OptionDetail({
           {option.label}
         </h2>
         <p className='mt-1.5'>{option.summary}</p>
-        <ul aria-label='画面特征' className='mt-2.5 flex flex-wrap gap-1.5'>
+        <ul
+          aria-label={m.lens_tool_image_characteristics()}
+          className='mt-2.5 flex flex-wrap gap-1.5'
+        >
           {option.traits.map((trait) => (
             <li key={trait}>
               <Badge variant='outline'>{trait}</Badge>
@@ -277,7 +300,9 @@ function InfoBlocks({
   return (
     <div className={cn('grid gap-4', wide && 'sm:grid-cols-2')}>
       <div className='grid content-start gap-2'>
-        <h3 className='text-muted-foreground text-xs font-medium'>固定条件</h3>
+        <h3 className='text-muted-foreground text-xs font-medium'>
+          {m.lens_tool_fixed_conditions()}
+        </h3>
         <ul className='flex flex-wrap gap-1.5'>
           {dimension.baseline.map((item) => (
             <li key={item}>
@@ -287,7 +312,9 @@ function InfoBlocks({
         </ul>
       </div>
       <div className='grid content-start gap-2'>
-        <h3 className='text-muted-foreground text-xs font-medium'>出图要点</h3>
+        <h3 className='text-muted-foreground text-xs font-medium'>
+          {m.lens_tool_prompt_tips()}
+        </h3>
         <ol className='grid gap-2'>
           {dimension.tips.map((tip, index) => (
             <li className='flex gap-2' key={tip}>
@@ -303,7 +330,8 @@ function InfoBlocks({
         className={cn('grid content-start gap-1.5', wide && 'sm:col-span-2')}
       >
         <h3 className='text-muted-foreground text-xs font-medium'>
-          关于{dimension.label}
+          {m.lens_tool_about()}
+          {dimension.label}
         </h3>
         <p className='text-muted-foreground'>{dimension.description}</p>
       </div>
@@ -322,12 +350,12 @@ function DiffCard({
 }) {
   return (
     <div className='grid gap-2'>
-      <h2 className='font-medium'>A / B 对照</h2>
+      <h2 className='font-medium'>{m.lens_tool_a_b_comparison()}</h2>
       <dl className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2.5'>
         <span />
         <SlotMark className='justify-self-start' slot='a' />
         <SlotMark className='justify-self-start' slot='b' />
-        <dt className='text-muted-foreground'>取值</dt>
+        <dt className='text-muted-foreground'>{m.lens_tool_value()}</dt>
         <dd className='font-medium tabular-nums'>{a.label}</dd>
         <dd className='font-medium tabular-nums'>{b.label}</dd>
         {dimension.columns.map((column) => (
@@ -367,8 +395,11 @@ function SlotButton({
     <button
       aria-label={
         single
-          ? `查看 ${option.label}`
-          : `将 ${option.label} 设为 ${SLOT_LABELS[slot]}`
+          ? m.lens_tool_view({ v0: String(option.label) })
+          : m.lens_tool_set_to({
+              v0: String(option.label),
+              v1: String(SLOT_LABELS[slot]),
+            })
       }
       aria-pressed={active}
       className={cn(
@@ -408,23 +439,28 @@ function SpecTable({
     >
       <div className='flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3'>
         <h2 className='font-medium' id='lens-spec-title'>
-          {dimension.label}参数表
+          {dimension.label}
+          {m.lens_tool_parameter_table()}
         </h2>
         <p className='text-muted-foreground text-xs'>
-          {single ? '点击左侧按钮切换取值' : '点击 A / B 将取值放入对比位'}
+          {single
+            ? m.lens_tool_select_a_value_on_the_left()
+            : m.lens_tool_click_a_or_b_to_assign_a_comparison_slot()}
         </p>
       </div>
       <Table>
         <TableHeader>
           <TableRow className='hover:bg-transparent'>
             <TableHead className={cn('pl-4', single ? 'w-14' : 'w-20')}>
-              {single ? '查看' : '对比'}
+              {single ? m.lens_tool_view_209() : m.lens_tool_compare()}
             </TableHead>
-            <TableHead>取值</TableHead>
+            <TableHead>{m.lens_tool_value()}</TableHead>
             {dimension.columns.map((column) => (
               <TableHead key={column.key}>{column.label}</TableHead>
             ))}
-            <TableHead className='pr-4'>画面特征</TableHead>
+            <TableHead className='pr-4'>
+              {m.lens_tool_image_characteristics()}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -486,21 +522,22 @@ export function LensTool({
   onChange: (search: LensSearch) => void
   search: LensSearch
 }) {
+  useLocale()
   const dimension = findDimension(search.d)
   const a = findOption(dimension, search.a)
   const b = findOption(dimension, search.b, dimension.compareId)
   const mode: LensMode = search.m === 'compare' ? 'compare' : 'single'
   const single = mode === 'single'
-  const m = single ? undefined : 'compare'
+  const modeParam = single ? undefined : 'compare'
 
   const handleDimension = useCallback(
     (value: string[]) => {
       const [next] = value
       if (next) {
-        onChange({ d: next, m })
+        onChange({ d: next, m: modeParam })
       }
     },
-    [m, onChange]
+    [modeParam, onChange]
   )
   const handleMode = useCallback(
     (value: string[]) => {
@@ -522,10 +559,10 @@ export function LensTool({
         a: a.id,
         b: single ? search.b : b.id,
         d: dimension.key,
-        m,
+        m: modeParam,
         [slot]: id,
       }),
-    [a.id, b.id, dimension.key, m, onChange, search.b, single]
+    [a.id, b.id, dimension.key, modeParam, onChange, search.b, single]
   )
 
   return (
@@ -535,15 +572,15 @@ export function LensTool({
         <div className='mb-5 flex flex-wrap items-end justify-between gap-3 border-b pb-4'>
           <div>
             <h1 className='text-2xl font-semibold tracking-tight'>
-              镜头参数对比
+              {m.lens_tool_lens_comparison()}
             </h1>
             <p className='text-muted-foreground mt-1 text-sm'>
-              单变量对照：其他条件固定，只改变一个参数，查看画面差异。
+              {m.lens_tool_change_one_parameter_at_a_time_to_see_its_()}
             </p>
           </div>
           <div className='flex flex-wrap items-center gap-2'>
             <ToggleGroup
-              aria-label='参数维度'
+              aria-label={m.lens_tool_parameter()}
               onValueChange={handleDimension}
               spacing={1}
               value={[dimension.key]}
@@ -561,7 +598,7 @@ export function LensTool({
             </ToggleGroup>
             <span aria-hidden className='bg-border mx-1 h-5 w-px' />
             <ToggleGroup
-              aria-label='视图'
+              aria-label={m.lens_tool_view_214()}
               onValueChange={handleMode}
               spacing={1}
               value={[mode]}
@@ -599,7 +636,10 @@ export function LensTool({
           </div>
         ) : (
           <div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
-            <section aria-label='对比视图' className='grid grid-cols-2 gap-3'>
+            <section
+              aria-label={m.lens_tool_comparison_view()}
+              className='grid grid-cols-2 gap-3'
+            >
               <ComparePanel
                 dimension={dimension}
                 onSelect={handleSelect}

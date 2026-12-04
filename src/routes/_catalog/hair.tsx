@@ -1,13 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { canonicalLink } from '@/lib/canonical'
+import { canonicalLinks } from '@/lib/canonical'
 import { pageMeta } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 export const Route = createFileRoute('/_catalog/hair')({
   head: () => ({
-    links: [canonicalLink('hair')],
+    links: canonicalLinks('hair'),
     meta: pageMeta(
-      '发型库',
-      '披发、短发、卷发等发型素材，附中英文提示词与三视图参考图。'
+      m.blog_tools_hair_library(),
+      m.hair_long_short_and_curly_hairstyles_with_chine()
     ),
   }),
 })

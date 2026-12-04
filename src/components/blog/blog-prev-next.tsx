@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import type { BlogPost } from '@/lib/blog'
+import * as m from '@/paraglide/messages'
 
 export function BlogPrevNext({
   newer,
@@ -17,7 +18,7 @@ export function BlogPrevNext({
           to='/blog'
         >
           <ArrowLeftIcon aria-hidden className='size-4' />
-          返回全部博客
+          {m.blog_prev_next_all_articles()}
         </Link>
       </div>
     )
@@ -25,7 +26,7 @@ export function BlogPrevNext({
 
   return (
     <nav
-      aria-label='上下篇文章'
+      aria-label={m.blog_prev_next_article_navigation()}
       className='mt-12 grid gap-4 border-t pt-8 sm:grid-cols-2'
     >
       {older ? (
@@ -36,7 +37,7 @@ export function BlogPrevNext({
         >
           <span className='text-muted-foreground inline-flex items-center gap-1 text-xs'>
             <ArrowLeftIcon aria-hidden className='size-3.5' />
-            上一篇
+            {m.blog_prev_next_previous_article()}
           </span>
           <span className='font-medium group-hover:underline'>
             {older.title}
@@ -44,8 +45,12 @@ export function BlogPrevNext({
         </Link>
       ) : (
         <div className='bg-card/50 ring-foreground/6 flex flex-col gap-1.5 rounded-2xl p-4 ring-1'>
-          <span className='text-muted-foreground text-xs'>上一篇</span>
-          <span className='text-muted-foreground text-sm'>已是最早文章</span>
+          <span className='text-muted-foreground text-xs'>
+            {m.blog_prev_next_previous_article()}
+          </span>
+          <span className='text-muted-foreground text-sm'>
+            {m.blog_prev_next_this_is_the_oldest_article()}
+          </span>
         </div>
       )}
 
@@ -56,7 +61,7 @@ export function BlogPrevNext({
           to='/blog/$slug'
         >
           <span className='text-muted-foreground inline-flex items-center gap-1 text-xs'>
-            下一篇
+            {m.blog_prev_next_next_article()}
             <ArrowRightIcon aria-hidden className='size-3.5' />
           </span>
           <span className='font-medium group-hover:underline'>
@@ -65,8 +70,12 @@ export function BlogPrevNext({
         </Link>
       ) : (
         <div className='bg-card/50 ring-foreground/6 flex flex-col items-end gap-1.5 rounded-2xl p-4 text-right ring-1'>
-          <span className='text-muted-foreground text-xs'>下一篇</span>
-          <span className='text-muted-foreground text-sm'>已是最新文章</span>
+          <span className='text-muted-foreground text-xs'>
+            {m.blog_prev_next_next_article()}
+          </span>
+          <span className='text-muted-foreground text-sm'>
+            {m.blog_prev_next_this_is_the_latest_article()}
+          </span>
         </div>
       )}
     </nav>

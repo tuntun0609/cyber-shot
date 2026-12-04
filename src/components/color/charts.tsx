@@ -17,6 +17,7 @@ import type {
   SourceImage,
 } from '@/lib/color/types'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 function WheelPointButton({
   color,
@@ -35,7 +36,10 @@ function WheelPointButton({
   const clearHover = useCallback(() => onHoverHex?.(null), [onHoverHex])
   return (
     <button
-      aria-label={`复制 ${color.hex}，占比 ${percent(color.percentage)}`}
+      aria-label={m.analysis_view_copy_share({
+        v0: String(color.hex),
+        v1: String(percent(color.percentage)),
+      })}
       className='focus-visible:ring-foreground absolute aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:ring-2 focus-visible:outline-none'
       onBlur={clearHover}
       onClick={copyColor}
@@ -67,7 +71,7 @@ export function ChromaWheel({
   return (
     <figure className='min-w-0'>
       <figcaption className='mb-2 text-sm font-medium'>
-        Lab 色相与彩度
+        {m.charts_lab_hue_and_chroma()}
       </figcaption>
       <div className='relative mx-auto w-full max-w-64'>
         <svg
@@ -77,7 +81,7 @@ export function ChromaWheel({
           viewBox='0 0 320 320'
         >
           <title id={titleId}>
-            代表色色相环：方向为色相，距中心越远彩度越高，圆点面积与像素占比成正比
+            {m.charts_hue_wheel_angle_shows_hue_radius_shows_chr()}
           </title>
           {WHEEL_RINGS.map((value) => (
             <g key={value}>
@@ -114,19 +118,19 @@ export function ChromaWheel({
           })}
           <g className='fill-muted-foreground text-[10px]' textAnchor='middle'>
             <text x={160} y={14}>
-              +b* 黄
+              {m.charts_b_yellow()}
             </text>
             <text x={160} y={315}>
-              −b* 蓝
+              {m.charts_b_blue()}
             </text>
             <text x={17} y={309}>
-              −a* 绿
+              {m.charts_a_green()}
             </text>
             <text x={299} y={309}>
-              +a* 红
+              {m.charts_a_red()}
             </text>
             <text x={160} y={189}>
-              低彩度
+              {m.charts_low_chroma()}
             </text>
           </g>
           {colors.map((color) => {
@@ -176,8 +180,13 @@ export function ChromaWheel({
         className='text-muted-foreground mt-2 min-h-8 text-xs leading-relaxed'
       >
         {active
-          ? `${active.hex} · 占比 ${percent(active.percentage)} · C* ${active.chroma.toFixed(1)} 彩度 · h° ${active.hue.toFixed(1)} 色相`
-          : '方向＝色相 · 距离＝彩度 C* · 圆点面积＝占比。统一使用 0–140 彩度刻度；外环仅示意色相。'}
+          ? m.charts_share_chroma_c_hue_h({
+              v0: String(active.hex),
+              v1: String(percent(active.percentage)),
+              v2: String(active.chroma.toFixed(1)),
+              v3: String(active.hue.toFixed(1)),
+            })
+          : m.charts_angle_hue_radius_chroma_0_140_dot_area_pix()}
       </p>
     </figure>
   )
@@ -193,7 +202,9 @@ export function LightnessChart({ analysis }: { analysis: ColorAnalysis }) {
   }))
   return (
     <figure className='space-y-3'>
-      <figcaption className='text-sm font-medium'>明度分布</figcaption>
+      <figcaption className='text-sm font-medium'>
+        {m.charts_lightness_distribution()}
+      </figcaption>
       <svg
         aria-labelledby={titleId}
         className='w-full'
@@ -201,7 +212,12 @@ export function LightnessChart({ analysis }: { analysis: ColorAnalysis }) {
         viewBox='0 0 320 150'
       >
         <title id={titleId}>
-          {`L* 明度直方图，平均 ${lightness.mean.toFixed(1)}；暗部 ${percent(lightness.darkPercentage)}，中间调 ${percent(lightness.midPercentage)}，亮部 ${percent(lightness.lightPercentage)}`}
+          {m.charts_l_histogram_mean_shadows_midtones_highligh({
+            v0: String(lightness.mean.toFixed(1)),
+            v1: String(percent(lightness.darkPercentage)),
+            v2: String(percent(lightness.midPercentage)),
+            v3: String(percent(lightness.lightPercentage)),
+          })}
         </title>
         {bins.map(({ value, lower }) => (
           <rect
@@ -219,21 +235,21 @@ export function LightnessChart({ analysis }: { analysis: ColorAnalysis }) {
         <path className='stroke-border' d='M 8 116 H 312' />
         <g className='fill-muted-foreground text-[10px]'>
           <text x={10} y={137}>
-            0 暗
+            {m.charts_0_dark()}
           </text>
           <text textAnchor='middle' x={160} y={137}>
             50
           </text>
           <text textAnchor='end' x={310} y={137}>
-            亮 100
+            {m.charts_light_100()}
           </text>
         </g>
       </svg>
       <dl className='grid grid-cols-3 gap-2 text-center text-xs'>
         {[
-          ['暗部', lightness.darkPercentage],
-          ['中间调', lightness.midPercentage],
-          ['亮部', lightness.lightPercentage],
+          [m.charts_shadows(), lightness.darkPercentage],
+          [m.charts_midtones(), lightness.midPercentage],
+          [m.charts_highlights(), lightness.lightPercentage],
         ].map(([label, value]) => (
           <div className='bg-muted rounded-xl p-2' key={label}>
             <dt className='text-muted-foreground'>{label}</dt>
@@ -244,8 +260,9 @@ export function LightnessChart({ analysis }: { analysis: ColorAnalysis }) {
         ))}
       </dl>
       <p className='text-muted-foreground text-xs leading-relaxed'>
-        按 L* 的 0–33⅓、33⅓–66⅔、66⅔–100 分组。中间 90% 像素的明度约为{' '}
-        {lightness.p05}–{lightness.p95}；直方图反映数量，不包含空间位置。
+        {m.charts_l_bands_0_33_33_66_and_66_100_the_middle_9()} {lightness.p05}–
+        {lightness.p95}
+        {m.charts_the_histogram_shows_counts_not_positions()}
       </p>
     </figure>
   )
@@ -273,14 +290,16 @@ export function GrayPreview({
     <figure className='min-w-0 space-y-2'>
       <div className='bg-muted overflow-hidden rounded-xl p-1.5'>
         <canvas
-          aria-label={`${region ? '框选区域' : '全图'} · 感知黑白`}
+          aria-label={m.charts_perceptual_grayscale({
+            v0: String(region ? '框选区域' : '全图'),
+          })}
           className='mx-auto block max-h-64 w-full object-contain'
           ref={ref}
           role='img'
         />
       </div>
       <figcaption className='text-muted-foreground text-center text-xs'>
-        感知黑白 · 透明像素不参与统计
+        {m.charts_perceptual_grayscale_transparent_pixels_ex()}
       </figcaption>
     </figure>
   )

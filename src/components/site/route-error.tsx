@@ -5,6 +5,9 @@ import {
 } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { buttonVariants } from '@/components/ui/button'
+import { localizedPath } from '@/lib/i18n/routing'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 
 const ERROR_GRACE_MS = 350
 
@@ -37,21 +40,24 @@ export function RouteError() {
             aria-hidden='true'
             className='size-2 rounded-full bg-current motion-safe:animate-pulse'
           />
-          正在打开页面…
+          {m.route_error_opening_page()}
         </p>
       ) : (
         <>
           <div role='alert'>
             <h1 className='text-2xl font-semibold tracking-tight'>
-              暂时无法打开这个页面
+              {m.route_error_this_page_is_temporarily_unavailable()}
             </h1>
           </div>
           <div className='flex flex-wrap justify-center gap-2'>
             <a className={buttonVariants()} href={retryHref}>
-              重新加载
+              {m.route_error_reload()}
             </a>
-            <a className={buttonVariants({ variant: 'outline' })} href='/'>
-              返回首页
+            <a
+              className={buttonVariants({ variant: 'outline' })}
+              href={localizedPath('/', getLocale())}
+            >
+              {m.route_error_back_to_home()}
             </a>
           </div>
         </>

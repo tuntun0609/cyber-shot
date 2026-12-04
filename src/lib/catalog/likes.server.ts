@@ -2,9 +2,11 @@ import { and, count, desc, eq, sql } from 'drizzle-orm'
 import type { Db } from '../../db'
 import {
   catalogItems as items,
+  itemTranslations,
   catalogItemLikes as likes,
 } from '../../db/schema'
 import { imageUrl } from '.'
+import type { Translations } from './translations'
 
 export async function getLikeCounts(db: Db) {
   const rows = await db
@@ -74,8 +76,33 @@ export async function getMyLikes(db: Db, userId: string) {
     .innerJoin(items, eq(items.id, likes.itemId))
     .where(eq(likes.userId, userId))
     .orderBy(desc(likes.createdAt), desc(likes.itemId))
+  const names = new Map<number, Translations>()
+  if (rows.length) {
+    const labels = await db
+      .select({
+        id: likes.itemId,
+        locale: itemTranslations.locale,
+        name: itemTranslations.name,
+      })
+      .from(likes)
+      .innerJoin(itemTranslations, eq(itemTranslations.itemId, likes.itemId))
+      .where(eq(likes.userId, userId))
+    for (const label of labels) {
+      names.set(label.id, {
+        ...names.get(label.id),
+        [label.locale]: label.name,
+      })
+    }
+  }
   return rows.map(({ category, deprecated, id, name, thumb }) => ({
     id,
-    item: deprecated ? null : { category, name, thumbSrc: imageUrl(thumb) },
+    item: deprecated
+      ? null
+      : {
+          category,
+          name,
+          ...(names.has(id) && { names: names.get(id) }),
+          thumbSrc: imageUrl(thumb),
+        },
   }))
 }

@@ -12,7 +12,9 @@ import {
 } from '@/components/ui/breadcrumb'
 import { loadCatalogItem } from '@/lib/catalog/catalog.functions'
 import { catalogItemHead } from '@/lib/catalog/item-head'
+import { itemName } from '@/lib/catalog/translations'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
+import * as m from '@/paraglide/messages'
 
 function loadDetail({ params }: { params: { category: string; id: string } }) {
   return loadCatalogItem({ data: params })
@@ -34,7 +36,9 @@ function ItemPage() {
         <Breadcrumb className='mb-6'>
           <BreadcrumbList className='flex-nowrap'>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to='/' />}>首页</BreadcrumbLink>
+              <BreadcrumbLink render={<Link to='/' />}>
+                {m.page_id_home()}
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -43,18 +47,21 @@ function ItemPage() {
                   <Link to={item.category === 'pose' ? '/pose' : '/hair'} />
                 }
               >
-                {CATEGORY_LABELS[item.category]}库
+                {CATEGORY_LABELS[item.category]}
+                {m.page_id_library()}
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className='min-w-0'>
-              <BreadcrumbPage className='truncate'>{item.name}</BreadcrumbPage>
+              <BreadcrumbPage className='truncate'>
+                {itemName(item)}
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <div className='grid gap-6 md:gap-8'>
           <ItemDetail item={item} />
-          <CaseGallery cases={item.cases} name={item.name} />
+          <CaseGallery cases={item.cases} name={itemName(item)} />
         </div>
       </main>
     </>

@@ -7,6 +7,7 @@ import type {
   Region,
   SourceImage,
 } from '@/lib/color/types'
+import * as m from '@/paraglide/messages'
 
 // 不让 SSR 构建解析浏览器线程的 URL，避免在 workerd 启动时依赖 import.meta.url。
 const createAnalysisWorker = createClientOnlyFn(
@@ -60,7 +61,11 @@ export function useColorImage(settings: AnalysisSettings) {
       setRegion(null)
     } catch (error) {
       if (ticket === generation.current) {
-        setLoadError(error instanceof Error ? error.message : '读取图片失败。')
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : m.use_color_image_could_not_read_the_image()
+        )
       }
     } finally {
       if (ticket === generation.current) {
@@ -100,18 +105,26 @@ export function useColorImage(settings: AnalysisSettings) {
       try {
         worker = createAnalysisWorker()
         worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
-          finish(event.data)
+          finish(
+            event.data.success
+              ? event.data
+              : { success: false, error: m.color_analysis_failed() }
+          )
         }
         worker.onerror = (event) => {
           event.preventDefault()
           finish({
             success: false,
-            error: '分析线程未能运行，请重新选择图片。',
+            error:
+              m.use_color_image_the_analysis_worker_could_not_start_choose(),
           })
         }
         deadline = setTimeout(
           () =>
-            finish({ success: false, error: '分析超时，请缩小图片后重试。' }),
+            finish({
+              success: false,
+              error: m.use_color_image_analysis_timed_out_try_a_smaller_image(),
+            }),
           30_000
         )
         worker.postMessage({
@@ -126,7 +139,7 @@ export function useColorImage(settings: AnalysisSettings) {
       } catch {
         finish({
           success: false,
-          error: '无法启动本地分析，请更换浏览器重试。',
+          error: m.use_color_image_could_not_start_local_analysis_try_another(),
         })
       }
     }, 120)

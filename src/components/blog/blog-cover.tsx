@@ -1,5 +1,6 @@
 import { ItemImage } from '@/components/catalog/item-image'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 export function BlogCover({
   aspectRatio,
@@ -39,7 +40,7 @@ export function BlogCover({
       ) : (
         <div className='bg-secondary flex size-full flex-col justify-between p-5 sm:p-6'>
           <span className='text-muted-foreground text-xs tracking-widest'>
-            {category ?? '创作笔记'}
+            {category ?? m.blog_cover_studio_notes()}
           </span>
           <p className='font-heading text-foreground/85 line-clamp-2 text-lg font-semibold sm:text-xl'>
             {title}

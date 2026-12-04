@@ -72,6 +72,51 @@ export const catalogItems = sqliteTable(
 
 export type CatalogRow = typeof catalogItems.$inferSelect
 
+export const catalogTags = sqliteTable('catalog_tags', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  zh: text('zh').notNull().unique(),
+})
+
+const translationLocale = () => text('locale', { enum: ['ja', 'en'] }).notNull()
+
+export const tagTranslations = sqliteTable(
+  'catalog_tag_translations',
+  {
+    tagId: integer('tag_id')
+      .notNull()
+      .references(() => catalogTags.id, { onDelete: 'cascade' }),
+    locale: translationLocale(),
+    label: text('label').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.tagId, t.locale] })]
+)
+
+export const itemTranslations = sqliteTable(
+  'catalog_item_translations',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => catalogItems.id, { onDelete: 'cascade' }),
+    locale: translationLocale(),
+    name: text('name').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.locale] })]
+)
+
+export const itemTags = sqliteTable(
+  'catalog_item_tags',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => catalogItems.id, { onDelete: 'cascade' }),
+    tagId: integer('tag_id')
+      .notNull()
+      .references(() => catalogTags.id),
+    position: integer('position').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.tagId] })]
+)
+
 export const catalogItemLikes = sqliteTable(
   'catalog_item_likes',
   {

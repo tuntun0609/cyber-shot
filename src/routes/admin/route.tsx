@@ -133,6 +133,11 @@ function AdminLayout() {
             <SidebarGroupLabel>素材类别</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton render={<Link to='/admin/tags' />}>
+                    标签管理
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 {CATEGORY_ORDER.map((category) => (
                   <CategoryNavItem category={category} key={category} />
                 ))}

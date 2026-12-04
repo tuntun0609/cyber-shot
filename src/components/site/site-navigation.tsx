@@ -10,37 +10,62 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu'
+import * as m from '@/paraglide/messages'
 
 const NAV_GROUPS = [
   {
-    description: '下载参考图，复制中英文提示词。',
-    heading: '写真素材',
-    label: '资源库',
+    get description() {
+      return m.site_navigation_download_references_and_copy_chinese_or_en()
+    },
+    get heading() {
+      return m.site_navigation_portrait_resources()
+    },
+    get label() {
+      return m.site_navigation_library()
+    },
     links: [
       {
         icon: ScissorsIcon,
-        summary: '按长度与风格浏览发型三视图',
-        title: '发型库',
+        get summary() {
+          return m.blog_tools_explore_three_view_hairstyles_by_length_an()
+        },
+        get title() {
+          return m.blog_tools_hair_library()
+        },
         to: '/hair',
       },
       {
         icon: PersonStandingIcon,
-        summary: '查找坐姿、站姿与近景的白模参考图',
-        title: '姿势库',
+        get summary() {
+          return m.blog_tools_find_mannequin_references_for_seated_stand()
+        },
+        get title() {
+          return m.blog_tools_pose_library()
+        },
         to: '/pose',
       },
       {
         icon: HeartIcon,
-        summary: '找回你点过喜欢的素材',
-        title: '我的喜欢',
+        get summary() {
+          return m.site_navigation_revisit_the_resources_you_liked()
+        },
+        get title() {
+          return m.site_navigation_my_likes()
+        },
         to: '/likes',
       },
     ],
   },
   {
-    description: '无需登录，直接在浏览器中使用。',
-    heading: '创作工具',
-    label: '工具',
+    get description() {
+      return m.site_navigation_use_directly_in_your_browser_no_sign_in_re()
+    },
+    get heading() {
+      return m.site_navigation_creative_tools()
+    },
+    get label() {
+      return m.site_navigation_tools()
+    },
     links: TOOL_LINKS,
   },
 ] as const
@@ -59,11 +84,11 @@ export function SiteNavigation() {
   return (
     <NavigationMenu
       align='center'
-      aria-label='主导航'
+      aria-label={m.site_navigation_main_navigation()}
       className='h-full max-w-3xl min-w-0 justify-start'
       positionerProps={{
         anchor: navigationRef,
-        'aria-label': '主导航子菜单',
+        'aria-label': m.site_navigation_navigation_submenu(),
         collisionPadding: 12,
         sideOffset: 6,
       }}
@@ -120,7 +145,7 @@ export function SiteNavigation() {
             className='aria-[current=page]:bg-muted rounded-full'
             render={<Link to='/blog' />}
           >
-            博客
+            {m.site_navigation_blog()}
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>

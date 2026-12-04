@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { NumberField } from '@/lib/prompt/fields'
 import { readFieldNumber } from '@/lib/prompt/fields'
+import { fieldLabel } from '@/lib/prompt/ui-label'
+import * as m from '@/paraglide/messages'
 
 function decimalPlaces(n: number) {
   const [base, exponent = '0'] = String(n).split('e')
@@ -66,12 +68,21 @@ export function NumberFieldRow({
   return (
     <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center'>
       <Label className='text-muted-foreground font-normal' htmlFor={id}>
-        {field.label}
+        {fieldLabel(field.label)}
       </Label>
       <div className='flex flex-wrap items-center gap-2'>
-        <ButtonGroup aria-label={`${field.label}调节`} className='w-36'>
+        <ButtonGroup
+          aria-label={m.number_field_row_adjust({
+            v0: String(fieldLabel(field.label)),
+          })}
+          className='w-36'
+        >
           <Button
-            aria-label={`${field.label}减少 ${field.step} ${field.unit}`}
+            aria-label={m.number_field_row_decrease_by({
+              v0: String(fieldLabel(field.label)),
+              v1: String(field.step),
+              v2: String(fieldLabel(field.unit)),
+            })}
             disabled={!canDecrease}
             onClick={handleStep}
             size='icon'
@@ -90,13 +101,17 @@ export function NumberFieldRow({
             min={field.min}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder='不限'
+            placeholder={m.number_field_row_any()}
             step='any'
             type='number'
             value={value}
           />
           <Button
-            aria-label={`${field.label}增加 ${field.step} ${field.unit}`}
+            aria-label={m.number_field_row_increase_by({
+              v0: String(fieldLabel(field.label)),
+              v1: String(field.step),
+              v2: String(fieldLabel(field.unit)),
+            })}
             onClick={handleStep}
             size='icon'
             type='button'
@@ -106,14 +121,17 @@ export function NumberFieldRow({
             <PlusIcon aria-hidden='true' />
           </Button>
         </ButtonGroup>
-        <span className='text-muted-foreground text-sm'>{field.unit}</span>
+        <span className='text-muted-foreground text-sm'>
+          {fieldLabel(field.unit)}
+        </span>
         {invalid ? (
           <p
             className='text-destructive w-full text-xs'
             id={`${id}-error`}
             role='alert'
           >
-            请输入不小于 {field.min} 的数值。
+            {m.number_field_row_enter_a_number_of_at_least()} {field.min}{' '}
+            {m.number_field_row_()}
           </p>
         ) : null}
       </div>

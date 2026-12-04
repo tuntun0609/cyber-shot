@@ -30,3 +30,5 @@ yarn-error.log*
 
 # AI generated outputs
 /outputs/
+/src/paraglide/
+/project.inlang/cache/

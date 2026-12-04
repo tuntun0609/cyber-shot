@@ -9,6 +9,8 @@ import {
 } from 'react'
 import { Button } from '@/components/ui/button'
 import { measurePage } from '@/lib/analytics'
+import { unprefix } from '@/lib/i18n/routing'
+import * as m from '@/paraglide/messages'
 
 const STORAGE_KEY = 'cyber-shot:analytics-consent'
 const PRIVATE_PATH = /^\/(?:admin|likes|sign-in)(?:\/|$)/iu
@@ -36,23 +38,29 @@ export function AnalyticsPreferences() {
     return null
   }
   return (
-    <fieldset aria-label='访问统计偏好' className='flex gap-2'>
+    <fieldset
+      aria-label={m.google_analytics_analytics_preferences()}
+      className='flex gap-2'
+    >
       <legend className='mb-2 text-sm'>
-        访问统计：{preferences.choice === 'allow' ? '已开启' : '已关闭'}
+        {m.google_analytics_analytics()}
+        {preferences.choice === 'allow'
+          ? m.google_analytics_on()
+          : m.google_analytics_off()}
       </legend>
       <Button
         aria-pressed={preferences.choice === 'deny'}
         onClick={deny}
         variant='outline'
       >
-        关闭统计
+        {m.google_analytics_disable_analytics()}
       </Button>
       <Button
         aria-pressed={preferences.choice === 'allow'}
         onClick={allow}
         variant='outline'
       >
-        开启统计
+        {m.google_analytics_enable_analytics()}
       </Button>
     </fieldset>
   )
@@ -68,7 +76,11 @@ export function GoogleAnalytics({
   const [choice, setChoice] = useState<Choice | null>(null)
   const pathname = useRouterState({
     select: ({ location, matches, status }) => {
-      if (PRIVATE_PATH.test(location.pathname)) {
+      const path = new URL(
+        (location.maskedLocation ?? location).publicHref,
+        'https://app.invalid'
+      ).pathname
+      if (PRIVATE_PATH.test(unprefix(path))) {
         return null
       }
       if (status === 'pending') {
@@ -78,7 +90,7 @@ export function GoogleAnalytics({
       if (match?.status !== 'success' || match.routeId === '__root__') {
         return null
       }
-      return location.maskedLocation?.pathname ?? location.pathname
+      return path
     },
   })
 

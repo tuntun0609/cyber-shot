@@ -2,9 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import type { LensSearch } from '@/components/lens/lens-tool'
 import { LensTool } from '@/components/lens/lens-tool'
-import { canonicalLink } from '@/lib/canonical'
+import { canonicalLinks } from '@/lib/canonical'
 import { loadLensImages } from '@/lib/lens/lens.functions'
 import { pageMeta } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 const toParam = (value: unknown) =>
   typeof value === 'string' ? value : undefined
@@ -12,10 +13,10 @@ const toParam = (value: unknown) =>
 export const Route = createFileRoute('/tools/lens')({
   component: LensPage,
   head: () => ({
-    links: [canonicalLink('tools', 'lens')],
+    links: canonicalLinks('tools', 'lens'),
     meta: pageMeta(
-      '镜头参数对比',
-      '并排对比焦段、光圈、对焦位置在人像中的画面差异，附参数表与中英文提示词。'
+      m.lens_tool_lens_comparison(),
+      m.lens_compare_focal_length_aperture_and_focus_in()
     ),
   }),
   loader: () => loadLensImages(),

@@ -3,16 +3,25 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Button } from '@/components/ui/button'
+import { itemName } from '@/lib/catalog/translations'
 import type { ItemView } from '@/lib/catalog/view'
 import { prepareHairPng } from '@/lib/prompt/hair-image'
+import * as m from '@/paraglide/messages'
 
 const IMAGE_STATUS = {
-  failed: '准备失败，重试',
-  loading: '正在准备原图…',
-  unsupported: '浏览器不支持复制图片',
+  get failed() {
+    return m.hair_image_copy_preparation_failed_retry()
+  },
+  get loading() {
+    return m.hair_image_copy_preparing_original()
+  },
+  get unsupported() {
+    return m.hair_image_copy_image_copying_is_not_supported_in_this_bro()
+  },
 }
 
 export function HairImageCopy({ item }: { item: ItemView }) {
+  const name = itemName(item)
   const [image, setImage] = useState<Blob | keyof typeof IMAGE_STATUS>(
     'loading'
   )
@@ -46,20 +55,28 @@ export function HairImageCopy({ item }: { item: ItemView }) {
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': image }),
       ])
-      toast.success(`已复制「${item.name}」发型原图`)
+      toast.success(
+        m.hair_image_copy_copied_the_original_hairstyle_image({
+          v0: name,
+        })
+      )
     } catch {
-      toast.error('图片复制失败，请打开原图后手动复制。')
+      toast.error(
+        m.hair_image_copy_could_not_copy_the_image_open_the_original()
+      )
     } finally {
       setCopying(false)
     }
-  }, [image, item.name])
+  }, [image, name])
 
   const statusLabel = typeof image === 'string' ? IMAGE_STATUS[image] : null
 
   return (
     <div className='flex flex-wrap items-center gap-3 border-t pt-4'>
       <a
-        aria-label={`打开「${item.name}」发型原图`}
+        aria-label={m.hair_image_copy_open_original_hairstyle_image({
+          v0: name,
+        })}
         className='group flex min-w-0 flex-1 items-center gap-3'
         href={item.imageSrc}
         rel='noopener noreferrer'
@@ -74,13 +91,11 @@ export function HairImageCopy({ item }: { item: ItemView }) {
           />
         </span>
         <span className='min-w-0'>
-          <span className='block truncate text-sm font-medium'>
-            {item.name}
-          </span>
+          <span className='block truncate text-sm font-medium'>{name}</span>
           <span className='text-muted-foreground text-xs group-hover:underline'>
             {image === 'failed' || image === 'unsupported'
-              ? '打开原图手动复制'
-              : '打开发型原图'}
+              ? m.hair_image_copy_open_original_to_copy_manually()
+              : m.hair_image_copy_open_hairstyle_image()}
           </span>
         </span>
       </a>
@@ -92,7 +107,10 @@ export function HairImageCopy({ item }: { item: ItemView }) {
         variant='outline'
       >
         <CopyIcon />
-        {statusLabel ?? (copying ? '复制中…' : '复制发型图片')}
+        {statusLabel ??
+          (copying
+            ? m.hair_image_copy_copying()
+            : m.hair_image_copy_copy_hairstyle_image())}
       </Button>
     </div>
   )

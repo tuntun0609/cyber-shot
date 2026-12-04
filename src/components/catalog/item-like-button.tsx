@@ -13,6 +13,7 @@ import {
 import { loadItemLike, saveItemLike } from '@/lib/catalog/likes.functions'
 import { validateCatalogSearch } from '@/lib/catalog/search'
 import type { BrowseItemView } from '@/lib/catalog/view'
+import * as m from '@/paraglide/messages'
 
 type LikeItem = Pick<BrowseItemView, 'id' | 'category' | 'likeCount'>
 type LikeState = Awaited<ReturnType<typeof loadItemLike>>
@@ -21,10 +22,10 @@ function LikeLabel({ liked, likeCount }: LikeState) {
   return (
     <>
       <HeartIcon aria-hidden className={liked ? 'fill-current' : undefined} />
-      {liked ? '已喜欢' : '喜欢'}
+      {liked ? m.item_like_button_liked() : m.item_like_button_like()}
       <span className='tabular-nums'>
         {likeCount}
-        <span className='sr-only'>人喜欢</span>
+        <span className='sr-only'>{m.catalog_browser_likes()}</span>
       </span>
     </>
   )
@@ -94,7 +95,7 @@ function MemberLikeButton({
       )
       await refreshCounts()
     } catch {
-      toast.error('未能更新喜欢状态，请重试')
+      toast.error(m.item_like_button_could_not_update_your_like_try_again())
     } finally {
       setBusy(false)
     }
@@ -103,13 +104,15 @@ function MemberLikeButton({
   if (failed) {
     return (
       <Button onClick={retry} variant='outline'>
-        喜欢状态加载失败，重试
+        {m.item_like_button_could_not_load_likes_retry()}
       </Button>
     )
   }
   return (
     <Button
-      aria-label={`喜欢素材，${state?.likeCount ?? likeCount}人喜欢`}
+      aria-label={m.item_like_button_like_resource_likes({
+        v0: String(state?.likeCount ?? likeCount),
+      })}
       aria-pressed={state?.liked ?? false}
       disabled={busy || !state}
       onClick={toggle}
@@ -139,7 +142,9 @@ export function ItemLikeButton({ item }: { item: LikeItem }) {
         withSignUp: true,
       })
     } catch {
-      toast.error('无法保存登录前的操作，请先从导航栏登录再点喜欢')
+      toast.error(
+        m.item_like_button_could_not_save_your_action_sign_in_from_th()
+      )
     }
   }, [clerk, item, router])
 
@@ -151,7 +156,9 @@ export function ItemLikeButton({ item }: { item: LikeItem }) {
     />
   ) : (
     <Button
-      aria-label={`登录后喜欢素材，${item.likeCount}人喜欢`}
+      aria-label={m.item_like_button_sign_in_to_like_this_resource_likes({
+        v0: String(item.likeCount),
+      })}
       disabled={!isLoaded}
       onClick={signIn}
       variant='outline'

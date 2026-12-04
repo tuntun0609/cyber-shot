@@ -1,3 +1,8 @@
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
+import type { Locale } from './i18n/routing'
+import { LOCALES } from './i18n/routing'
+
 export type BlogToolKey = 'color' | 'hair' | 'lens' | 'pose' | 'prompt'
 
 export interface PostMetadata {
@@ -12,10 +17,34 @@ export interface PostMetadata {
 }
 
 export interface BlogPost extends PostMetadata {
+  filename: string
+  locale: Locale
   slug: string
 }
 
 export const BLOG_CATEGORIES = ['姿势', '色彩', '镜头', '提示词'] as const
+
+const categoryLabels = new Map<string, () => string>([
+  ['姿势', m.view_pose],
+  ['色彩', m.facet_blog_color],
+  ['镜头', m.facet_blog_lens],
+  ['提示词', m.case_gallery_prompt],
+])
+export function blogCategory(label: string) {
+  return categoryLabels.get(label)?.() ?? label
+}
+
+const MINUTES = /^\d+(?=\s*分钟$)/u
+function readingTime(estimate: string | undefined, locale: Locale) {
+  const minutes = estimate && MINUTES.exec(estimate)?.[0]
+  return minutes
+    ? new Intl.NumberFormat(locale, {
+        style: 'unit',
+        unit: 'minute',
+        unitDisplay: 'long',
+      }).format(Number(minutes))
+    : estimate
+}
 
 const metadata = import.meta.glob<PostMetadata>('../../content/blog/*.mdx', {
   eager: true,
@@ -24,13 +53,39 @@ const metadata = import.meta.glob<PostMetadata>('../../content/blog/*.mdx', {
   query: '?metadata',
 })
 
-export const blogPosts: readonly BlogPost[] = Object.entries(metadata)
-  .map(([path, post]) => ({
-    ...post,
-    slug: path.slice(path.lastIndexOf('/') + 1, -'.mdx'.length),
-  }))
+const editions: readonly BlogPost[] = Object.entries(metadata)
+  .map(([path, post]) => {
+    const filename = path.slice(path.lastIndexOf('/') + 1)
+    const stem = filename.slice(0, -4)
+    const locale = LOCALES.find((lang) => stem.endsWith(`.${lang}`)) ?? 'zh'
+    return {
+      ...post,
+      filename,
+      slug: locale === 'zh' ? stem : stem.slice(0, -3),
+      locale,
+    }
+  })
   .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
 
+export const blogPosts = editions.filter((post) => post.locale === 'zh')
+export function articleLocales(slug: string) {
+  return LOCALES.filter((locale) =>
+    editions.some((post) => post.slug === slug && post.locale === locale)
+  )
+}
+export function localizedPosts(locale: Locale = getLocale()) {
+  return blogPosts.map((base) => {
+    const edition =
+      editions.find(
+        (post) => post.slug === base.slug && post.locale === locale
+      ) ?? base
+    return {
+      ...edition,
+      category: base.category,
+      readingTime: readingTime(edition.readingTime, locale),
+    }
+  })
+}
 const extraCategories = blogPosts
   .map((post) => post.category)
   .filter(
@@ -64,12 +119,13 @@ export function getBlogNeighbors(slug: string): {
   newer: BlogPost | null
   older: BlogPost | null
 } {
-  const index = blogPosts.findIndex((post) => post.slug === slug)
+  const posts = localizedPosts()
+  const index = posts.findIndex((post) => post.slug === slug)
   if (index === -1) {
     return { newer: null, older: null }
   }
   return {
-    newer: blogPosts[index - 1] ?? null,
-    older: blogPosts[index + 1] ?? null,
+    newer: posts[index - 1] ?? null,
+    older: posts[index + 1] ?? null,
   }
 }

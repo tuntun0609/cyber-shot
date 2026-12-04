@@ -2,6 +2,7 @@ import { clerkMiddleware } from '@clerk/tanstack-react-start/server'
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start'
 import { getEnv } from '@/lib/env'
 import { fetchServerFunction } from '@/lib/fetch-server-function'
+import { localizedPath, pathLocale } from '@/lib/i18n/routing'
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [
@@ -10,12 +11,13 @@ export const startInstance = createStart(() => ({
     }),
     clerkMiddleware(({ url }) => {
       const env = getEnv()
+      const locale = pathLocale(url.pathname) ?? 'zh'
       return {
         authorizedParties: [url.origin],
         publishableKey: env.CLERK_PUBLISHABLE_KEY,
         secretKey: env.CLERK_SECRET_KEY,
-        signInFallbackRedirectUrl: '/admin',
-        signInUrl: '/sign-in',
+        signInFallbackRedirectUrl: localizedPath('/', locale),
+        signInUrl: localizedPath('/sign-in', locale),
       }
     }),
   ],

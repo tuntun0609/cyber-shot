@@ -12,15 +12,16 @@ import type {
   SourceImage,
 } from '@/lib/color/types'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 import { ChromaWheel, GrayPreview, LightnessChart } from './charts'
 
-const TRANSPARENT_MESSAGE =
-  '当前范围完全透明，没有可分析的颜色。请选择其他图片或调整框选区域。'
+const TRANSPARENT_MESSAGE = () =>
+  m.analysis_view_this_area_is_transparent_select_another_im()
 
 export function TransparentNotice() {
   return (
     <div className='bg-muted/45 ring-foreground/6 text-muted-foreground rounded-2xl px-4 py-6 text-center text-sm ring-1'>
-      {TRANSPARENT_MESSAGE}
+      {TRANSPARENT_MESSAGE()}
     </div>
   )
 }
@@ -37,25 +38,29 @@ export function MetricsStrip({
   }
   const items = [
     [
-      '有彩像素',
+      m.analysis_view_chromatic_pixels(),
       percent(analysis.chromaticPercentage),
       `C* ≥ ${settings.neutralChroma}`,
     ],
     [
-      '高彩度像素',
+      m.analysis_view_high_chroma_pixels(),
       percent(analysis.highChromaPercentage),
       `C* > ${settings.highChroma}`,
     ],
-    ['平均明度', analysis.lightness.mean.toFixed(1), 'L* · 0–100'],
     [
-      '明度区间',
+      m.analysis_view_mean_lightness(),
+      analysis.lightness.mean.toFixed(1),
+      'L* · 0–100',
+    ],
+    [
+      m.analysis_view_lightness_range(),
       `${analysis.lightness.p05}–${analysis.lightness.p95}`,
-      '中间 90% 像素',
+      m.analysis_view_middle_90_of_pixels(),
     ],
   ]
   return (
     <section
-      aria-label='关键指标'
+      aria-label={m.analysis_view_key_metrics()}
       className='grid grid-cols-2 gap-2.5 sm:grid-cols-4'
     >
       {items.map(([label, value, detail]) => (
@@ -121,7 +126,10 @@ function ColorSwatch({
   const clearHover = useCallback(() => onHover(null), [onHover])
   return (
     <button
-      aria-label={`复制 ${color.hex}，面积占比 ${percent(color.percentage)}`}
+      aria-label={m.analysis_view_copy_area_share({
+        v0: String(color.hex),
+        v1: String(percent(color.percentage)),
+      })}
       className={cn(
         'hover:bg-muted flex w-full items-center gap-2 rounded-xl p-1.5 text-left transition-all focus-visible:outline-2',
         hovered && 'bg-muted ring-foreground/15 ring-1'
@@ -168,7 +176,10 @@ function ColorBandSegment({
   const clearHover = useCallback(() => onHover(null), [onHover])
   return (
     <button
-      aria-label={`复制 ${color.hex}，占比 ${percent(color.percentage)}`}
+      aria-label={m.analysis_view_copy_share({
+        v0: String(color.hex),
+        v1: String(percent(color.percentage)),
+      })}
       className={cn(
         'h-full min-w-1 transition-opacity focus-visible:outline-2 focus-visible:-outline-offset-2',
         dimmed && 'opacity-35',
@@ -217,10 +228,12 @@ export function ColorSection({
   if (!analysis.effectivePixels) {
     return (
       <section
-        aria-label='色彩分布'
+        aria-label={m.analysis_view_color_distribution()}
         className='bg-card ring-foreground/8 space-y-4 rounded-2xl p-4 ring-1 sm:p-5'
       >
-        <h2 className='text-base font-semibold tracking-tight'>色彩分布</h2>
+        <h2 className='text-base font-semibold tracking-tight'>
+          {m.analysis_view_color_distribution()}
+        </h2>
         <TransparentNotice />
       </section>
     )
@@ -228,25 +241,27 @@ export function ColorSection({
 
   return (
     <section
-      aria-label='色彩分布'
+      aria-label={m.analysis_view_color_distribution()}
       className='bg-card ring-foreground/8 space-y-4 rounded-2xl p-4 ring-1 sm:p-5'
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h2 className='text-base font-semibold tracking-tight'>色彩分布</h2>
+        <h2 className='text-base font-semibold tracking-tight'>
+          {m.analysis_view_color_distribution()}
+        </h2>
         <div className='flex flex-wrap items-center gap-1.5'>
           <div className='bg-muted flex gap-0.5 rounded-full p-0.5'>
             <PaletteModeButton
               active={activeMode === 'area'}
               onClick={chooseArea}
             >
-              面积色板
+              {m.analysis_view_area_palette()}
             </PaletteModeButton>
             <PaletteModeButton
               active={activeMode === 'chromatic'}
               disabled={!analysis.chromaticPalette.length}
               onClick={chooseChromatic}
             >
-              有彩色板
+              {m.analysis_view_chromatic_palette()}
             </PaletteModeButton>
           </div>
           <Button
@@ -255,7 +270,7 @@ export function ColorSection({
             size='xs'
             variant='ghost'
           >
-            {copied ? <CheckIcon /> : <CopyIcon />} 复制全部
+            {copied ? <CheckIcon /> : <CopyIcon />} {m.analysis_view_copy_all()}
           </Button>
         </div>
       </div>
@@ -273,7 +288,7 @@ export function ColorSection({
         </div>
       ) : (
         <p className='bg-muted text-muted-foreground rounded-xl px-3 py-4 text-center text-sm'>
-          当前阈值下没有明显有彩颜色，可切换面积色板或调低有彩阈值。
+          {m.analysis_view_no_chromatic_colors_at_this_threshold_use_()}
         </p>
       )}
       <div
@@ -305,8 +320,11 @@ export function ColorSection({
           </ul>
           <p className='text-muted-foreground text-xs leading-relaxed'>
             {activeMode === 'chromatic'
-              ? `有彩颜色（C* ≥ ${settings.neutralChroma}）合计占 ${percent(total)}；色带留白为低彩度或中性色区域。`
-              : '两组占比均以当前范围内的全部有效像素为分母。'}
+              ? m.analysis_view_chromatic_colors_c_cover_blank_space_repre({
+                  v0: String(settings.neutralChroma),
+                  v1: String(percent(total)),
+                })
+              : m.analysis_view_both_percentages_use_all_effective_pixels_()}
           </p>
         </div>
         <ChromaWheel
@@ -333,20 +351,24 @@ export function LightnessSection({
   if (!analysis.effectivePixels) {
     return (
       <section
-        aria-label='明暗结构'
+        aria-label={m.analysis_view_tonal_structure()}
         className='bg-card ring-foreground/8 space-y-4 rounded-2xl p-4 ring-1 sm:p-5'
       >
-        <h2 className='text-base font-semibold tracking-tight'>明暗结构</h2>
+        <h2 className='text-base font-semibold tracking-tight'>
+          {m.analysis_view_tonal_structure()}
+        </h2>
         <TransparentNotice />
       </section>
     )
   }
   return (
     <section
-      aria-label='明暗结构'
+      aria-label={m.analysis_view_tonal_structure()}
       className='bg-card ring-foreground/8 space-y-4 rounded-2xl p-4 ring-1 sm:p-5'
     >
-      <h2 className='text-base font-semibold tracking-tight'>明暗结构</h2>
+      <h2 className='text-base font-semibold tracking-tight'>
+        {m.analysis_view_tonal_structure()}
+      </h2>
       <div
         className={cn(
           'grid items-start gap-5',
@@ -377,12 +399,16 @@ export function NotesSection({
 }) {
   return (
     <section
-      aria-label='分析解读'
+      aria-label={m.analysis_view_interpretation()}
       className='bg-card ring-foreground/8 space-y-3 rounded-2xl p-4 ring-1 sm:p-5'
     >
       <div className='flex items-center justify-between gap-2'>
-        <h2 className='text-base font-semibold tracking-tight'>分析解读</h2>
-        {!!portrait && <Badge variant='secondary'>人像视角</Badge>}
+        <h2 className='text-base font-semibold tracking-tight'>
+          {m.analysis_view_interpretation()}
+        </h2>
+        {!!portrait && (
+          <Badge variant='secondary'>{m.analysis_view_portrait_view()}</Badge>
+        )}
       </div>
       <div
         className={cn(
@@ -394,7 +420,8 @@ export function NotesSection({
           <article
             className={cn(
               'bg-muted/55 ring-foreground/6 space-y-1.5 rounded-xl p-3 ring-1',
-              item.title.startsWith('人像观察') && 'bg-muted ring-foreground/15'
+              item.title.startsWith(m.analysis_view_portrait_observations()) &&
+                'bg-muted ring-foreground/15'
             )}
             key={item.title}
           >

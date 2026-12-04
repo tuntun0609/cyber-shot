@@ -3,6 +3,7 @@ import { TOCItem } from 'fumadocs-core/toc'
 import { BlogSidebarTools } from '@/components/blog/blog-tools'
 import type { BlogToolKey } from '@/lib/blog'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 export function BlogDesktopToc({
   items,
@@ -20,13 +21,13 @@ export function BlogDesktopToc({
 
   return (
     <aside
-      aria-label='文章导航'
+      aria-label={m.blog_toc_on_this_page()}
       className='sticky top-24 hidden space-y-6 lg:block'
     >
       {hasToc && (
-        <nav aria-label='本文目录'>
+        <nav aria-label={m.blog_toc_contents()}>
           <p className='text-muted-foreground mb-3 text-xs font-medium'>
-            本文目录
+            {m.blog_toc_contents()}
           </p>
           <ul className='border-border space-y-1 border-l'>
             {items.map((item) => (

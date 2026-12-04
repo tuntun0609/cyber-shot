@@ -13,8 +13,11 @@ import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import type { HomeSection } from '@/lib/catalog/home.functions'
+import { tagName } from '@/lib/catalog/translations'
 import { itemImageAlt } from '@/lib/catalog/view'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 interface HomeData {
   hair: HomeSection
@@ -27,19 +30,31 @@ const FEATURES: {
   title: string
 }[] = [
   {
-    description: '每条素材都附中文和英文提示词，贴进你常用的工具即可。',
+    get description() {
+      return m.home_page_every_resource_comes_with_chinese_and_engl()
+    },
     icon: LanguagesIcon,
-    title: '中英文提示词',
+    get title() {
+      return m.home_page_chinese_and_english_prompts()
+    },
   },
   {
-    description: '卡片上直接复制提示词，不用点进详情，也不用手动选中。',
+    get description() {
+      return m.home_page_copy_straight_from_a_card_without_opening_()
+    },
     icon: ClipboardCopyIcon,
-    title: '一键复制',
+    get title() {
+      return m.home_page_one_click_copy()
+    },
   },
   {
-    description: '发型是三视图，姿势是黑线白底白模，原图可直接下载。',
+    get description() {
+      return m.home_page_download_three_view_hairstyle_references_a()
+    },
     icon: DownloadIcon,
-    title: '参考图下载',
+    get title() {
+      return m.home_page_download_references()
+    },
   },
 ]
 
@@ -87,14 +102,17 @@ function EntryCard({
       <div className='flex items-baseline justify-between gap-4'>
         <h2 className='text-xl font-semibold tracking-tight'>{title}</h2>
         <span className='text-muted-foreground text-xs tabular-nums'>
-          {section.count} 款
+          {section.count} {m.catalog_browser_items()}
         </span>
       </div>
       <p className='text-muted-foreground -mt-2 text-sm'>{description}</p>
-      <ul aria-label='常用标签' className='flex flex-wrap gap-1.5'>
+      <ul
+        aria-label={m.home_page_popular_tags()}
+        className='flex flex-wrap gap-1.5'
+      >
         {section.tags.map((tag) => (
-          <li key={tag}>
-            <Badge variant='outline'>{tag}</Badge>
+          <li key={tag.id}>
+            <Badge variant='outline'>{tagName(tag)}</Badge>
           </li>
         ))}
       </ul>
@@ -107,55 +125,56 @@ function EntryCard({
 }
 
 export function HomePage({ data }: { data: HomeData }) {
+  useLocale()
   return (
     <>
       <SiteHeader />
       <main>
         <section className='mx-auto max-w-6xl px-4 pt-12 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-14'>
           <Badge className='mb-5' variant='outline'>
-            人物写真素材库
+            {m.home_page_portrait_resource_library()}
           </Badge>
           <h1 className='text-4xl font-semibold tracking-tight text-balance sm:text-6xl'>
-            为人物写真，
+            {m.home_page_for_your_next_portrait()}
             <br />
-            备好发型与姿势
+            {m.home_page_find_the_hair_and_pose()}
           </h1>
           <p className='text-muted-foreground mx-auto mt-4 max-w-xl text-balance sm:text-lg'>
-            每条素材都带中英文提示词与参考图，浏览、复制、下载，一步到位。
+            {m.home_page_browse_references_copy_chinese_or_english_()}
           </p>
           <div className='mt-8 flex flex-wrap justify-center gap-3'>
             <Link className={buttonVariants({ size: 'lg' })} to='/hair'>
-              浏览发型
+              {m.home_page_browse_hairstyles()}
               <ArrowRightIcon />
             </Link>
             <Link
               className={buttonVariants({ size: 'lg', variant: 'outline' })}
               to='/pose'
             >
-              浏览姿势
+              {m.home_page_browse_poses()}
               <ArrowRightIcon />
             </Link>
           </div>
           <p className='text-muted-foreground mt-5 text-xs'>
-            不生成图片 · 无需登录 · 免费使用
+            {m.home_page_no_image_generation_no_sign_in_required_fr()}
           </p>
         </section>
 
         <section className='mx-auto max-w-6xl px-4 pb-12 sm:px-6'>
           <div className='grid gap-5 md:grid-cols-2'>
             <EntryCard
-              description='披发、短发、卷发，女生男生都有，每款附三视图参考。'
+              description={m.home_page_long_short_and_curly_hairstyles_for_everyo()}
               section={data.hair}
-              title='发型库'
+              title={m.blog_tools_hair_library()}
               to='/hair'
-              verb='浏览发型'
+              verb={m.home_page_browse_hairstyles()}
             />
             <EntryCard
-              description='坐姿、站姿、近景，黑线白底白模，直接当动作参考。'
+              description={m.home_page_seated_standing_and_close_up_poses_drawn_a()}
               section={data.pose}
-              title='姿势库'
+              title={m.blog_tools_pose_library()}
               to='/pose'
-              verb='浏览姿势'
+              verb={m.home_page_browse_poses()}
             />
           </div>
           <div className='mt-5 grid gap-5 md:grid-cols-2'>
@@ -175,7 +194,8 @@ export function HomePage({ data }: { data: HomeData }) {
                   </div>
                 </div>
                 <span className='inline-flex items-center gap-1.5 text-sm font-medium'>
-                  打开工具 <ArrowRightIcon className='size-4' />
+                  {m.home_page_open_tool()}{' '}
+                  <ArrowRightIcon className='size-4' />
                 </span>
               </Link>
             ))}
@@ -184,10 +204,10 @@ export function HomePage({ data }: { data: HomeData }) {
 
         <section className='mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6'>
           <h2 className='text-center text-2xl font-semibold tracking-tight'>
-            拿来就能用
+            {m.home_page_ready_to_use()}
           </h2>
           <p className='text-muted-foreground mt-2 mb-8 text-center'>
-            素材浏览、色彩分析与提示词构建，无需登录，免费使用。
+            {m.home_page_browse_resources_analyze_colors_and_build_()}
           </p>
           <ul className='grid gap-5 md:grid-cols-3'>
             {FEATURES.map(({ description, icon: Icon, title }) => (

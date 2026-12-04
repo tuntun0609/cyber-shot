@@ -1,3 +1,7 @@
+import * as m from '@/paraglide/messages'
+import type { TranslatedItem } from './translations'
+import { itemName, tagName } from './translations'
+
 export const CATEGORIES = ['hair', 'body', 'pose'] as const
 
 export type Category = (typeof CATEGORIES)[number]
@@ -13,18 +17,30 @@ export const BROWSE_CATEGORY_ORDER = [
 export type BrowseCategory = (typeof BROWSE_CATEGORY_ORDER)[number]
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  body: '身材',
-  hair: '发型',
-  pose: '动作',
+  get body() {
+    return m.view_body()
+  },
+  get hair() {
+    return m.view_hair()
+  },
+  get pose() {
+    return m.view_pose()
+  },
 }
 
 export const GENDER_LABELS: Record<ItemView['gender'], string> = {
-  any: '不限',
-  female: '女',
-  male: '男',
+  get any() {
+    return m.number_field_row_any()
+  },
+  get female() {
+    return m.catalog_browser_women()
+  },
+  get male() {
+    return m.catalog_browser_men()
+  },
 }
 
-export interface ItemView {
+export interface ItemView extends TranslatedItem {
   category: Category
   deprecated: boolean
   gender: 'female' | 'male' | 'any'
@@ -72,9 +88,15 @@ export function isBrowseCategory(value: string): value is Category {
 }
 
 const IMAGE_ALT_NOUNS: Record<Category, string> = {
-  body: '身材参考图',
-  hair: '发型三视图参考图',
-  pose: '人像姿势参考图',
+  get body() {
+    return m.view_body_reference()
+  },
+  get hair() {
+    return m.view_three_view_hairstyle_reference()
+  },
+  get pose() {
+    return m.view_portrait_pose_reference()
+  },
 }
 
 // 给公开页面的素材图生成描述性 alt：名称 + 适用性别 + 图类型 + 关键标签
@@ -83,12 +105,20 @@ export function itemImageAlt(
   kind: 'photo' | 'skeleton' = 'photo'
 ): string {
   if (kind === 'skeleton') {
-    return `${item.name}姿势骨架图，黑线白底白模动作参考`
+    return m.view_pose_skeleton_black_on_white_mannequin_ref({
+      v0: itemName(item),
+    })
   }
-  const subjects = { any: '', female: '女性', male: '男性' } as const
+  const subjects = {
+    any: '',
+    female: m.view_female(),
+    male: m.view_male(),
+  } as const
   const subject = subjects[item.gender]
-  const parts = [item.name, `${subject}${IMAGE_ALT_NOUNS[item.category]}`]
-  const tags = item.tags.slice(0, 3).join('、')
+  const parts = [itemName(item), `${subject}${IMAGE_ALT_NOUNS[item.category]}`]
+  const tags = (item.tagEntries?.map(tagName) ?? item.tags)
+    .slice(0, 3)
+    .join('、')
   if (tags) {
     parts.push(tags)
   }

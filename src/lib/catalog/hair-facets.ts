@@ -1,3 +1,4 @@
+import * as m from '@/paraglide/messages'
 export interface HairLength {
   height: number
   label: string
@@ -23,10 +24,18 @@ export interface HairTagGroup {
 }
 
 export const HAIR_TAG_GROUPS: readonly HairTagGroup[] = [
-  { key: 'length', label: '长度', tags: HAIR_LENGTHS.map(({ tag }) => tag) },
+  {
+    key: 'length',
+    get label() {
+      return m.catalog_browser_length()
+    },
+    tags: HAIR_LENGTHS.map(({ tag }) => tag),
+  },
   {
     key: 'bangs',
-    label: '刘海',
+    get label() {
+      return m.facet_bangs()
+    },
     tags: [
       '齐刘海',
       '八字刘海',
@@ -42,12 +51,16 @@ export const HAIR_TAG_GROUPS: readonly HairTagGroup[] = [
   },
   {
     key: 'parting',
-    label: '分缝',
+    get label() {
+      return m.facet_parting()
+    },
     tags: ['中分', '侧分', '微分', '无明显分缝'],
   },
   {
     key: 'curl',
-    label: '卷度',
+    get label() {
+      return m.facet_curl()
+    },
     tags: [
       '直发',
       '内扣',
@@ -68,7 +81,9 @@ export const HAIR_TAG_GROUPS: readonly HairTagGroup[] = [
   },
   {
     key: 'cut',
-    label: '剪裁',
+    get label() {
+      return m.facet_cut()
+    },
     tags: [
       '低层次',
       '层次',
@@ -90,7 +105,9 @@ export const HAIR_TAG_GROUPS: readonly HairTagGroup[] = [
   },
   {
     key: 'style',
-    label: '风格与其他',
+    get label() {
+      return m.facet_style()
+    },
     tags: ['日系', '中性', '男孩风', '黑发', '披发', '露耳'],
   },
 ]
@@ -121,19 +138,41 @@ export interface HairBucket {
 }
 
 export const HAIR_BUCKETS: readonly HairBucket[] = [
-  { key: 'very-short', label: '超短发', lengths: ['超短发'] },
+  {
+    key: 'very-short',
+    get label() {
+      return m.facet_very_short()
+    },
+    lengths: ['超短发'],
+  },
   {
     key: 'short',
-    label: '短发 · 齐耳到齐颈',
+    get label() {
+      return m.facet_short()
+    },
     lengths: ['短发', '齐耳', '下巴', '齐颈'],
   },
   {
     key: 'medium',
-    label: '中长发 · 锁骨到齐肩',
+    get label() {
+      return m.facet_medium()
+    },
     lengths: ['锁骨发', '齐肩', '中长发'],
   },
-  { key: 'long', label: '长发', lengths: ['长发'] },
-  { key: 'other', label: '其他', lengths: [] },
+  {
+    key: 'long',
+    get label() {
+      return m.facet_long()
+    },
+    lengths: ['长发'],
+  },
+  {
+    key: 'other',
+    get label() {
+      return m.catalog_browser_other()
+    },
+    lengths: [],
+  },
 ]
 
 export function hairBucketOf(tags: readonly string[]): string {

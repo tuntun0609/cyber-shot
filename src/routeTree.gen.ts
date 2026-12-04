@@ -21,6 +21,7 @@ import { Route as CatalogHairRouteImport } from './routes/_catalog/hair'
 import { Route as CatalogPoseRouteImport } from './routes/_catalog/pose'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCategoryRouteRouteImport } from './routes/admin/$category/route'
+import { Route as AdminTagsRouteImport } from './routes/admin/tags'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CyberShotSplatRouteImport } from './routes/cyber-shot.$'
@@ -91,6 +92,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminCategoryRouteRoute = AdminCategoryRouteRouteImport.update({
   id: '/$category',
   path: '/$category',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminTagsRoute = AdminTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/$category/$id': typeof CategoryIdRoute
   '/hair': typeof CatalogHairRoute
   '/pose': typeof CatalogPoseRoute
+  '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/$category/$id': typeof CategoryIdRoute
   '/hair': typeof CatalogHairRoute
   '/pose': typeof CatalogPoseRoute
+  '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/$category/$id': typeof CategoryIdRoute
   '/_catalog/hair': typeof CatalogHairRoute
   '/_catalog/pose': typeof CatalogPoseRoute
+  '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cyber-shot/$': typeof CyberShotSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/$category/$id'
     | '/hair'
     | '/pose'
+    | '/admin/tags'
     | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/$category/$id'
     | '/hair'
     | '/pose'
+    | '/admin/tags'
     | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/$category/$id'
     | '/_catalog/hair'
     | '/_catalog/pose'
+    | '/admin/tags'
     | '/blog/$slug'
     | '/cyber-shot/$'
     | '/sign-in/$'
@@ -406,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/$category'
       fullPath: '/admin/$category'
       preLoaderRoute: typeof AdminCategoryRouteRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/tags': {
+      id: '/admin/tags'
+      path: '/tags'
+      fullPath: '/admin/tags'
+      preLoaderRoute: typeof AdminTagsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/blog/': {
@@ -528,11 +547,13 @@ const AdminCategoryRouteRouteWithChildren =
 
 interface AdminRouteRouteChildren {
   AdminCategoryRouteRoute: typeof AdminCategoryRouteRouteWithChildren
+  AdminTagsRoute: typeof AdminTagsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCategoryRouteRoute: AdminCategoryRouteRouteWithChildren,
+  AdminTagsRoute: AdminTagsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

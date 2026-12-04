@@ -3,9 +3,9 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import type * as React from 'react'
-
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
 
 function Dialog<Payload = unknown>({
   ...props
@@ -73,7 +73,7 @@ function DialogContent({
             }
           >
             <XIcon />
-            <span className='sr-only'>Close</span>
+            <span className='sr-only'>{m.facet_close()}</span>
           </DialogPrimitive.Close>
         ) : null}
       </DialogPrimitive.Popup>
@@ -111,7 +111,7 @@ function DialogFooter({
       {children}
       {showCloseButton ? (
         <DialogPrimitive.Close render={<Button variant='outline' />}>
-          Close
+          {m.facet_close()}
         </DialogPrimitive.Close>
       ) : null}
     </div>

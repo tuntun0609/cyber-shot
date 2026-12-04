@@ -16,11 +16,14 @@ import {
   listPromptVersions,
   savePromptVersion,
 } from '@/lib/prompt/versions'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 
-const savedTime = new Intl.DateTimeFormat('zh-CN', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-})
+const savedTime = () =>
+  new Intl.DateTimeFormat(getLocale(), {
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+  })
 
 interface VersionAction {
   kind: 'restore' | 'delete'
@@ -60,26 +63,26 @@ function VersionRow({
             className='text-muted-foreground text-xs tabular-nums'
             dateTime={version.createdAt}
           >
-            {savedTime.format(new Date(version.createdAt))}
+            {savedTime().format(new Date(version.createdAt))}
           </time>
         </div>
         <Button
           aria-controls={pending === 'restore' ? confirmId : undefined}
           aria-expanded={pending === 'restore'}
-          aria-label={`恢复「${version.name}」`}
+          aria-label={m.prompt_versions_restore({ v0: String(version.name) })}
           onClick={pending === 'restore' ? onCancel : restore}
           size='sm'
           variant='outline'
         >
-          恢复
+          {m.prompt_versions_restore_270()}
         </Button>
         <Button
           aria-controls={pending === 'delete' ? confirmId : undefined}
           aria-expanded={pending === 'delete'}
-          aria-label={`删除「${version.name}」`}
+          aria-label={m.prompt_versions_delete({ v0: String(version.name) })}
           onClick={pending === 'delete' ? onCancel : remove}
           size='icon-sm'
-          title='删除版本'
+          title={m.prompt_versions_delete_version()}
           variant='ghost'
         >
           <Trash2Icon />
@@ -94,10 +97,12 @@ function VersionRow({
             className='text-muted-foreground mr-auto text-xs'
             id={`${confirmId}-hint`}
           >
-            {pending === 'restore' ? '将替换当前草稿。' : '删除后无法撤销。'}
+            {pending === 'restore'
+              ? m.prompt_versions_this_replaces_your_current_draft()
+              : m.prompt_versions_deletion_cannot_be_undone()}
           </span>
           <Button onClick={onCancel} size='xs' variant='ghost'>
-            取消
+            {m.prompt_json_import_cancel()}
           </Button>
           <Button
             aria-describedby={`${confirmId}-hint`}
@@ -105,7 +110,9 @@ function VersionRow({
             size='xs'
             variant={pending === 'delete' ? 'destructive' : 'default'}
           >
-            {pending === 'restore' ? '确认恢复' : '确认删除'}
+            {pending === 'restore'
+              ? m.prompt_versions_confirm_restore()
+              : m.prompt_versions_confirm_deletion()}
           </Button>
         </div>
       ) : null}
@@ -152,9 +159,11 @@ export function PromptVersions({
         )
         setVersions((prev) => [version, ...(prev ?? [])])
         form.reset()
-        toast.success(`已保存「${version.name}」`)
+        toast.success(m.prompt_versions_saved({ v0: String(version.name) }))
       } catch {
-        toast.error('未能保存版本，请检查浏览器存储权限或剩余空间。')
+        toast.error(
+          m.prompt_versions_could_not_save_check_browser_storage_permi()
+        )
       }
     },
     [config]
@@ -169,7 +178,7 @@ export function PromptVersions({
     if (action.kind === 'restore') {
       onRestore(version.config)
       setOpen(false)
-      toast.success(`已恢复「${version.name}」`)
+      toast.success(m.prompt_versions_restored({ v0: String(version.name) }))
       return
     }
     try {
@@ -178,9 +187,11 @@ export function PromptVersions({
         (prev) => prev?.filter((entry) => entry.id !== version.id) ?? null
       )
       setAction(null)
-      toast.success(`已删除「${version.name}」`)
+      toast.success(m.prompt_versions_deleted({ v0: String(version.name) }))
     } catch {
-      toast.error('未能删除版本，请检查浏览器存储权限。')
+      toast.error(
+        m.prompt_versions_could_not_delete_check_browser_storage_per()
+      )
     }
   }, [action, onRestore])
 
@@ -188,7 +199,7 @@ export function PromptVersions({
     <Popover onOpenChange={changeOpen} open={open}>
       <PopoverTrigger disabled={disabled} render={<Button variant='outline' />}>
         <ArchiveIcon />
-        版本存档
+        {m.prompt_versions_saved_versions()}
       </PopoverTrigger>
       <PopoverContent
         align='end'
@@ -197,28 +208,29 @@ export function PromptVersions({
       >
         <div className='space-y-1'>
           <h2 className='text-sm font-semibold' id={titleId}>
-            版本存档
+            {m.prompt_versions_saved_versions()}
           </h2>
           <p className='text-muted-foreground text-xs'>
-            仅保存在当前浏览器，清除站点数据后无法找回。
+            {m.prompt_versions_versions_stay_in_this_browser_and_cannot_b()}
           </p>
         </div>
         <form className='flex items-center gap-2' onSubmit={save}>
           <Input
-            aria-label='版本名称（选填）'
+            aria-label={m.prompt_versions_version_name_optional()}
             autoComplete='off'
             className='flex-1'
             maxLength={80}
             name='name'
-            placeholder='版本名称（选填）'
+            placeholder={m.prompt_versions_version_name_optional()}
           />
           <Button disabled={versions === null} type='submit'>
-            保存当前版本
+            {m.prompt_versions_save_current_version()}
           </Button>
         </form>
         <div className='border-t pt-2'>
           <h3 className='text-muted-foreground text-xs font-medium'>
-            已存版本{versions ? ` · ${versions.length}` : ''}
+            {m.prompt_versions_stored_versions()}
+            {versions ? ` · ${versions.length}` : ''}
           </h3>
           {versions?.length ? (
             <ul className='divide-y'>
@@ -238,8 +250,8 @@ export function PromptVersions({
           ) : (
             <p className='text-muted-foreground pt-2 text-sm'>
               {versions
-                ? '还没有存档，可以先保存当前配置。'
-                : '无法读取存档，请检查浏览器是否允许本站使用本地存储。'}
+                ? m.prompt_versions_no_versions_yet_save_your_current_setup_to()
+                : m.prompt_versions_could_not_read_versions_check_that_local_s()}
             </p>
           )}
         </div>

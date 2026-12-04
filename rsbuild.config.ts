@@ -1,4 +1,5 @@
 import { isBuiltin } from 'node:module'
+import { paraglideRspackPlugin } from '@inlang/paraglide-js'
 import { defineConfig } from '@rsbuild/core'
 import { pluginMdx } from '@rsbuild/plugin-mdx'
 import { pluginReact } from '@rsbuild/plugin-react'
@@ -51,4 +52,14 @@ export default defineConfig(({ command }) => ({
     tanstackStart(),
   ],
   server: { port: 3000 },
+  tools: {
+    rspack: {
+      plugins: [
+        paraglideRspackPlugin({
+          project: './project.inlang',
+          emitTsDeclarations: true,
+        }),
+      ],
+    },
+  },
 }))

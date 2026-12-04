@@ -19,6 +19,7 @@ import type { ItemView } from '@/lib/catalog/view'
 import type { PromptConfig } from '@/lib/prompt/build'
 import type { Lang } from '@/lib/prompt/fields'
 import { parsePromptJson } from '@/lib/prompt/import'
+import * as m from '@/paraglide/messages'
 
 export function PromptJsonImport({
   disabled,
@@ -44,7 +45,10 @@ export function PromptJsonImport({
       return { preview: parsePromptJson(source, items, lang) }
     } catch (cause) {
       return {
-        error: cause instanceof Error ? cause.message : '无法读取 JSON。',
+        error:
+          cause instanceof Error
+            ? cause.message
+            : m.prompt_json_import_could_not_read_json(),
       }
     }
   }, [items, lang, source])
@@ -62,7 +66,7 @@ export function PromptJsonImport({
     if (preview) {
       onImport(preview.config)
       changeOpen(false)
-      toast.success('已替换当前草稿')
+      toast.success(m.prompt_json_import_current_draft_replaced())
     }
   }, [changeOpen, onImport, preview])
 
@@ -70,18 +74,17 @@ export function PromptJsonImport({
     <Dialog onOpenChange={changeOpen} open={open}>
       <DialogTrigger disabled={disabled} render={<Button variant='outline' />}>
         <FileInputIcon aria-hidden='true' data-icon='inline-start' />
-        导入 JSON
+        {m.prompt_json_import_import_json()}
       </DialogTrigger>
       <DialogContent className='max-h-[90dvh] gap-4 overflow-y-auto overscroll-contain sm:max-w-lg'>
         <DialogHeader className='pr-7'>
-          <DialogTitle>导入提示词 JSON</DialogTitle>
+          <DialogTitle>{m.prompt_json_import_import_prompt_json()}</DialogTitle>
           <DialogDescription>
-            粘贴本页生成的中英文
-            JSON。确认替换后，未包含的字段会清空，已存版本不受影响。
+            {m.prompt_json_import_paste_chinese_or_english_json_exported_her()}
           </DialogDescription>
         </DialogHeader>
         <div className='grid min-w-0 gap-2'>
-          <Label htmlFor={inputId}>提示词 JSON</Label>
+          <Label htmlFor={inputId}>{m.prompt_json_import_prompt_json()}</Label>
           <Textarea
             aria-describedby={error ? feedbackId : undefined}
             aria-invalid={!!error}
@@ -90,7 +93,7 @@ export function PromptJsonImport({
             className='field-sizing-fixed h-36'
             id={inputId}
             onChange={changeSource}
-            placeholder={'{\n  "hair": { "color": "深棕" }\n}'}
+            placeholder={m.prompt_json_import_paste_exported_json_here()}
             spellCheck={false}
             value={source}
           />
@@ -104,8 +107,10 @@ export function PromptJsonImport({
           {preview ? (
             <div className='bg-muted grid gap-1.5 rounded-2xl p-3'>
               <p className='text-sm font-medium'>
-                已识别 {preview.sections.length} 个分块 ·{' '}
-                {preview.config.lang === 'zh' ? '中文' : '英文'} JSON
+                {m.prompt_json_import_recognized()} {preview.sections.length}{' '}
+                {m.prompt_json_import_sections()}{' '}
+                {preview.config.lang === 'zh' ? '中文' : m.lens_tool_english()}{' '}
+                JSON
               </p>
               <p className='text-muted-foreground text-sm'>
                 {preview.sections.join('、')}
@@ -121,9 +126,11 @@ export function PromptJsonImport({
           ) : null}
         </div>
         <DialogFooter>
-          <DialogClose render={<Button variant='outline' />}>取消</DialogClose>
+          <DialogClose render={<Button variant='outline' />}>
+            {m.prompt_json_import_cancel()}
+          </DialogClose>
           <Button disabled={!preview} onClick={apply}>
-            替换当前草稿
+            {m.prompt_json_import_replace_current_draft()}
           </Button>
         </DialogFooter>
       </DialogContent>

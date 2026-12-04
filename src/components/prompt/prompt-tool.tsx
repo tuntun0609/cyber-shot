@@ -15,8 +15,10 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { GenderFilter } from '@/lib/catalog/search'
+import { itemName } from '@/lib/catalog/translations'
 import type { Category, ItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
+import { useLocale } from '@/lib/i18n/use-locale'
 import type {
   PromptConfig,
   PromptFormat,
@@ -35,7 +37,10 @@ import type {
   SectionKey,
 } from '@/lib/prompt/fields'
 import { readFieldNumber, SECTIONS } from '@/lib/prompt/fields'
+import { fieldLabel } from '@/lib/prompt/ui-label'
 import { PROMPT_DRAFT_KEY } from '@/lib/prompt/versions'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 import { CatalogPicker } from './catalog-picker'
 import { HairImageCopy } from './hair-image-copy'
 import { NumberFieldRow } from './number-field-row'
@@ -54,7 +59,12 @@ const LANG_OPTIONS: { label: string; value: Lang }[] = [
 ]
 
 const FORMAT_OPTIONS: { label: string; value: PromptFormat }[] = [
-  { label: '文本', value: 'text' },
+  {
+    get label() {
+      return m.prompt_tool_text()
+    },
+    value: 'text',
+  },
   { label: 'JSON', value: 'json' },
 ]
 
@@ -104,11 +114,13 @@ function FieldRow({
   return (
     <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
       <span className='text-muted-foreground pt-1 text-sm'>
-        {field.label}
-        {field.multiple ? <span className='text-xs'>（多选）</span> : null}
+        {fieldLabel(field.label)}
+        {field.multiple ? (
+          <span className='text-xs'>{m.prompt_tool_multiple()}</span>
+        ) : null}
       </span>
       <ToggleGroup
-        aria-label={field.label}
+        aria-label={fieldLabel(field.label)}
         className='flex-wrap'
         multiple={field.multiple}
         onValueChange={handleChange}
@@ -123,7 +135,7 @@ function FieldRow({
             key={option.id}
             value={option.id}
           >
-            {option.label}
+            {fieldLabel(option.label)}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -148,7 +160,10 @@ function CatalogRow({
   const handlePick = useCallback(() => onPick(category), [category, onPick])
   return (
     <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center'>
-      <span className='text-muted-foreground text-sm'>{label}素材</span>
+      <span className='text-muted-foreground text-sm'>
+        {label}
+        {m.prompt_tool_resource()}
+      </span>
       {item ? (
         <div className='flex items-center gap-3'>
           <span className='bg-muted ring-foreground/10 relative block aspect-3/4 w-12 shrink-0 overflow-hidden rounded-lg ring-1'>
@@ -162,13 +177,13 @@ function CatalogRow({
             />
           </span>
           <span className='min-w-0 flex-1 truncate text-sm font-medium'>
-            {item.name}
+            {itemName(item)}
           </span>
           <Button onClick={handlePick} size='sm' variant='outline'>
-            更换
+            {m.prompt_tool_change()}
           </Button>
           <Button
-            aria-label={`移除${label}素材`}
+            aria-label={m.prompt_tool_remove_resource({ v0: String(label) })}
             onClick={onClear}
             size='icon-sm'
             variant='ghost'
@@ -185,7 +200,9 @@ function CatalogRow({
             variant='outline'
           >
             <LibraryIcon />
-            {hasItems ? `从${label}库选择` : '暂无素材'}
+            {hasItems
+              ? m.prompt_tool_choose_from_library({ v0: String(label) })
+              : m.prompt_tool_no_resources_yet()}
           </Button>
         </div>
       )}
@@ -196,6 +213,7 @@ function CatalogRow({
 function SectionCard({
   catalogItems,
   index,
+  lang,
   onChange,
   onPick,
   section,
@@ -203,6 +221,7 @@ function SectionCard({
 }: {
   catalogItems: ItemView[]
   index: number
+  lang: Lang
   onChange: (key: SectionKey, patch: SectionPatch) => void
   onPick: (category: Category) => void
   section: PromptSection
@@ -254,7 +273,7 @@ function SectionCard({
         <span className='text-muted-foreground w-5 text-sm tabular-nums'>
           {index + 1}
         </span>
-        <h2 className='font-medium'>{section.label.zh}</h2>
+        <h2 className='font-medium'>{fieldLabel(section.label.zh)}</h2>
         {count > 0 ? <Badge variant='secondary'>{count}</Badge> : null}
         <ChevronDownIcon className='text-muted-foreground ml-auto size-4 transition-transform group-open:rotate-180' />
       </summary>
@@ -281,11 +300,11 @@ function SectionCard({
         {section.referencePrompts ? (
           <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
             <span className='text-muted-foreground pt-1 text-sm'>
-              参考提示词
+              {m.prompt_tool_suggested_prompts()}
             </span>
             <div className='space-y-2'>
               <ToggleGroup
-                aria-label='参考提示词'
+                aria-label={m.prompt_tool_suggested_prompts()}
                 className='flex-wrap'
                 onValueChange={handleReference}
                 size='sm'
@@ -298,27 +317,31 @@ function SectionCard({
                     aria-controls={`prompt-${key}-extra`}
                     className={SELECTED_CHIP}
                     key={prompt.label}
-                    title={prompt.text}
-                    value={prompt.text}
+                    title={lang === 'zh' ? prompt.text : prompt.en}
+                    value={lang === 'zh' ? prompt.text : prompt.en}
                   >
-                    {prompt.label}
+                    {fieldLabel(prompt.label)}
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
               <p className='text-muted-foreground text-xs'>
-                点击替换下方补充内容，填充后可继续编辑。
+                {m.prompt_tool_select_one_to_replace_the_notes_below_then()}
               </p>
             </div>
           </div>
         ) : null}
         <div className='grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start'>
-          <span className='text-muted-foreground pt-2 text-sm'>补充</span>
+          <span className='text-muted-foreground pt-2 text-sm'>
+            {m.prompt_tool_notes()}
+          </span>
           <Textarea
-            aria-label={`${section.label.zh}补充`}
+            aria-label={m.prompt_tool_notes_260({
+              v0: String(fieldLabel(section.label.zh)),
+            })}
             className='min-h-10'
             id={`prompt-${key}-extra`}
             onChange={handleExtra}
-            placeholder={section.extraPlaceholder}
+            placeholder={fieldLabel(section.extraPlaceholder)}
             value={state.extra}
           />
         </div>
@@ -333,6 +356,7 @@ function genderFilter(state: PromptState): GenderFilter {
 }
 
 export function PromptTool({ items }: { items: ItemView[] }) {
+  useLocale()
   const catalogItems = useMemo(
     () => items.filter((item) => !item.deprecated),
     [items]
@@ -344,7 +368,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
   )
   const [config, setConfig] = useState<PromptConfig>(() => ({
     format: 'text',
-    lang: 'zh',
+    lang: getLocale() === 'zh' ? 'zh' : 'en',
     state: createDefaultState(),
   }))
   const { format, lang, state } = config
@@ -363,9 +387,10 @@ export function PromptTool({ items }: { items: ItemView[] }) {
   // 服务端渲染默认状态，挂载后再读取本地保存的表单，避免水合不一致
   useEffect(() => {
     try {
-      restoreConfig(
-        JSON.parse(localStorage.getItem(PROMPT_DRAFT_KEY) ?? 'null')
-      )
+      const draft = localStorage.getItem(PROMPT_DRAFT_KEY)
+      if (draft) {
+        restoreConfig(JSON.parse(draft))
+      }
     } catch {
       // 存储内容损坏或不可读时使用默认表单
     }
@@ -442,10 +467,10 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         <div className='mb-6 flex flex-wrap items-end justify-between gap-4'>
           <div>
             <h1 className='text-2xl font-semibold tracking-tight'>
-              提示词构建
+              {m.prompt_tool_prompt_builder()}
             </h1>
             <p className='text-muted-foreground mt-1 text-sm'>
-              点击目录跳到对应模块，空着的模块不会输出。表单只保存在本机浏览器。
+              {m.prompt_tool_jump_between_sections_using_the_contents_e()}
             </p>
           </div>
           <div className='flex flex-wrap items-center gap-2'>
@@ -462,7 +487,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
             />
             <Button onClick={handleReset} variant='outline'>
               <RotateCcwIcon />
-              重置
+              {m.prompt_tool_reset()}
             </Button>
           </div>
         </div>
@@ -472,6 +497,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
               catalogItems={catalogItems}
               index={index}
               key={section.key}
+              lang={lang}
               onChange={updateSection}
               onPick={setPicking}
               section={section}
@@ -482,7 +508,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         >
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <ToggleGroup
-              aria-label='输出语言'
+              aria-label={m.prompt_tool_output_language()}
               onValueChange={handleLang}
               size='sm'
               spacing={1}
@@ -495,12 +521,12 @@ export function PromptTool({ items }: { items: ItemView[] }) {
                   key={option.value}
                   value={option.value}
                 >
-                  {option.label}
+                  {fieldLabel(option.label)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
             <ToggleGroup
-              aria-label='输出格式'
+              aria-label={m.prompt_tool_output_format()}
               onValueChange={handleFormat}
               size='sm'
               spacing={1}
@@ -513,7 +539,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
                   key={option.value}
                   value={option.value}
                 >
-                  {option.label}
+                  {fieldLabel(option.label)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -524,14 +550,18 @@ export function PromptTool({ items }: { items: ItemView[] }) {
             </pre>
           ) : (
             <p className='text-muted-foreground bg-muted rounded-2xl p-4 text-sm'>
-              选择或填写模块后，这里会实时生成提示词。
+              {m.prompt_tool_choose_options_or_fill_in_a_section_to_pre()}
             </p>
           )}
           <p className='text-muted-foreground text-xs'>
-            预设选项与素材提示词会按所选语言输出；补充文本按原样输出，切换语言不会翻译。
+            {m.prompt_tool_presets_and_library_prompts_use_the_select()}
           </p>
           {output ? (
-            <CopyButton label='复制提示词' text={output} variant='default' />
+            <CopyButton
+              label={m.prompt_tool_copy_prompt()}
+              text={output}
+              variant='default'
+            />
           ) : null}
           {hairItem ? (
             <HairImageCopy item={hairItem} key={hairItem.id} />

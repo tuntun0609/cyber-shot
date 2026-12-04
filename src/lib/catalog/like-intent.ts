@@ -1,3 +1,5 @@
+import { getLocale } from '@/paraglide/runtime'
+import { localizedPath } from '../i18n/routing'
 import type { CatalogSearch } from './search'
 import { validateCatalogSearch } from './search'
 import type { ItemView } from './view'
@@ -13,7 +15,7 @@ export function beginLikeIntent(
     STORAGE_KEY,
     JSON.stringify({ hash, id: item.id, previewSearch })
   )
-  return `/${item.category}/${item.id}#${hash}`
+  return `${localizedPath(`/${item.category}/${item.id}`, getLocale())}#${hash}`
 }
 
 // 回跳标记必须与当前标签页中的点击匹配，分享链接或取消登录都不会点赞。

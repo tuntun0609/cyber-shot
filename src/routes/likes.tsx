@@ -8,14 +8,18 @@ import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { loadMyLikes, saveItemLike } from '@/lib/catalog/likes.functions'
+import { itemName } from '@/lib/catalog/translations'
 import { CATEGORY_LABELS } from '@/lib/catalog/view'
+import { localizedPath } from '@/lib/i18n/routing'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { pageTitle } from '@/lib/site'
+import * as m from '@/paraglide/messages'
 
 export const Route = createFileRoute('/likes')({
   component: LikesPage,
   head: () => ({
     meta: [
-      { title: pageTitle('我的喜欢') },
+      { title: pageTitle(m.site_navigation_my_likes()) },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
@@ -37,7 +41,7 @@ function UnavailableLike({
       await saveItemLike({ data: { itemId: id, liked: false } })
       onRemove(id)
     } catch {
-      toast.error('未能移除，请重试')
+      toast.error(m.likes_could_not_remove_try_again())
     } finally {
       setBusy(false)
     }
@@ -45,9 +49,9 @@ function UnavailableLike({
   return (
     <div className='text-muted-foreground flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-4 text-center'>
       <ImageOffIcon aria-hidden className='size-6' />
-      <span className='text-sm'>素材已失效</span>
+      <span className='text-sm'>{m.likes_resource_unavailable()}</span>
       <Button disabled={busy} onClick={remove} size='sm' variant='outline'>
-        移除
+        {m.likes_remove()}
       </Button>
     </div>
   )
@@ -84,9 +88,9 @@ function LikesList() {
   if (failed) {
     return (
       <div className='flex items-center gap-3' role='alert'>
-        暂时无法读取喜欢的素材。
+        {m.likes_could_not_load_your_likes()}
         <Button onClick={retry} variant='outline'>
-          重试
+          {m.likes_retry()}
         </Button>
       </div>
     )
@@ -94,7 +98,7 @@ function LikesList() {
   if (!entries) {
     return (
       <p className='text-muted-foreground' role='status'>
-        正在读取喜欢的素材…
+        {m.likes_loading_your_likes()}
       </p>
     )
   }
@@ -102,16 +106,16 @@ function LikesList() {
     return (
       <div className='grid justify-items-center gap-3 rounded-2xl border border-dashed px-4 py-16 text-center'>
         <HeartIcon aria-hidden className='text-muted-foreground size-7' />
-        <h2 className='text-lg font-semibold'>还没有喜欢的素材</h2>
+        <h2 className='text-lg font-semibold'>{m.likes_no_likes_yet()}</h2>
         <p className='text-muted-foreground text-sm'>
-          在快速预览或素材详情里点亮爱心，下次就能在这里找到它。
+          {m.likes_tap_the_heart_in_a_preview_or_on_a_resourc()}
         </p>
         <div className='mt-2 flex gap-2'>
           <Link className={buttonVariants({ variant: 'outline' })} to='/hair'>
-            逛发型库
+            {m.likes_explore_hairstyles()}
           </Link>
           <Link className={buttonVariants({ variant: 'outline' })} to='/pose'>
-            逛姿势库
+            {m.likes_explore_poses()}
           </Link>
         </div>
       </div>
@@ -140,7 +144,7 @@ function LikesList() {
                 <p className='text-muted-foreground text-xs'>
                   {CATEGORY_LABELS[item.category]}
                 </p>
-                <p className='truncate text-sm font-medium'>{item.name}</p>
+                <p className='truncate text-sm font-medium'>{itemName(item)}</p>
               </div>
             </Link>
           ) : (
@@ -153,27 +157,30 @@ function LikesList() {
 }
 
 function LikesPage() {
+  const returnTo = localizedPath('/likes', useLocale())
   const { isLoaded, userId } = useAuth()
   return (
     <>
       <SiteHeader />
       <main className='mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-12'>
         <header className='space-y-2'>
-          <h1 className='text-3xl font-semibold tracking-tight'>我的喜欢</h1>
+          <h1 className='text-3xl font-semibold tracking-tight'>
+            {m.site_navigation_my_likes()}
+          </h1>
           <p className='text-muted-foreground text-sm'>
-            仅自己可见 · 最近喜欢的素材排在最前
+            {m.likes_private_to_you_most_recent_first()}
           </p>
         </header>
         {userId ? <LikesList key={userId} /> : null}
         {isLoaded && !userId ? (
           <div className='grid justify-items-start gap-3'>
-            <p>登录后即可查看你喜欢的素材。</p>
+            <p>{m.likes_sign_in_to_view_your_liked_resources()}</p>
             <SignInButton
-              forceRedirectUrl='/likes'
+              forceRedirectUrl={returnTo}
               mode='modal'
-              signUpForceRedirectUrl='/likes'
+              signUpForceRedirectUrl={returnTo}
             >
-              <Button>登录</Button>
+              <Button>{m.site_header_sign_in()}</Button>
             </SignInButton>
           </div>
         ) : null}

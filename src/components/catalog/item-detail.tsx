@@ -13,13 +13,17 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { contentLanguage, itemName, tagName } from '@/lib/catalog/translations'
 import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
   GENDER_LABELS,
   itemImageAlt,
 } from '@/lib/catalog/view'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
+import * as m from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
 import { ItemLikeButton } from './item-like-button'
@@ -84,20 +88,30 @@ function ImagePanel({ item }: { item: ItemView }) {
       <div className='flex flex-wrap items-center justify-between gap-3'>
         {item.skeletonSrc ? (
           <ToggleGroup
-            aria-label='预览图'
+            aria-label={m.item_detail_preview_image()}
             onValueChange={kind.onValueChange}
             spacing={0}
             value={[kind.value]}
             variant='outline'
           >
-            <ToggleGroupItem value='photo'>原图</ToggleGroupItem>
-            <ToggleGroupItem value='skeleton'>骨架图</ToggleGroupItem>
+            <ToggleGroupItem value='photo'>
+              {m.item_detail_original()}
+            </ToggleGroupItem>
+            <ToggleGroupItem value='skeleton'>
+              {m.item_detail_skeleton()}
+            </ToggleGroupItem>
           </ToggleGroup>
         ) : null}
         <div className='flex flex-wrap gap-2'>
-          <DownloadLink href={item.imageSrc} label='下载原图' />
+          <DownloadLink
+            href={item.imageSrc}
+            label={m.item_detail_download_original()}
+          />
           {item.skeletonSrc ? (
-            <DownloadLink href={item.skeletonSrc} label='下载骨架图' />
+            <DownloadLink
+              href={item.skeletonSrc}
+              label={m.item_detail_download_skeleton()}
+            />
           ) : null}
         </div>
       </div>
@@ -106,16 +120,16 @@ function ImagePanel({ item }: { item: ItemView }) {
 }
 
 function PromptCard({ item }: { item: ItemView }) {
-  const lang = useSegment<PromptLang>('zh')
+  const lang = useSegment<PromptLang>(getLocale() === 'zh' ? 'zh' : 'en')
   const text = lang.value === 'zh' ? item.promptZh : item.promptEn
 
   return (
     <Card aria-labelledby='prompt-heading' role='region'>
       <CardHeader>
-        <CardTitle id='prompt-heading'>提示词</CardTitle>
+        <CardTitle id='prompt-heading'>{m.case_gallery_prompt()}</CardTitle>
         <CardAction>
           <ToggleGroup
-            aria-label='提示词语言'
+            aria-label={m.item_detail_prompt_language()}
             onValueChange={lang.onValueChange}
             spacing={0}
             value={[lang.value]}
@@ -142,13 +156,15 @@ function PromptCard({ item }: { item: ItemView }) {
       </CardContent>
       <CardFooter className='flex-wrap gap-2'>
         <CopyButton
-          label={`复制${PROMPT_LANG_LABELS[lang.value]}`}
+          label={m.item_detail_copy({
+            v0: String(PROMPT_LANG_LABELS[lang.value]),
+          })}
           size='lg'
           text={text}
           variant='default'
         />
         <CopyButton
-          label='复制中英双语'
+          label={m.item_detail_copy_chinese_and_english()}
           size='lg'
           text={`${item.promptEn}\n${item.promptZh}`}
         />
@@ -164,6 +180,7 @@ export function ItemDetail({
   children?: ReactNode
   item: BrowseItemView
 }) {
+  const locale = useLocale()
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} />
@@ -175,7 +192,7 @@ export function ItemDetail({
             role='status'
           >
             <TriangleAlertIcon className='mt-0.5 size-4 shrink-0' />
-            该素材已下架，不再出现在素材库中，仅保留此页面供已有链接访问。
+            {m.item_detail_this_resource_is_no_longer_listed_this_pag()}
           </div>
         ) : null}
 
@@ -184,31 +201,45 @@ export function ItemDetail({
             {CATEGORY_LABELS[item.category]} / #{item.id}
           </p>
           <div className='flex flex-wrap items-center justify-between gap-2'>
-            <h1 className='text-3xl font-semibold tracking-tight text-balance'>
-              {item.name}
+            <h1
+              className='text-3xl font-semibold tracking-tight text-balance'
+              lang={contentLanguage(item.names, locale)}
+            >
+              {itemName(item)}
             </h1>
+            {locale !== 'zh' && !item.names?.[locale] && (
+              <Badge variant='outline'>{m.original()}</Badge>
+            )}
             {item.deprecated ? null : <ItemLikeButton item={item} />}
           </div>
           <p className='text-muted-foreground text-sm'>
-            适用性别：{GENDER_LABELS[item.gender]}
+            {m.item_detail_for()}
+            {GENDER_LABELS[item.gender]}
           </p>
         </div>
 
         {item.tags.length > 0 ? (
-          <ul aria-label='标签' className='flex flex-wrap gap-2'>
-            {item.tags.map((tag) => (
-              <li key={tag}>
+          <ul
+            aria-label={m.catalog_browser_tags()}
+            className='flex flex-wrap gap-2'
+          >
+            {item.tagEntries?.map((tag) => (
+              <li key={tag.id}>
                 <Badge
                   className='h-8 px-3 text-sm'
+                  lang={contentLanguage(tag, locale)}
                   render={
                     <Link
-                      search={{ t: tag }}
+                      search={{ t: `id:${tag.id}` }}
                       to={item.category === 'pose' ? '/pose' : '/hair'}
                     />
                   }
+                  title={
+                    locale !== 'zh' && !tag[locale] ? m.original() : undefined
+                  }
                   variant='outline'
                 >
-                  {tag}
+                  {tagName(tag)}
                 </Badge>
               </li>
             ))}

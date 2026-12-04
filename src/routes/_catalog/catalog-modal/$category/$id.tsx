@@ -3,12 +3,17 @@ import {
   Link,
   notFound,
   redirect,
+  useRouter,
 } from '@tanstack/react-router'
 import { ArrowRightIcon } from 'lucide-react'
+import { useCallback, useRef } from 'react'
 import { ItemDetail } from '@/components/catalog/item-detail'
 import { Modal } from '@/components/catalog/modal'
 import { buttonVariants } from '@/components/ui/button'
 import { catalogItemHead } from '@/lib/catalog/item-head'
+import { itemName } from '@/lib/catalog/translations'
+import { useLocale } from '@/lib/i18n/use-locale'
+import * as m from '@/paraglide/messages'
 
 export const Route = createFileRoute('/_catalog/catalog-modal/$category/$id')({
   beforeLoad: ({ location, params }) => {
@@ -32,9 +37,27 @@ export const Route = createFileRoute('/_catalog/catalog-modal/$category/$id')({
 })
 
 function ItemModal() {
+  const locale = useLocale()
+  const openedIn = useRef(locale)
+  const router = useRouter()
   const item = Route.useLoaderData()
+  const search = Route.useSearch()
+  // After a language switch, Back still points at the list in its old language.
+  const closeToList = useCallback(
+    () =>
+      router.navigate({
+        to: item.category === 'pose' ? '/pose' : '/hair',
+        search,
+        replace: true,
+        resetScroll: false,
+      }),
+    [item.category, router, search]
+  )
   return (
-    <Modal title={item.name}>
+    <Modal
+      onDismiss={openedIn.current === locale ? undefined : closeToList}
+      title={itemName(item)}
+    >
       <ItemDetail item={item}>
         <Link
           className={buttonVariants({
@@ -47,7 +70,7 @@ function ItemModal() {
           search={{}}
           to='/$category/$id'
         >
-          查看完整详情
+          {m.page_id_view_full_details()}
           <ArrowRightIcon aria-hidden='true' />
         </Link>
       </ItemDetail>

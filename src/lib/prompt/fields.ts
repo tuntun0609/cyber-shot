@@ -53,7 +53,7 @@ export interface PromptSection {
   jsonKey: string
   key: string
   label: Bilingual
-  referencePrompts?: readonly { label: string; text: string }[]
+  referencePrompts?: readonly { label: string; text: string; en: string }[]
 }
 
 function option(id: string, zh: string, en: string, label = zh): FieldOption {
@@ -118,50 +118,62 @@ export const SECTIONS = [
       {
         label: '清甜',
         text: '气质清甜亲切。',
+        en: 'A sweet, approachable presence.',
       },
       {
         label: '清冷',
         text: '气质清冷沉静。',
+        en: 'A cool, composed presence.',
       },
       {
         label: '温柔',
         text: '气质温柔恬静。',
+        en: 'A gentle, tranquil presence.',
       },
       {
         label: '明艳',
         text: '气质明艳大方。',
+        en: 'A radiant, confident presence.',
       },
       {
         label: '自然',
         text: '气质自然随和。',
+        en: 'A natural, easygoing presence.',
       },
       {
         label: '知性',
         text: '气质知性优雅。',
+        en: 'An intellectual, elegant presence.',
       },
       {
         label: '灵动',
         text: '气质活泼灵动。',
+        en: 'A lively, playful presence.',
       },
       {
         label: '古典',
         text: '气质古典含蓄。',
+        en: 'A classical, understated presence.',
       },
       {
         label: '梦幻',
         text: '气质空灵，如梦似幻。',
+        en: 'An ethereal, dreamlike presence.',
       },
       {
         label: '酷飒',
         text: '气质洒脱，英气十足。',
+        en: 'A bold, free-spirited presence.',
       },
       {
         label: '慵懒',
         text: '气质慵懒自在。',
+        en: 'A relaxed, unhurried presence.',
       },
       {
         label: '成熟',
         text: '气质沉稳从容。',
+        en: 'A mature, self-assured presence.',
       },
     ],
   },
