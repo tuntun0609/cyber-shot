@@ -17,6 +17,7 @@ export const catalogItems = sqliteTable(
     category: text('category', { enum: ['hair', 'body', 'pose'] }).notNull(),
     name: text('name').notNull(),
     promptEn: text('prompt_en').notNull(),
+    promptJa: text('prompt_ja'),
     promptZh: text('prompt_zh').notNull(),
     tags: text('tags', { mode: 'json' })
       .$type<string[]>()

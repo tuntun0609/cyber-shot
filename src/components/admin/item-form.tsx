@@ -2,11 +2,16 @@ import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { PlusIcon } from 'lucide-react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { UploadedImage } from '@/components/admin/image-field'
 import { ImageField } from '@/components/admin/image-field'
 import { ItemNameEditor } from '@/components/admin/item-name-editor'
+import type {
+  PromptDraft,
+  PromptEditorHandle,
+} from '@/components/admin/item-prompt-editor'
+import { ItemPromptEditor } from '@/components/admin/item-prompt-editor'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { createItem, updateItem } from '@/lib/admin/admin.functions'
 import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
 import { suggestItemName } from '@/lib/admin/translations.functions'
@@ -42,6 +46,7 @@ const FIELD_LABELS: Record<string, string> = {
   name: '中文原名',
   names: '译名',
   promptEn: '英文提示词',
+  promptJa: '日文提示词',
   promptZh: '中文提示词',
   skeleton: '骨架图',
   tags: '标签',
@@ -116,8 +121,12 @@ export function ItemForm({
   const [gender, setGender] = useState<Gender>(initial?.gender ?? 'any')
   const [name, setName] = useState(initial?.name ?? '')
   const [editedNames, setEditedNames] = useState<Translations>({})
-  const [promptZh, setPromptZh] = useState(initial?.promptZh ?? '')
-  const [promptEn, setPromptEn] = useState(initial?.promptEn ?? '')
+  const promptEditor = useRef<PromptEditorHandle | null>(null)
+  // 中英文每次提交；日文只在编辑后提交，以免覆盖其他管理员刚补的译文。
+  const [prompts, setPrompts] = useState<PromptDraft>({
+    promptEn: initial?.promptEn,
+    promptZh: initial?.promptZh,
+  })
   const [tagsText, setTagsText] = useState(initial?.tags.join(', ') ?? '')
   const [image, setImage] = useState<UploadedImage | undefined>()
   // undefined 保留原骨架图，null 清除，字符串为新上传的 key
@@ -146,14 +155,10 @@ export function ItemForm({
       setEditedNames((draft) => ({ ...draft, [locale]: value }))
     }
   }, [])
-  const handlePromptZh = useCallback(
-    (event: ChangeEvent<HTMLTextAreaElement>) =>
-      setPromptZh(event.target.value),
-    []
-  )
-  const handlePromptEn = useCallback(
-    (event: ChangeEvent<HTMLTextAreaElement>) =>
-      setPromptEn(event.target.value),
+  const handlePrompt = useCallback(
+    (field: keyof PromptDraft, value: string) => {
+      setPrompts((draft) => ({ ...draft, [field]: value }))
+    },
     []
   )
   const handleTags = useCallback(
@@ -180,7 +185,7 @@ export function ItemForm({
   )
 
   const submit = useCallback(async () => {
-    const base = { gender, name, promptEn, promptZh, tags }
+    const base = { gender, name, ...prompts, tags }
     if (!(initial || image)) {
       toast.error('请上传图片')
       return
@@ -201,6 +206,7 @@ export function ItemForm({
         })
     if (!parsed.success) {
       const field = String(parsed.error.issues[0]?.path[0] ?? '')
+      promptEditor.current?.focusField(field)
       toast.error(`请检查「${FIELD_LABELS[field] ?? '表单'}」`)
       return
     }
@@ -232,8 +238,7 @@ export function ItemForm({
     image,
     initial,
     name,
-    promptEn,
-    promptZh,
+    prompts,
     router,
     skeleton,
     tags,
@@ -332,34 +337,14 @@ export function ItemForm({
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>提示词</CardTitle>
-            <CardDescription>中英文并排，便于对照</CardDescription>
-          </CardHeader>
-          <CardContent className='grid gap-5 sm:grid-cols-2'>
-            <div className='grid content-start gap-2'>
-              <Label htmlFor='prompt-zh'>中文提示词</Label>
-              <Textarea
-                className='min-h-28'
-                id='prompt-zh'
-                maxLength={1000}
-                onChange={handlePromptZh}
-                value={promptZh}
-              />
-            </div>
-            <div className='grid content-start gap-2'>
-              <Label htmlFor='prompt-en'>英文提示词</Label>
-              <Textarea
-                className='min-h-28'
-                id='prompt-en'
-                maxLength={1000}
-                onChange={handlePromptEn}
-                value={promptEn}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <ItemPromptEditor
+          onChange={handlePrompt}
+          ref={promptEditor}
+          values={{
+            ...prompts,
+            promptJa: prompts.promptJa ?? initial?.promptJa,
+          }}
+        />
         {children}
       </div>
       <div className='grid min-w-0 gap-5 xl:sticky xl:top-6 xl:max-h-[calc(100svh-3rem)] xl:self-start xl:overflow-y-auto xl:pr-1'>

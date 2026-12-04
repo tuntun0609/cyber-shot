@@ -76,9 +76,13 @@ function matches(
   if (!query) {
     return true
   }
-  return [item.name, item.promptZh, item.promptEn, ...item.tags].some((text) =>
-    text.toLowerCase().includes(query)
-  )
+  return [
+    item.name,
+    item.promptZh,
+    item.promptEn,
+    item.promptJa,
+    ...item.tags,
+  ].some((text) => text?.toLowerCase().includes(query))
 }
 
 function ToggleButton({

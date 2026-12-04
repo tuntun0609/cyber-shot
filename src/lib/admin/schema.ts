@@ -9,7 +9,7 @@ export type ImageExtension = (typeof IMAGE_EXTENSIONS)[number]
 
 export const NAME_MAX = 50
 export const TRANSLATED_NAME_MAX = 160
-const PROMPT_MAX = 1000
+export const PROMPT_MAX = 1000
 const TAG_MAX = 20
 const TAGS_MAX = 10
 
@@ -44,6 +44,12 @@ const fields = {
   gender: z.enum(['female', 'male', 'any']),
   name: requiredText(NAME_MAX),
   promptEn: requiredText(PROMPT_MAX),
+  promptJa: z
+    .string()
+    .trim()
+    .max(PROMPT_MAX)
+    .transform((text) => text || null)
+    .nullish(),
   promptZh: requiredText(PROMPT_MAX),
   tags: tagsSchema,
 }

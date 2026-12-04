@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n/routing'
 import * as m from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 import { hairKeyTags } from './hair-facets'
@@ -51,6 +52,7 @@ export interface ItemView extends TranslatedItem {
   imageSrc: string
   name: string
   promptEn: string
+  promptJa?: string
   promptZh: string
   skeletonSrc?: string
   tags: string[]
@@ -67,6 +69,29 @@ export interface CaseView {
 
 export interface BrowseItemView extends ItemView {
   likeCount: number
+}
+
+export const COPY_PROMPT_LABELS = {
+  en: m.catalog_browser_copy_english,
+  ja: m.catalog_browser_copy_japanese,
+  zh: m.catalog_browser_copy_chinese,
+} satisfies Record<Locale, () => string>
+
+export function itemPrompts(
+  item: Pick<ItemView, 'promptEn' | 'promptJa' | 'promptZh'>,
+  preferred: Locale
+) {
+  const english = { locale: 'en', text: item.promptEn } as const
+  const options: { locale: Locale; text: string }[] = [
+    { locale: 'zh', text: item.promptZh },
+    english,
+  ]
+  if (item.promptJa?.trim()) {
+    options.push({ locale: 'ja', text: item.promptJa })
+  }
+  const selected =
+    options.find((option) => option.locale === preferred) ?? english
+  return { options, selected }
 }
 
 export function itemCardTagLine(

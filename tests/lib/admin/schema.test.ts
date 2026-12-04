@@ -49,6 +49,14 @@ describe('createItemSchema', () => {
     expect(ok({ ...base, promptZh: '字'.repeat(1000) })).toBe(true)
   })
 
+  test('新素材可不填日文，填写时与中英文使用相同的长度限制', () => {
+    expect(createItemSchema.parse(base).promptJa).toBeUndefined()
+    expect(
+      createItemSchema.parse({ ...base, promptJa: ' 立ち姿 ' }).promptJa
+    ).toBe('立ち姿')
+    expect(ok({ ...base, promptJa: 'あ'.repeat(1001) })).toBe(false)
+  })
+
   test('图片 key 只接受上传接口生成的格式', () => {
     for (const key of [
       '../secret.png',
@@ -87,6 +95,15 @@ describe('updateItemSchema', () => {
 
   test('image 和 skeleton 都可以省略，表示保留原值', () => {
     expect(okUpdate(update)).toBe(true)
+  })
+
+  test('编辑日文提示词：省略保留原文，空白或显式 null 清除译文', () => {
+    expect(updateItemSchema.parse(update).promptJa).toBeUndefined()
+    for (const promptJa of ['   ', null]) {
+      expect(
+        updateItemSchema.parse({ ...update, promptJa }).promptJa
+      ).toBeNull()
+    }
   })
 
   test('译名按语言局部更新，区分未提交与显式清空', () => {

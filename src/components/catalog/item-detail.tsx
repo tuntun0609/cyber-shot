@@ -17,24 +17,21 @@ import { contentLanguage, itemName, tagName } from '@/lib/catalog/translations'
 import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
+  COPY_PROMPT_LABELS,
   GENDER_LABELS,
   itemImageAlt,
+  itemPrompts,
 } from '@/lib/catalog/view'
+import type { Locale } from '@/lib/i18n/routing'
+import { LANGUAGE_NAME, LANGUAGE_TAG } from '@/lib/i18n/routing'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
-import { getLocale } from '@/paraglide/runtime'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
 import { ItemLikeButton } from './item-like-button'
 
 type ImageKind = 'photo' | 'skeleton'
-type PromptLang = 'zh' | 'en'
-
-const PROMPT_LANG_LABELS: Record<PromptLang, string> = {
-  en: 'English',
-  zh: '中文',
-}
 
 // 单选分段控件：忽略取消选中，保证总有一项选中
 function useSegment<T extends string>(initial: T) {
@@ -119,48 +116,55 @@ function ImagePanel({ item }: { item: ItemView }) {
   )
 }
 
-function PromptCard({ item }: { item: ItemView }) {
-  const lang = useSegment<PromptLang>(getLocale() === 'zh' ? 'zh' : 'en')
-  const text = lang.value === 'zh' ? item.promptZh : item.promptEn
+function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
+  const lang = useSegment(locale)
+  const { options, selected } = itemPrompts(item, lang.value)
 
   return (
     <Card aria-labelledby='prompt-heading' role='region'>
-      <CardHeader>
+      <CardHeader className='flex flex-wrap items-center justify-between gap-2'>
         <CardTitle id='prompt-heading'>{m.case_gallery_prompt()}</CardTitle>
         <CardAction>
           <ToggleGroup
             aria-label={m.item_detail_prompt_language()}
             onValueChange={lang.onValueChange}
             spacing={0}
-            value={[lang.value]}
+            value={[selected.locale]}
             variant='outline'
           >
-            {(['zh', 'en'] as const).map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {PROMPT_LANG_LABELS[value]}
+            {options.map((option) => (
+              <ToggleGroupItem
+                key={option.locale}
+                lang={LANGUAGE_TAG[option.locale]}
+                value={option.locale}
+              >
+                {LANGUAGE_NAME[option.locale]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className='grid gap-2'>
+        {lang.value !== selected.locale && (
+          <p className='text-muted-foreground text-sm'>
+            {m.catalog_prompt_japanese_unavailable()}
+          </p>
+        )}
         <p
           className={cn(
             'leading-relaxed',
-            lang.value === 'en' ? 'text-[15px]' : 'text-base'
+            selected.locale === 'en' ? 'text-[15px]' : 'text-base'
           )}
-          lang={lang.value === 'en' ? 'en' : 'zh-CN'}
+          lang={LANGUAGE_TAG[selected.locale]}
         >
-          {text}
+          {selected.text}
         </p>
       </CardContent>
       <CardFooter className='flex-wrap gap-2'>
         <CopyButton
-          label={m.item_detail_copy({
-            v0: String(PROMPT_LANG_LABELS[lang.value]),
-          })}
+          label={COPY_PROMPT_LABELS[selected.locale]()}
           size='lg'
-          text={text}
+          text={selected.text}
           variant='default'
         />
         <CopyButton
@@ -246,7 +250,7 @@ export function ItemDetail({
           </ul>
         ) : null}
 
-        <PromptCard item={item} />
+        <PromptCard item={item} key={`${item.id}:${locale}`} locale={locale} />
         {children}
       </div>
     </div>

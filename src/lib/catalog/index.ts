@@ -57,6 +57,7 @@ export function toView(item: CatalogItem): ItemView {
     imageSrc: imageUrl(item.image),
     name: item.name,
     promptEn: item.promptEn,
+    promptJa: item.promptJa ?? undefined,
     promptZh: item.promptZh,
     skeletonSrc: item.skeleton ? imageUrl(item.skeleton) : undefined,
     tags: item.tags,

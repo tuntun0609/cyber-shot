@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite'
 import { expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { searchAliases, translated } from '@/lib/catalog/translations'
+import { itemPrompts } from '@/lib/catalog/view'
 
 test('migration preserves tag identity, order and translations across legacy writes', () => {
   const db = new Database(':memory:')
@@ -47,4 +48,23 @@ test('fallback is per field, never via English; search includes all known aliase
   expect(
     searchAliases({ name: '示例', names: { ja: '見本' }, tagEntries: [tag] })
   ).toEqual(['示例', '見本', '短发', 'Short hair', 'ショート'])
+})
+
+test('素材提示词保留所选语言，缺少日译时仅提供真实存在的中英文版本', () => {
+  const item = {
+    promptEn: 'short hair',
+    promptJa: 'ショートヘア',
+    promptZh: '短发',
+  }
+  expect(itemPrompts(item, 'ja').selected).toEqual({
+    locale: 'ja',
+    text: 'ショートヘア',
+  })
+  expect(itemPrompts(item, 'zh').selected.text).toBe('短发')
+  expect(itemPrompts(item, 'en').selected.text).toBe('short hair')
+  for (const promptJa of [undefined, '  ']) {
+    const { selected, options } = itemPrompts({ ...item, promptJa }, 'ja')
+    expect(selected).toEqual({ locale: 'en', text: 'short hair' })
+    expect(options.map((option) => option.locale)).not.toContain('ja')
+  }
 })

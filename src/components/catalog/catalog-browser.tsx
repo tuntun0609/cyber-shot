@@ -67,9 +67,11 @@ import type {
 } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
+  COPY_PROMPT_LABELS,
   GENDER_LABELS,
   itemCardTagLine,
   itemImageAlt,
+  itemPrompts,
 } from '@/lib/catalog/view'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
@@ -127,6 +129,7 @@ function matchesQuery(item: ItemView, query: string) {
     ...searchAliases(item),
     item.promptZh,
     item.promptEn,
+    item.promptJa ?? '',
     ...item.tags,
   ])
 }
@@ -317,6 +320,12 @@ function ItemCard({
     item.category === 'pose' ? (item.thumbAspectRatio ?? 3 / 4) : 4 / 5
   const thumbAspectRatio = item.thumbAspectRatio ?? previewAspectRatio
   const keyLine = itemCardTagLine(item)
+  const locale = getLocale()
+  const { options, selected } = itemPrompts(item, locale)
+  const copyOptions = [
+    selected,
+    ...options.filter((option) => option.locale !== selected.locale),
+  ]
 
   return (
     <li className='min-w-0'>
@@ -371,30 +380,22 @@ function ItemCard({
           ) : null}
           <CopyButton
             className='can-hover:hidden absolute top-2 right-2 shadow-sm'
-            label={
-              getLocale() === 'zh'
-                ? m.catalog_browser_copy_chinese()
-                : m.catalog_browser_copy_english()
-            }
+            label={COPY_PROMPT_LABELS[selected.locale]()}
             size='sm'
-            text={getLocale() === 'zh' ? item.promptZh : item.promptEn}
+            text={selected.text}
             variant='secondary'
           />
-          <div className='can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100 pointer-events-none absolute inset-x-0 bottom-0 flex gap-2 bg-linear-to-t from-black/55 to-transparent p-2 pt-8 opacity-0 transition-opacity'>
-            <CopyButton
-              className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
-              label={m.catalog_browser_copy_chinese()}
-              size='xs'
-              text={item.promptZh}
-              variant='secondary'
-            />
-            <CopyButton
-              className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
-              label={m.catalog_browser_copy_english()}
-              size='xs'
-              text={item.promptEn}
-              variant='secondary'
-            />
+          <div className='can-hover:flex can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100 pointer-events-none absolute inset-x-0 bottom-0 hidden flex-wrap gap-2 bg-linear-to-t from-black/55 to-transparent p-2 pt-8 opacity-0 transition-opacity'>
+            {copyOptions.map((option) => (
+              <CopyButton
+                className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
+                key={option.locale}
+                label={COPY_PROMPT_LABELS[option.locale]()}
+                size='xs'
+                text={option.text}
+                variant='secondary'
+              />
+            ))}
           </div>
         </div>
         <div className='flex flex-1 flex-col gap-1 p-3'>
@@ -402,7 +403,7 @@ function ItemCard({
             className='can-hover:hover:text-primary min-w-0 truncate text-sm font-medium transition-colors'
             lang={contentLanguage(item.names)}
             title={
-              getLocale() !== 'zh' && contentLanguage(item.names) === 'zh-CN'
+              locale !== 'zh' && contentLanguage(item.names) === 'zh-CN'
                 ? m.original()
                 : undefined
             }
@@ -410,6 +411,11 @@ function ItemCard({
           >
             {itemName(item)}
           </Link>
+          {selected.locale !== locale && (
+            <p className='text-muted-foreground text-xs'>
+              {m.catalog_prompt_japanese_unavailable()}
+            </p>
+          )}
           <div className='text-muted-foreground flex items-center justify-between gap-2 text-xs'>
             <p className='min-w-0 truncate'>{keyLine || ' '}</p>
             <span className='inline-flex shrink-0 items-center gap-1 tabular-nums'>

@@ -26,13 +26,13 @@ const itemFields = {
 } as const
 
 async function seedLegacyCases(DB: D1Database) {
-  await createDb(DB)
-    .insert(catalogItems)
-    .values([
-      { ...itemFields, category: 'hair', id: 1 },
-      { ...itemFields, category: 'pose', id: 2 },
-    ])
+  // 此处数据库尚在 0002，历史记录只能使用当时已存在的列。
+  const item = DB.prepare(`INSERT INTO catalog_items
+    (id, category, name, prompt_en, prompt_zh, gender, image, thumb)
+    VALUES (?, ?, '素材', 'preview', '参考图', 'any', 'preview.jpg', 'preview.jpg')`)
   await DB.batch([
+    item.bind(1, 'hair'),
+    item.bind(2, 'pose'),
     DB.prepare(
       "INSERT INTO catalog_cases (id, image, prompt) VALUES (12, 'old.jpg', '旧提示词')"
     ),
@@ -136,6 +136,16 @@ describe('成图案例 · D1', () => {
   })
 
   test('迁移为每个旧关联保留图片和提示词，不推测历史作者', async () => {
+    const oldItem = await db
+      .select()
+      .from(catalogItems)
+      .where(eq(catalogItems.id, 1))
+      .get()
+    expect(oldItem).toMatchObject({
+      promptEn: 'preview',
+      promptJa: null,
+      promptZh: '参考图',
+    })
     const legacy = {
       authorId: null,
       featuredPriority: 0,

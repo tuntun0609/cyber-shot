@@ -1,0 +1,1 @@
+ALTER TABLE `catalog_items` ADD `prompt_ja` text;
