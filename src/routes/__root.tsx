@@ -81,7 +81,15 @@ function RootLayout() {
       enableSystem
     >
       <ClerkProvider
-        appearance={{ theme: shadcn }}
+        appearance={{
+          signIn: {
+            elements: {
+              modalBackdrop: { paddingBlock: '1rem' },
+              modalContent: { margin: 'auto 0' },
+            },
+          },
+          theme: shadcn,
+        }}
         localization={zhCN}
         signInFallbackRedirectUrl='/admin'
         signInUrl='/sign-in'

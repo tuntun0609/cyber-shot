@@ -1,7 +1,6 @@
 import { useAuth, useClerk } from '@clerk/tanstack-react-start'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { HeartIcon } from 'lucide-react'
-import type { MouseEvent } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -127,29 +126,22 @@ export function ItemLikeButton({ item }: { item: LikeItem }) {
   const router = useRouter()
   const [attempt, setAttempt] = useState(0)
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
-  const signIn = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) => {
-      const { location } = router.state
-      const dialog = event.currentTarget.closest<HTMLElement>('[role="dialog"]')
-      try {
-        const returnTo = beginLikeIntent(
-          item,
-          location.maskedLocation
-            ? validateCatalogSearch(location.search)
-            : null
-        )
-        clerk.openSignIn({
-          forceRedirectUrl: returnTo,
-          signUpForceRedirectUrl: returnTo,
-          withSignUp: true,
-          ...(dialog ? { getContainer: () => dialog } : {}),
-        })
-      } catch {
-        toast.error('无法保存登录前的操作，请先从导航栏登录再点喜欢')
-      }
-    },
-    [clerk, item, router]
-  )
+  const signIn = useCallback(() => {
+    const { location } = router.state
+    try {
+      const returnTo = beginLikeIntent(
+        item,
+        location.maskedLocation ? validateCatalogSearch(location.search) : null
+      )
+      clerk.openSignIn({
+        forceRedirectUrl: returnTo,
+        signUpForceRedirectUrl: returnTo,
+        withSignUp: true,
+      })
+    } catch {
+      toast.error('无法保存登录前的操作，请先从导航栏登录再点喜欢')
+    }
+  }, [clerk, item, router])
 
   return isLoaded && userId ? (
     <MemberLikeButton
