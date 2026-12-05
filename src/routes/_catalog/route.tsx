@@ -13,16 +13,25 @@ const POSE_PATH = /^\/(?:catalog-modal\/)?pose(?:\/|$)/u
 export const Route = createFileRoute('/_catalog')({
   component: CatalogLayout,
   loader: () => loadBrowseCatalog(),
-  pendingComponent: CatalogBrowserFallback,
+  pendingComponent: CatalogPending,
   staleTime: 30_000,
   validateSearch: validateCatalogSearch,
 })
 
-function CatalogLayout() {
+function useCatalogCategory(): BrowseCategory {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const category: BrowseCategory = POSE_PATH.test(pathname) ? 'pose' : 'hair'
+  return POSE_PATH.test(pathname) ? 'pose' : 'hair'
+}
+
+function CatalogPending() {
+  const category = useCatalogCategory()
+  return <CatalogBrowserFallback category={category} />
+}
+
+function CatalogLayout() {
+  const category = useCatalogCategory()
   return (
     <>
       <CatalogBrowser category={category} items={Route.useLoaderData()} />

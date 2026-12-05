@@ -6,17 +6,24 @@ import {
 } from '@tanstack/react-router'
 import {
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   HeartIcon,
   SearchIcon,
   SearchXIcon,
   SlidersHorizontalIcon,
   XIcon,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { SiteHeader } from '@/components/site/site-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { SearchInput } from '@/components/ui/search-input'
 import {
@@ -470,7 +477,7 @@ function LengthButton({
     <button
       aria-pressed={selected}
       className={cn(
-        'border-input bg-background flex min-w-16 flex-none flex-col items-center gap-0.5 rounded-xl border px-2 py-1.5 text-xs transition-colors',
+        'border-input bg-background flex min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-xs transition-colors',
         selected
           ? 'border-primary bg-primary/10 text-primary'
           : 'can-hover:hover:bg-muted',
@@ -481,11 +488,95 @@ function LengthButton({
       type='button'
     >
       <HairLengthIcon height={height} tag={tag} />
-      <span className='font-medium'>{label}</span>
-      <span className='text-muted-foreground text-[11px] leading-none tabular-nums'>
-        {count}
+      <span className='flex min-w-0 flex-col items-start gap-0.5'>
+        <span className='text-left font-medium'>{label}</span>
+        <span className='text-muted-foreground text-[11px] leading-none tabular-nums'>
+          {count}
+        </span>
       </span>
     </button>
+  )
+}
+
+function LengthFilter({
+  counts,
+  dictionary,
+  onClear,
+  onTag,
+  tags,
+}: {
+  counts: Record<string, number>
+  dictionary: Map<string, CatalogTag>
+  onClear: () => void
+  onTag: (value: string, checked: boolean) => void
+  tags: string[]
+}) {
+  const locale = useLocale()
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  const selected = HAIR_LENGTHS.filter(({ tag }) => tags.includes(tag))
+  const labelFor = ({ label, tag }: (typeof HAIR_LENGTHS)[number]) =>
+    locale === 'zh' ? label : translated(tag, dictionary.get(tag), locale)
+  let summary: string = m.catalog_browser_all()
+  if (selected.length === 1) {
+    summary = labelFor(selected[0])
+  } else if (selected.length > 1) {
+    summary = `${m.catalog_browser_selected()} ${selected.length}`
+  }
+
+  return (
+    <Popover onOpenChange={setOpen} open={open}>
+      <PopoverTrigger
+        render={
+          <Button
+            className='max-w-44'
+            variant={selected.length > 0 ? 'secondary' : 'outline'}
+          />
+        }
+      >
+        <span className='truncate'>
+          {m.catalog_browser_hair_length()} · {summary}
+        </span>
+        <ChevronDownIcon className='size-3.5 shrink-0' />
+      </PopoverTrigger>
+      <PopoverContent
+        align='end'
+        aria-label={m.catalog_browser_hair_length()}
+        className='w-88 max-w-[calc(100vw-2rem)] space-y-3'
+      >
+        <div className='flex items-center justify-between gap-3'>
+          <h2 className='text-sm font-semibold'>
+            {m.catalog_browser_hair_length()}
+          </h2>
+          <Button
+            aria-pressed={selected.length === 0}
+            onClick={onClear}
+            size='xs'
+            variant={selected.length === 0 ? 'secondary' : 'ghost'}
+          >
+            {m.catalog_browser_all()}
+          </Button>
+        </div>
+        <div className='grid grid-cols-3 gap-1.5'>
+          {HAIR_LENGTHS.map((length) => (
+            <LengthButton
+              count={counts[length.tag] ?? 0}
+              height={length.height}
+              key={length.tag}
+              label={labelFor(length)}
+              onTag={onTag}
+              selected={tags.includes(length.tag)}
+              tag={length.tag}
+            />
+          ))}
+        </div>
+        <div className='flex justify-end'>
+          <Button onClick={close} size='sm'>
+            {m.catalog_browser_done()}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -560,6 +651,61 @@ function ResultsContent({
   return <ItemsGrid items={visible} search={search} />
 }
 
+function FilterSidebarControls({
+  activeCount,
+  onToggle,
+  open,
+  sidebarId,
+}: {
+  activeCount: number
+  onToggle: () => void
+  open: boolean
+  sidebarId: string
+}) {
+  const label = open
+    ? m.catalog_browser_hide_filters()
+    : m.catalog_browser_show_filters()
+  return (
+    <>
+      <div
+        className={cn(
+          'flex h-12 shrink-0 items-center gap-2 border-b px-3',
+          !open && 'hidden'
+        )}
+      >
+        <h2 className='text-sm font-medium'>{m.catalog_browser_filters()}</h2>
+        {activeCount > 0 ? (
+          <Badge className='tabular-nums' variant='secondary'>
+            {activeCount}
+          </Badge>
+        ) : null}
+      </div>
+      <Button
+        aria-controls={sidebarId}
+        aria-expanded={open}
+        aria-label={label}
+        className={cn(
+          'bg-background hover:bg-foreground hover:text-background absolute top-4 z-10 w-7 flex-col gap-2 px-0 shadow-sm [&_svg]:size-3.5',
+          open
+            ? '-right-3.5 h-11'
+            : 'left-0 h-20 rounded-l-none rounded-r-lg border-l-0'
+        )}
+        onClick={onToggle}
+        size='icon'
+        title={label}
+        variant='outline'
+      >
+        {open ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+        {open ? null : (
+          <span className='text-xs [writing-mode:vertical-rl]'>
+            {m.catalog_browser_filters()}
+          </span>
+        )}
+      </Button>
+    </>
+  )
+}
+
 export function CatalogBrowser({
   category,
   items,
@@ -570,6 +716,9 @@ export function CatalogBrowser({
   const search = useSearch({ from: '/_catalog' })
   const navigate = useNavigate()
   const locale = useLocale()
+  const sidebarId = useId()
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const toggleSidebar = useCallback(() => setSidebarOpen((open) => !open), [])
   const dictionary = useMemo(
     () =>
       new Map(
@@ -618,6 +767,14 @@ export function CatalogBrowser({
   const groupOf = useCallback(
     (tag: string) => (isHair ? hairGroupOf(tag) : tag),
     [isHair]
+  )
+  const clearLengths = useCallback(
+    () =>
+      update((prev) => ({
+        ...prev,
+        tags: prev.tags.filter((tag) => hairGroupOf(tag) !== 'length'),
+      })),
+    [update]
   )
   const live = useMemo(() => items.filter((item) => !item.deprecated), [items])
   const categoryLive = useMemo(
@@ -894,7 +1051,12 @@ export function CatalogBrowser({
     <>
       <SiteHeader wide />
       <div className='bg-background/85 sticky top-14 z-20 border-b backdrop-blur-md'>
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 md:flex-nowrap md:gap-4 md:px-6'>
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:flex-nowrap md:gap-4 md:px-6',
+            isHair ? 'py-2 md:h-14 md:py-0' : 'py-2.5'
+          )}
+        >
           <div className='flex shrink-0 items-baseline gap-2 whitespace-nowrap'>
             <h1 className='text-lg font-semibold tracking-tight md:text-xl'>
               {BROWSER_TITLES[category]}
@@ -908,11 +1070,16 @@ export function CatalogBrowser({
             </span>
           </div>
 
-          <div className='relative order-3 min-w-0 flex-1 basis-full md:order-0 md:max-w-md md:basis-auto'>
+          <div
+            className={cn(
+              'relative order-3 min-w-0 flex-1 md:order-0 md:max-w-md md:basis-auto',
+              isHair ? 'basis-1/2' : 'basis-full'
+            )}
+          >
             <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2' />
             <SearchInput
               aria-label={m.catalog_browser_search_resources()}
-              className='h-10 pr-10 pl-9'
+              className={cn('pr-10 pl-9', isHair ? 'h-8' : 'h-10')}
               clearOnEscape
               key={category}
               onSearch={handleQuery}
@@ -931,6 +1098,18 @@ export function CatalogBrowser({
               </Button>
             ) : null}
           </div>
+
+          {isHair ? (
+            <div className='order-4 shrink-0 md:order-0'>
+              <LengthFilter
+                counts={lengthCounts}
+                dictionary={dictionary}
+                onClear={clearLengths}
+                onTag={handleTag}
+                tags={tags}
+              />
+            </div>
+          ) : null}
 
           <div className='ml-auto flex items-center gap-2'>
             {isHair ? (
@@ -956,12 +1135,18 @@ export function CatalogBrowser({
             <Sheet>
               <SheetTrigger
                 render={
-                  <Button className='md:hidden' size='lg' variant='outline' />
+                  <Button
+                    className='md:hidden'
+                    size={isHair ? 'icon' : 'lg'}
+                    variant='outline'
+                  />
                 }
               >
                 <SlidersHorizontalIcon />
-                {m.catalog_browser_filters()}
-                {activeCount > 0 ? (
+                <span className={isHair ? 'sr-only' : undefined}>
+                  {m.catalog_browser_filters()}
+                </span>
+                {activeCount > 0 && !isHair ? (
                   <Badge className='tabular-nums'>{activeCount}</Badge>
                 ) : null}
               </SheetTrigger>
@@ -989,46 +1174,42 @@ export function CatalogBrowser({
             </Sheet>
           </div>
         </div>
-
-        {isHair ? (
-          <div className='flex scrollbar-none gap-1.5 overflow-x-auto px-4 pb-2.5 md:px-6 [&::-webkit-scrollbar]:hidden'>
-            {HAIR_LENGTHS.map(({ height, label, tag }) => (
-              <LengthButton
-                count={lengthCounts[tag] ?? 0}
-                height={height}
-                key={tag}
-                label={
-                  locale === 'zh'
-                    ? label
-                    : translated(tag, dictionary.get(tag), locale)
-                }
-                onTag={handleTag}
-                selected={tags.includes(tag)}
-                tag={tag}
-              />
-            ))}
-          </div>
-        ) : null}
       </div>
 
-      <div className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'>
+      <div
+        className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:data-[collapsed=true]:grid-cols-[0_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'
+        data-collapsed={!sidebarOpen}
+      >
         <aside
           aria-label={m.catalog_browser_filters()}
           className={cn(
-            'bg-sidebar text-sidebar-foreground sticky hidden border-r md:block',
+            'bg-sidebar text-sidebar-foreground sticky hidden min-h-0 min-w-0 flex-col border-r data-[collapsed=true]:border-r-0 md:flex',
             isHair
-              ? 'top-51 h-[calc(100svh-12.75rem)]'
+              ? 'top-28.25 h-[calc(100svh-7.0625rem)]'
               : 'top-29.25 h-[calc(100svh-7.3125rem)]'
           )}
+          data-collapsed={!sidebarOpen}
         >
-          <ScrollArea className='h-full'>
+          <FilterSidebarControls
+            activeCount={activeCount}
+            onToggle={toggleSidebar}
+            open={sidebarOpen}
+            sidebarId={sidebarId}
+          />
+          <ScrollArea
+            className={cn('min-h-0 flex-1', !sidebarOpen && 'hidden')}
+            id={sidebarId}
+          >
             <div className='p-3 pb-8'>
               <FilterPanel idPrefix='side' {...panelProps} />
             </div>
           </ScrollArea>
         </aside>
 
-        <main className='grid content-start gap-4 px-4 py-4 md:px-6 md:py-5'>
+        <main
+          className='grid min-w-0 content-start gap-4 px-4 py-4 md:px-6 md:py-5 md:data-[collapsed=true]:pl-10'
+          data-collapsed={!sidebarOpen}
+        >
           <div className='flex min-h-8 flex-wrap items-center gap-2'>
             <p aria-live='polite' className='text-muted-foreground text-sm'>
               {m.catalog_browser_showing_56()}{' '}
@@ -1090,31 +1271,64 @@ export function CatalogBrowser({
   )
 }
 
-export function CatalogBrowserFallback() {
+export function CatalogBrowserFallback({
+  category,
+}: {
+  category: BrowseCategory
+}) {
+  const isHair = category === 'hair'
   return (
     <div aria-busy='true'>
       <SiteHeader wide />
-      <div className='border-b'>
-        <div className='flex h-15 items-center gap-4 px-4 md:px-6'>
-          <Skeleton className='h-6 w-24' />
-          <Skeleton className='h-10 flex-1 md:max-w-md' />
-          <Skeleton className='ml-auto h-9 w-36' />
-        </div>
-        <div className='flex gap-2 overflow-hidden px-4 pb-3 md:px-6'>
-          {Array.from({ length: 9 }, (_, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: 骨架屏没有业务 id
-            <Skeleton className='h-16 w-16 flex-none rounded-xl' key={index} />
-          ))}
+      <div className='bg-background/85 sticky top-14 z-20 border-b backdrop-blur-md'>
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:flex-nowrap md:gap-4 md:px-6',
+            isHair ? 'py-2 md:h-14 md:py-0' : 'py-2.5'
+          )}
+        >
+          <Skeleton className='h-7 w-20 shrink-0 sm:w-36' />
+          <Skeleton
+            className={cn(
+              'order-3 min-w-0 flex-1 rounded-full md:order-0 md:max-w-md md:basis-auto',
+              isHair ? 'h-8 basis-1/2' : 'h-10 basis-full'
+            )}
+          />
+          {isHair ? (
+            <Skeleton className='order-4 h-8 w-28 shrink-0 rounded-full md:order-0' />
+          ) : null}
+          <div className='ml-auto flex items-center gap-2'>
+            {isHair ? <Skeleton className='h-8 w-28 rounded-full' /> : null}
+            <Skeleton
+              className={cn(
+                'rounded-full md:hidden',
+                isHair ? 'size-8' : 'h-9 w-24'
+              )}
+            />
+          </div>
         </div>
       </div>
       <div className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'>
-        <div className='hidden gap-2 border-r p-3 md:grid md:content-start'>
-          {Array.from({ length: 5 }, (_, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: 骨架屏没有业务 id
-            <Skeleton className='h-24 rounded-lg' key={index} />
-          ))}
+        <div
+          className={cn(
+            'bg-sidebar sticky hidden flex-col border-r md:flex',
+            isHair
+              ? 'top-28.25 h-[calc(100svh-7.0625rem)]'
+              : 'top-29.25 h-[calc(100svh-7.3125rem)]'
+          )}
+        >
+          <div className='flex h-12 shrink-0 items-center justify-between border-b px-3'>
+            <Skeleton className='h-5 w-12' />
+          </div>
+          <Skeleton className='absolute top-4 -right-3.5 z-10 h-11 w-7 rounded-full' />
+          <div className='grid gap-2 overflow-hidden p-3'>
+            {Array.from({ length: 5 }, (_, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: 骨架屏没有业务 id
+              <Skeleton className='h-24 rounded-lg' key={index} />
+            ))}
+          </div>
         </div>
-        <div className='grid content-start gap-4 px-4 py-5 md:px-6'>
+        <div className='grid content-start gap-4 px-4 py-4 md:px-6 md:py-5'>
           <Skeleton className='h-8 w-64' />
           <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
             {Array.from({ length: 10 }, (_, index) => (
