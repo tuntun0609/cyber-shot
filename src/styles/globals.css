@@ -137,6 +137,10 @@
 }
 
 @layer base {
+  html:has(.site-mobile-menu[data-open]) {
+    overflow: hidden;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

@@ -3,6 +3,7 @@
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useCallback, useEffect, useState } from 'react'
+import { PreferenceSelect } from '@/components/site/preference-select'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -39,7 +40,7 @@ const THEMES = [
   },
 ] as const
 
-export function ThemeToggle() {
+export function ThemeToggle({ mobile = false }: { mobile?: boolean }) {
   const { setTheme, theme } = useTheme()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -55,6 +56,23 @@ export function ThemeToggle() {
     },
     [setTheme]
   )
+
+  if (mobile) {
+    return (
+      <PreferenceSelect
+        icon={CurrentIcon}
+        label={m.theme_toggle_theme()}
+        onValueChange={setTheme}
+        value={mounted ? (theme ?? 'system') : 'system'}
+      >
+        {THEMES.map(({ label, value }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </PreferenceSelect>
+    )
+  }
 
   return (
     <DropdownMenu>

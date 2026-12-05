@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/navigation-menu'
 import * as m from '@/paraglide/messages'
 
-const NAV_GROUPS = [
+export const NAV_GROUPS = [
   {
     get description() {
       return m.site_navigation_download_references_and_copy_chinese_or_en()
@@ -85,7 +85,7 @@ export function SiteNavigation() {
     <NavigationMenu
       align='center'
       aria-label={m.site_navigation_main_navigation()}
-      className='h-full max-w-3xl min-w-0 justify-start'
+      className='hidden h-full max-w-3xl min-w-0 justify-start md:flex'
       positionerProps={{
         anchor: navigationRef,
         'aria-label': m.site_navigation_navigation_submenu(),

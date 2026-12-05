@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router'
 import { LanguagesIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { useCallback } from 'react'
+import { PreferenceSelect } from '@/components/site/preference-select'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -15,12 +16,11 @@ import { LANGUAGE_NAME, LOCALES, localizedPath } from '@/lib/i18n/routing'
 import { LOCALE_EVENT, useLocale } from '@/lib/i18n/use-locale'
 import * as m from '@/paraglide/messages'
 
-export function LanguagePicker() {
+export function LanguagePicker({ mobile = false }: { mobile?: boolean }) {
   const router = useRouter()
   const current = useLocale()
   const select = useCallback(
-    async (event: MouseEvent<HTMLElement>) => {
-      const locale = event.currentTarget.lang as Locale
+    async (locale: Locale) => {
       const url = new URL(window.location.href)
       url.pathname = localizedPath(url.pathname, locale)
       // A failed preference write must not prevent switching the current page.
@@ -38,6 +38,27 @@ export function LanguagePicker() {
     },
     [current, router]
   )
+  const fromItem = useCallback(
+    (event: MouseEvent<HTMLElement>) =>
+      select(event.currentTarget.lang as Locale),
+    [select]
+  )
+  if (mobile) {
+    return (
+      <PreferenceSelect
+        icon={LanguagesIcon}
+        label={m.language()}
+        onValueChange={select}
+        value={current}
+      >
+        {LOCALES.map((locale) => (
+          <option key={locale} lang={locale} value={locale}>
+            {LANGUAGE_NAME[locale]}
+          </option>
+        ))}
+      </PreferenceSelect>
+    )
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -54,7 +75,7 @@ export function LanguagePicker() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
         {LOCALES.map((locale) => (
-          <DropdownMenuItem key={locale} lang={locale} onClick={select}>
+          <DropdownMenuItem key={locale} lang={locale} onClick={fromItem}>
             {LANGUAGE_NAME[locale]}
             {locale === current ? ' ✓' : ''}
           </DropdownMenuItem>

@@ -1,5 +1,7 @@
 import { SignInButton, UserButton, useUser } from '@clerk/tanstack-react-start'
 import { Link, useLocation } from '@tanstack/react-router'
+import { useRef } from 'react'
+import { MobileSiteNavigation } from '@/components/site/mobile-site-navigation'
 import { SiteNavigation } from '@/components/site/site-navigation'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -23,7 +25,18 @@ function SiteAccount() {
   if (isSignedIn) {
     return (
       <UserButton
-        appearance={{ elements: { userButtonAvatarBox: 'size-8' } }}
+        appearance={{
+          elements: {
+            userButtonAvatarBox: 'size-8',
+            userButtonTrigger: {
+              '@media (width < 48rem)': {
+                justifyContent: 'center',
+                minHeight: '2.75rem',
+                minWidth: '2.75rem',
+              },
+            },
+          },
+        }}
       />
     )
   }
@@ -34,24 +47,30 @@ function SiteAccount() {
       mode='modal'
       signUpForceRedirectUrl={returnTo}
     >
-      <Button>{m.site_header_sign_in()}</Button>
+      <Button className='max-md:h-11 max-md:min-w-11 max-md:border-y-[6px]'>
+        {m.site_header_sign_in()}
+      </Button>
     </SignInButton>
   )
 }
 
 export function SiteHeader({ wide = false }: { wide?: boolean }) {
   useLocale()
+  const header = useRef<HTMLElement>(null)
   return (
-    <header className='bg-background/85 sticky top-0 z-30 h-14 border-b backdrop-blur-md'>
+    <header
+      className='bg-background/85 sticky top-0 z-30 h-14 border-b backdrop-blur-md'
+      ref={header}
+    >
       <div
         className={cn(
-          'mx-auto flex h-full items-center gap-1 px-4 sm:gap-6',
+          'mx-auto flex h-full items-center gap-1 px-4 md:gap-6',
           wide ? 'md:px-6' : 'max-w-6xl sm:px-6'
         )}
       >
         <Link
           aria-label={m.site_header_home({ v0: String(SITE_NAME) })}
-          className='flex shrink-0 items-center gap-2'
+          className='flex shrink-0 items-center gap-2 max-md:min-h-11'
           to='/'
         >
           <img
@@ -61,17 +80,20 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
             src='/logo.svg'
             width={28}
           />
-          <span className='font-heading hidden font-semibold tracking-tight sm:inline'>
+          <span className='font-heading font-semibold tracking-tight'>
             {SITE_NAME}
           </span>
         </Link>
         <SiteNavigation />
         <div className='ml-auto flex shrink-0 items-center gap-1'>
-          <LanguagePicker />
-          <ThemeToggle />
+          <div className='hidden items-center gap-1 md:flex'>
+            <LanguagePicker />
+            <ThemeToggle />
+          </div>
           <div className='ml-1 flex min-w-8 shrink-0 items-center justify-center'>
             <SiteAccount />
           </div>
+          <MobileSiteNavigation anchor={header} />
         </div>
       </div>
     </header>
