@@ -19,4 +19,4 @@
 
 ## 部署项目
 
-无特殊要求情况下直接执行 `bun run deploy` 部署到 cloudflare
+如果要求部署且无特殊要求情况下 可以直接执行 `bun run deploy` 部署到 cloudflare
