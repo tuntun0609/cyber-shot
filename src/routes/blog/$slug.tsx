@@ -128,7 +128,7 @@ function BlogArticle() {
 
   return (
     <article className='mx-auto max-w-5xl'>
-      <header className='max-w-3xl space-y-4'>
+      <header className='space-y-4'>
         {locale !== post.locale && (
           <p className='text-muted-foreground text-sm' role='note'>
             {m.blog_fallback()}

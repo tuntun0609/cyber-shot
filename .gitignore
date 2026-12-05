@@ -32,3 +32,4 @@ yarn-error.log*
 /outputs/
 /src/paraglide/
 /project.inlang/cache/
+generated-images/
