@@ -8,6 +8,8 @@ import { rehypeToc } from 'fumadocs-core/mdx-plugins/rehype-toc'
 import { remarkHeading } from 'fumadocs-core/mdx-plugins/remark-heading'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
+import remarkReadingTime from 'remark-reading-time'
+import remarkMdxReadingTime from 'remark-reading-time/mdx.js'
 
 export default defineConfig(({ command }) => ({
   environments:
@@ -45,7 +47,13 @@ export default defineConfig(({ command }) => ({
     pluginMdx({
       extensions: ['.mdx'],
       mdxLoaderOptions: {
-        remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkHeading],
+        remarkPlugins: [
+          remarkFrontmatter,
+          remarkMdxFrontmatter,
+          remarkReadingTime,
+          remarkMdxReadingTime,
+          remarkHeading,
+        ],
         rehypePlugins: [rehypeToc],
       },
     }),

@@ -11,7 +11,6 @@ export interface PostMetadata {
   coverAlt?: string
   date: string
   description: string
-  readingTime?: string
   title: string
   tools?: BlogToolKey[]
 }
@@ -19,6 +18,7 @@ export interface PostMetadata {
 export interface BlogPost extends PostMetadata {
   filename: string
   locale: Locale
+  readingTime?: string
   slug: string
 }
 
@@ -34,26 +34,18 @@ export function blogCategory(label: string) {
   return categoryLabels.get(label)?.() ?? label
 }
 
-const MINUTES = /^\d+(?=\s*分钟$)/u
-function readingTime(estimate: string | undefined, locale: Locale) {
-  const minutes = estimate && MINUTES.exec(estimate)?.[0]
-  return minutes
-    ? new Intl.NumberFormat(locale, {
-        style: 'unit',
-        unit: 'minute',
-        unitDisplay: 'long',
-      }).format(Number(minutes))
-    : estimate
-}
-
+// Import only the named exports so article bodies stay in lazy chunks.
 const metadata = import.meta.glob<PostMetadata>('../../content/blog/*.mdx', {
   eager: true,
   import: 'frontmatter',
-  // Keep this import separate so article bodies can stay in lazy chunks.
   query: '?metadata',
 })
+const readingTimes = import.meta.glob<{ minutes: number }>(
+  '../../content/blog/*.mdx',
+  { eager: true, import: 'readingTime', query: '?metadata' }
+)
 
-const editions: readonly BlogPost[] = Object.entries(metadata)
+const editions = Object.entries(metadata)
   .map(([path, post]) => {
     const filename = path.slice(path.lastIndexOf('/') + 1)
     const stem = filename.slice(0, -4)
@@ -61,6 +53,7 @@ const editions: readonly BlogPost[] = Object.entries(metadata)
     return {
       ...post,
       filename,
+      readingMinutes: Math.ceil(readingTimes[path].minutes),
       slug: locale === 'zh' ? stem : stem.slice(0, -3),
       locale,
     }
@@ -73,16 +66,21 @@ export function articleLocales(slug: string) {
     editions.some((post) => post.slug === slug && post.locale === locale)
   )
 }
-export function localizedPosts(locale: Locale = getLocale()) {
+export function localizedPosts(locale: Locale = getLocale()): BlogPost[] {
+  const minutes = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'long',
+  })
   return blogPosts.map((base) => {
-    const edition =
+    const { readingMinutes, ...edition } =
       editions.find(
         (post) => post.slug === base.slug && post.locale === locale
       ) ?? base
     return {
       ...edition,
       category: base.category,
-      readingTime: readingTime(edition.readingTime, locale),
+      readingTime: readingMinutes ? minutes.format(readingMinutes) : undefined,
     }
   })
 }
