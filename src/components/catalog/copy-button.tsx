@@ -21,9 +21,11 @@ export function useCopy() {
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setCopied(false), 1500)
       toast.success(m.copy_button_copied_to_clipboard())
+      return true
     } catch {
       // 剪贴板不可用时用户仍可手动选中文字复制
       toast.error(m.copy_button_copy_failed_select_the_text_and_copy_it_ma())
+      return false
     }
   }, [])
 

@@ -74,7 +74,6 @@ import type {
 } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
-  COPY_PROMPT_LABELS,
   GENDER_LABELS,
   itemCardTagLine,
   itemImageAlt,
@@ -84,7 +83,7 @@ import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
-import { CopyButton } from './copy-button'
+import { CardPromptCopy } from './card-prompt-copy'
 import { HairLengthIcon } from './hair-length-icon'
 import { ItemImage } from './item-image'
 
@@ -329,10 +328,6 @@ function ItemCard({
   const keyLine = itemCardTagLine(item)
   const locale = getLocale()
   const { options, selected } = itemPrompts(item, locale)
-  const copyOptions = [
-    selected,
-    ...options.filter((option) => option.locale !== selected.locale),
-  ]
 
   return (
     <li className='min-w-0'>
@@ -385,25 +380,7 @@ function ItemCard({
               {m.catalog_browser_men()}
             </Badge>
           ) : null}
-          <CopyButton
-            className='can-hover:hidden absolute top-2 right-2 shadow-sm'
-            label={COPY_PROMPT_LABELS[selected.locale]()}
-            size='sm'
-            text={selected.text}
-            variant='secondary'
-          />
-          <div className='can-hover:flex can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100 pointer-events-none absolute inset-x-0 bottom-0 hidden flex-wrap gap-2 bg-linear-to-t from-black/55 to-transparent p-2 pt-8 opacity-0 transition-opacity'>
-            {copyOptions.map((option) => (
-              <CopyButton
-                className='flex-1 border-0 bg-white/95 text-black shadow-none hover:bg-white'
-                key={option.locale}
-                label={COPY_PROMPT_LABELS[option.locale]()}
-                size='xs'
-                text={option.text}
-                variant='secondary'
-              />
-            ))}
-          </div>
+          <CardPromptCopy key={locale} options={options} selected={selected} />
         </div>
         <div className='flex flex-1 flex-col gap-1 p-3'>
           <Link
