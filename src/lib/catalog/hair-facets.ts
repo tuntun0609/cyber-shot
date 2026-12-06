@@ -1,21 +1,43 @@
 import * as m from '@/paraglide/messages'
-export interface HairLength {
-  height: number
-  label: string
-  tag: string
+
+export const HAIR_LENGTHS = [
+  {
+    tag: '短发',
+    label: m.facet_short,
+    aliases: ['超短发', '齐耳', '下巴', '齐颈'],
+  },
+  { tag: '中长发', label: m.facet_medium, aliases: ['锁骨发', '齐肩'] },
+  { tag: '长发', label: m.facet_long, aliases: [] },
+] as const
+
+export type HairLength = (typeof HAIR_LENGTHS)[number]
+
+const lengthByTag = new Map<string, HairLength>(
+  HAIR_LENGTHS.flatMap((length) =>
+    [length.tag, ...length.aliases].map((tag) => [tag, length] as const)
+  )
+)
+
+export function hairLengthOf(tag: string) {
+  return lengthByTag.get(tag)
 }
 
-export const HAIR_LENGTHS: readonly HairLength[] = [
-  { height: 4, label: '超短', tag: '超短发' },
-  { height: 10, label: '短', tag: '短发' },
-  { height: 12, label: '齐耳', tag: '齐耳' },
-  { height: 14, label: '下巴', tag: '下巴' },
-  { height: 16, label: '齐颈', tag: '齐颈' },
-  { height: 19, label: '锁骨', tag: '锁骨发' },
-  { height: 21, label: '齐肩', tag: '齐肩' },
-  { height: 24, label: '中长', tag: '中长发' },
-  { height: 30, label: '长', tag: '长发' },
-]
+export function primaryHairLength(tags: readonly string[]) {
+  // 素材同时标注多个长度时，沿用原分组规则，取较长的一档。
+  return HAIR_LENGTHS.findLast((length) =>
+    tags.some((tag) => hairLengthOf(tag) === length)
+  )
+}
+
+export function hairFacetTags(tags: readonly string[]): string[] {
+  const length = primaryHairLength(tags)
+  const others = tags.filter((tag) => !hairLengthOf(tag))
+  return length ? [length.tag, ...others] : others
+}
+
+export function normalizeHairFilterTags(tags: readonly string[]): string[] {
+  return [...new Set(tags.map((tag) => hairLengthOf(tag)?.tag ?? tag))]
+}
 
 export interface HairTagGroup {
   key: string
@@ -121,70 +143,6 @@ export function hairGroupOf(tag: string): string {
   return 'other'
 }
 
-export function primaryLength(tags: readonly string[]): string | undefined {
-  let best: string | undefined
-  for (const { tag } of HAIR_LENGTHS) {
-    if (tags.includes(tag) && !(tag === '短发' && best)) {
-      best = tag
-    }
-  }
-  return best
-}
-
-export interface HairBucket {
-  key: string
-  label: string
-  lengths: readonly string[]
-}
-
-export const HAIR_BUCKETS: readonly HairBucket[] = [
-  {
-    key: 'very-short',
-    get label() {
-      return m.facet_very_short()
-    },
-    lengths: ['超短发'],
-  },
-  {
-    key: 'short',
-    get label() {
-      return m.facet_short()
-    },
-    lengths: ['短发', '齐耳', '下巴', '齐颈'],
-  },
-  {
-    key: 'medium',
-    get label() {
-      return m.facet_medium()
-    },
-    lengths: ['锁骨发', '齐肩', '中长发'],
-  },
-  {
-    key: 'long',
-    get label() {
-      return m.facet_long()
-    },
-    lengths: ['长发'],
-  },
-  {
-    key: 'other',
-    get label() {
-      return m.catalog_browser_other()
-    },
-    lengths: [],
-  },
-]
-
-export function hairBucketOf(tags: readonly string[]): string {
-  const length = primaryLength(tags)
-  for (const bucket of HAIR_BUCKETS) {
-    if (length && bucket.lengths.includes(length)) {
-      return bucket.key
-    }
-  }
-  return 'other'
-}
-
 export function hairKeyTags(tags: readonly string[]): string[] {
   const bangs = HAIR_TAG_GROUPS.find((group) => group.key === 'bangs')?.tags
   const curl = HAIR_TAG_GROUPS.find((group) => group.key === 'curl')?.tags
@@ -192,7 +150,7 @@ export function hairKeyTags(tags: readonly string[]): string[] {
     tags.find((tag) => bangs?.includes(tag)) ??
     tags.find((tag) => ['中分', '侧分', '微分'].includes(tag))
   const curlTag = tags.find((tag) => curl?.includes(tag))
-  return [primaryLength(tags), bang, curlTag].filter(
+  return [primaryHairLength(tags)?.tag, bang, curlTag].filter(
     (tag): tag is string => tag !== undefined
   )
 }

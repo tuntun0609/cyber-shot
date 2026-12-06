@@ -1,8 +1,8 @@
 import type { Locale } from '@/lib/i18n/routing'
 import * as m from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
-import { hairKeyTags } from './hair-facets'
-import type { TranslatedItem } from './translations'
+import { hairKeyTags, hairLengthOf } from './hair-facets'
+import type { CatalogTag, TranslatedItem } from './translations'
 import { itemName, tagName, translated } from './translations'
 
 export const CATEGORIES = ['hair', 'body', 'pose'] as const
@@ -94,6 +94,16 @@ export function itemPrompts(
   return { options, selected }
 }
 
+export function catalogTagLabel(
+  category: Category,
+  tag: string,
+  entry: CatalogTag | undefined,
+  locale = getLocale()
+) {
+  const length = category === 'hair' ? hairLengthOf(tag) : undefined
+  return length?.label({}, { locale }) ?? translated(tag, entry, locale)
+}
+
 export function itemCardTagLine(
   item: Pick<ItemView, 'category' | 'tags' | 'tagEntries'>,
   locale = getLocale()
@@ -102,7 +112,8 @@ export function itemCardTagLine(
     item.category === 'hair' ? hairKeyTags(item.tags) : item.tags.slice(0, 3)
   return tags
     .map((zh) =>
-      translated(
+      catalogTagLabel(
+        item.category,
         zh,
         item.tagEntries?.find((tag) => tag.zh === zh),
         locale

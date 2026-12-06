@@ -13,11 +13,13 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { contentLanguage, itemName, tagName } from '@/lib/catalog/translations'
+import { hairFacetTags, hairLengthOf } from '@/lib/catalog/hair-facets'
+import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
   COPY_PROMPT_LABELS,
+  catalogTagLabel,
   GENDER_LABELS,
   itemImageAlt,
   itemPrompts,
@@ -185,6 +187,7 @@ export function ItemDetail({
   item: BrowseItemView
 }) {
   const locale = useLocale()
+  const tags = item.category === 'hair' ? hairFacetTags(item.tags) : item.tags
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} />
@@ -222,31 +225,40 @@ export function ItemDetail({
           </p>
         </div>
 
-        {item.tags.length > 0 ? (
+        {tags.length > 0 ? (
           <ul
             aria-label={m.catalog_browser_tags()}
             className='flex flex-wrap gap-2'
           >
-            {item.tagEntries?.map((tag) => (
-              <li key={tag.id}>
-                <Badge
-                  className='h-8 px-3 text-sm'
-                  lang={contentLanguage(tag, locale)}
-                  render={
-                    <Link
-                      search={{ t: `id:${tag.id}` }}
-                      to={item.category === 'pose' ? '/pose' : '/hair'}
-                    />
-                  }
-                  title={
-                    locale !== 'zh' && !tag[locale] ? m.original() : undefined
-                  }
-                  variant='outline'
-                >
-                  {tagName(tag)}
-                </Badge>
-              </li>
-            ))}
+            {tags.map((tag) => {
+              const entry = item.tagEntries?.find(({ zh }) => zh === tag)
+              const isLength = item.category === 'hair' && hairLengthOf(tag)
+              const lang = isLength
+                ? LANGUAGE_TAG[locale]
+                : contentLanguage(entry, locale)
+              return (
+                <li key={tag}>
+                  <Badge
+                    className='h-8 px-3 text-sm'
+                    lang={lang}
+                    render={
+                      <Link
+                        search={{ t: entry ? `id:${entry.id}` : tag }}
+                        to={item.category === 'pose' ? '/pose' : '/hair'}
+                      />
+                    }
+                    title={
+                      locale !== 'zh' && lang === 'zh-CN'
+                        ? m.original()
+                        : undefined
+                    }
+                    variant='outline'
+                  >
+                    {catalogTagLabel(item.category, tag, entry, locale)}
+                  </Badge>
+                </li>
+              )
+            })}
           </ul>
         ) : null}
 

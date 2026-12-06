@@ -23,34 +23,12 @@ function createTipClipPair(top: number, bottom: number) {
 }
 
 const TIP_CLIPS = {
-  超短发: createTipClipPair(150, 302),
   短发: createTipClipPair(150, 320),
-  齐耳: createTipClipPair(170, 335),
-  下巴: createTipClipPair(180, 355),
-  齐颈: createTipClipPair(190, 385),
-  锁骨发: createTipClipPair(205, 405),
-  齐肩: createTipClipPair(210, 445),
   中长发: createTipClipPair(215, 500),
   长发: createTipClipPair(220, 500),
 } satisfies Record<HairLengthPathTag, ReturnType<typeof createTipClipPair>>
 
-function isHairLengthPathTag(tag: string): tag is HairLengthPathTag {
-  return tag in HAIR_LENGTH_PATHS
-}
-
-function DefaultLengthIcon({ height }: { height: number }) {
-  return (
-    <span aria-hidden='true' className='relative block h-7.5 w-7'>
-      <span className='absolute top-1 left-2.25 z-10 h-3 w-2.5 rounded-full bg-zinc-200 dark:bg-zinc-700' />
-      <span
-        className='absolute top-0 left-1.25 w-4.5 rounded-t-[9px] rounded-b-[3px] bg-zinc-600/85 dark:bg-zinc-300/85'
-        style={{ height }}
-      />
-    </span>
-  )
-}
-
-function VectorLengthIcon({ tag }: { tag: HairLengthPathTag }) {
+export function HairLengthIcon({ tag }: { tag: HairLengthPathTag }) {
   const id = useId().replaceAll(':', '')
   const shapeId = `${id}-shape`
   const baseClipId = `${id}-base-clip`
@@ -108,17 +86,4 @@ function VectorLengthIcon({ tag }: { tag: HairLengthPathTag }) {
       </g>
     </svg>
   )
-}
-
-export function HairLengthIcon({
-  height,
-  tag,
-}: {
-  height: number
-  tag: string
-}) {
-  if (isHairLengthPathTag(tag)) {
-    return <VectorLengthIcon tag={tag} />
-  }
-  return <DefaultLengthIcon height={height} />
 }

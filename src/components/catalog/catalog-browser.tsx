@@ -38,12 +38,14 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import type { HairLength } from '@/lib/catalog/hair-facets'
 import {
-  HAIR_BUCKETS,
   HAIR_LENGTHS,
   HAIR_TAG_GROUPS,
-  hairBucketOf,
+  hairFacetTags,
   hairGroupOf,
+  hairLengthOf,
+  normalizeHairFilterTags,
 } from '@/lib/catalog/hair-facets'
 import { itemLinkOptions } from '@/lib/catalog/item-link'
 import type {
@@ -74,6 +76,7 @@ import type {
 } from '@/lib/catalog/view'
 import {
   CATEGORY_LABELS,
+  catalogTagLabel,
   GENDER_LABELS,
   itemCardTagLine,
   itemImageAlt,
@@ -129,7 +132,7 @@ function matchesGender(item: ItemView, gender: GenderFilter) {
   return gender === 'all' || item.gender === 'any' || item.gender === gender
 }
 
-function matchesQuery(item: ItemView, query: string) {
+function matchesQuery(item: ItemView & { facetTags: string[] }, query: string) {
   return matchesQueryWords(query, [
     String(item.id),
     ...searchAliases(item),
@@ -137,6 +140,7 @@ function matchesQuery(item: ItemView, query: string) {
     item.promptEn,
     item.promptJa ?? '',
     ...item.tags,
+    ...item.facetTags,
   ])
 }
 
@@ -432,18 +436,16 @@ function ItemsGrid({
 
 function LengthButton({
   count,
-  height,
   label,
   onTag,
   selected,
   tag,
 }: {
   count: number
-  height: number
   label: string
   onTag: (value: string, checked: boolean) => void
   selected: boolean
-  tag: string
+  tag: HairLength['tag']
 }) {
   const disabled = count === 0 && !selected
   const handleClick = useCallback(
@@ -464,7 +466,7 @@ function LengthButton({
       onClick={handleClick}
       type='button'
     >
-      <HairLengthIcon height={height} tag={tag} />
+      <HairLengthIcon tag={tag} />
       <span className='flex min-w-0 flex-col items-start gap-0.5'>
         <span className='text-left font-medium'>{label}</span>
         <span className='text-muted-foreground text-[11px] leading-none tabular-nums'>
@@ -477,13 +479,11 @@ function LengthButton({
 
 function LengthFilter({
   counts,
-  dictionary,
   onClear,
   onTag,
   tags,
 }: {
   counts: Record<string, number>
-  dictionary: Map<string, CatalogTag>
   onClear: () => void
   onTag: (value: string, checked: boolean) => void
   tags: string[]
@@ -492,11 +492,9 @@ function LengthFilter({
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const selected = HAIR_LENGTHS.filter(({ tag }) => tags.includes(tag))
-  const labelFor = ({ label, tag }: (typeof HAIR_LENGTHS)[number]) =>
-    locale === 'zh' ? label : translated(tag, dictionary.get(tag), locale)
   let summary: string = m.catalog_browser_all()
   if (selected.length === 1) {
-    summary = labelFor(selected[0])
+    summary = selected[0].label({}, { locale })
   } else if (selected.length > 1) {
     summary = `${m.catalog_browser_selected()} ${selected.length}`
   }
@@ -538,9 +536,8 @@ function LengthFilter({
           {HAIR_LENGTHS.map((length) => (
             <LengthButton
               count={counts[length.tag] ?? 0}
-              height={length.height}
               key={length.tag}
-              label={labelFor(length)}
+              label={length.label({}, { locale })}
               onTag={onTag}
               selected={tags.includes(length.tag)}
               tag={length.tag}
@@ -612,12 +609,14 @@ function ResultsContent({
       <div className='grid gap-5'>
         {groupedSections.map((section) => (
           <section className='grid gap-2.5' key={section.key}>
-            <h2 className='flex items-baseline gap-2 text-sm font-semibold'>
-              {section.label}
-              <span className='text-muted-foreground text-xs font-normal'>
-                {section.items.length} {m.catalog_browser_items()}
-              </span>
-            </h2>
+            {section.label !== '' && (
+              <h2 className='flex items-baseline gap-2 text-sm font-semibold'>
+                {section.label}
+                <span className='text-muted-foreground text-xs font-normal'>
+                  {section.items.length} {m.catalog_browser_items()}
+                </span>
+              </h2>
+            )}
             <ItemsGrid items={section.items} search={search} />
           </section>
         ))}
@@ -691,6 +690,7 @@ export function CatalogBrowser({
   items: BrowseItemView[]
 }) {
   const search = useSearch({ from: '/_catalog' })
+  const isHair = category === 'hair'
   const navigate = useNavigate()
   const locale = useLocale()
   const sidebarId = useId()
@@ -713,13 +713,16 @@ export function CatalogBrowser({
   const decode = useCallback(
     (input: CatalogSearch) => {
       const state = readFilters(input)
-      return { ...state, tags: state.tags.map((tag) => byId.get(tag) ?? tag) }
+      const decoded = state.tags.map((tag) => byId.get(tag) ?? tag)
+      return {
+        ...state,
+        tags: isHair ? normalizeHairFilterTags(decoded) : decoded,
+      }
     },
-    [byId]
+    [byId, isHair]
   )
   const filters = decode(search)
   const { gender, query, tags, view } = filters
-  const isHair = category === 'hair'
 
   const update = useCallback(
     (patch: (prev: Filters) => Filters) =>
@@ -753,10 +756,15 @@ export function CatalogBrowser({
       })),
     [update]
   )
-  const live = useMemo(() => items.filter((item) => !item.deprecated), [items])
   const categoryLive = useMemo(
-    () => live.filter((item) => item.category === category),
-    [category, live]
+    () =>
+      items
+        .filter((item) => !item.deprecated && item.category === category)
+        .map((item) => ({
+          ...item,
+          facetTags: isHair ? hairFacetTags(item.tags) : item.tags,
+        })),
+    [category, isHair, items]
   )
   const baseMatched = useMemo(
     () =>
@@ -767,11 +775,13 @@ export function CatalogBrowser({
   )
   const visible = useMemo(
     () =>
-      baseMatched.filter((item) => matchesTagGroups(item.tags, tags, groupOf)),
+      baseMatched.filter((item) =>
+        matchesTagGroups(item.facetTags, tags, groupOf)
+      ),
     [baseMatched, groupOf, tags]
   )
   const categoryTags = useMemo(
-    () => [...new Set(categoryLive.flatMap((item) => item.tags))],
+    () => [...new Set(categoryLive.flatMap((item) => item.facetTags))],
     [categoryLive]
   )
 
@@ -825,14 +835,14 @@ export function CatalogBrowser({
     for (const group of countGroups) {
       const outsideGroup = tags.filter((tag) => groupOf(tag) !== group.key)
       const groupItems = baseMatched.filter((item) =>
-        matchesTagGroups(item.tags, outsideGroup, groupOf)
+        matchesTagGroups(item.facetTags, outsideGroup, groupOf)
       )
       const counts: Record<string, number> = {}
       for (const tag of group.tags) {
         counts[tag] = 0
       }
       for (const item of groupItems) {
-        for (const tag of item.tags) {
+        for (const tag of item.facetTags) {
           if (tag in counts) {
             counts[tag] += 1
           }
@@ -847,17 +857,19 @@ export function CatalogBrowser({
     if (!isHair || view === 'flat') {
       return []
     }
-    const byBucket = new Map<string, BrowseItemView[]>(
-      HAIR_BUCKETS.map((bucket) => [bucket.key, []])
-    )
-    for (const item of visible) {
-      byBucket.get(hairBucketOf(item.tags))?.push(item)
-    }
-    return HAIR_BUCKETS.map((bucket) => ({
-      ...bucket,
-      items: byBucket.get(bucket.key) ?? [],
-    })).filter((bucket) => bucket.items.length > 0)
-  }, [isHair, view, visible])
+    return [
+      ...HAIR_LENGTHS.map(({ tag, label }) => ({
+        key: tag,
+        label: label({}, { locale }),
+        items: visible.filter((item) => item.facetTags.includes(tag)),
+      })),
+      {
+        key: 'unclassified',
+        label: '',
+        items: visible.filter((item) => !item.facetTags.some(hairLengthOf)),
+      },
+    ].filter((section) => section.items.length > 0)
+  }, [isHair, locale, view, visible])
 
   const displayItems = useMemo(
     () =>
@@ -931,7 +943,7 @@ export function CatalogBrowser({
           ]),
       ...tags.map((value) => ({
         key: `tag-${value}`,
-        label: translated(value, dictionary.get(value), locale),
+        label: catalogTagLabel(category, value, dictionary.get(value), locale),
         remove: () => handleTag(value, false),
       })),
       ...(query
@@ -945,6 +957,7 @@ export function CatalogBrowser({
         : []),
     ],
     [
+      category,
       clearGender,
       clearQuery,
       dictionary,
@@ -1080,7 +1093,6 @@ export function CatalogBrowser({
             <div className='order-4 shrink-0 md:order-0'>
               <LengthFilter
                 counts={lengthCounts}
-                dictionary={dictionary}
                 onClear={clearLengths}
                 onTag={handleTag}
                 tags={tags}
