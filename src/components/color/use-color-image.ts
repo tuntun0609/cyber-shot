@@ -1,5 +1,6 @@
 import { createClientOnlyFn } from '@tanstack/react-start'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { getActionTracker } from '@/lib/analytics'
 import { loadSourceImage } from '@/lib/color/image'
 import type {
   AnalysisResponse,
@@ -27,6 +28,7 @@ export function useColorImage(settings: AnalysisSettings) {
     data: AnalysisResponse
   } | null>(null)
   const sourceRef = useRef<SourceImage | null>(null)
+  const lastAnalyzedId = useRef<string>(undefined)
   const generation = useRef(0)
   const { colors, neutralChroma, highChroma } = settings
   const key = `${source?.id}/${colors}/${neutralChroma}/${highChroma}/${JSON.stringify(region)}`
@@ -94,9 +96,14 @@ export function useColorImage(settings: AnalysisSettings) {
     let worker: Worker | undefined
     let disposed = false
     let deadline: ReturnType<typeof setTimeout> | undefined
+    const track = getActionTracker()
     const finish = (data: AnalysisResponse) => {
       if (!disposed) {
         setResponse({ key, data })
+        if (data.success && lastAnalyzedId.current !== source.id) {
+          lastAnalyzedId.current = source.id
+          track('color_analysis_complete')
+        }
       }
       clearTimeout(deadline)
       worker?.terminate()

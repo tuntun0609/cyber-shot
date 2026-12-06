@@ -167,6 +167,7 @@ export function PromptWorkspace({
           <CopyButton
             className='flex-1'
             label={m.prompt_tool_copy_prompt()}
+            promptSource='prompt_tool'
             text={output}
             variant='default'
           />

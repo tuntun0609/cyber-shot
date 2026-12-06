@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, mock, test } from 'bun:test'
+import { afterAll, beforeAll, expect, mock, spyOn, test } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import {
   createMemoryHistory,
@@ -9,10 +9,12 @@ import {
 } from '@tanstack/react-router'
 import { act } from 'react'
 import type { Root } from 'react-dom/client'
+import { CopyButton } from '@/components/catalog/copy-button'
 import {
   AnalyticsPreferences,
   GoogleAnalytics,
 } from '@/components/site/google-analytics'
+import { getActionTracker, measurePage } from '@/lib/analytics'
 
 let root: Root
 let host: HTMLDivElement
@@ -68,6 +70,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   renderAnalytics()
   async function navigate(path: string) {
     await act(async () => {
+      window.history.replaceState(null, '', path)
       history.push(path)
       await router.load()
     })
@@ -89,6 +92,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   await navigate('/hair?q=changed')
   await navigate('/admin')
   expect(window[`ga-disable-${id}`]).toBe(true)
+  getActionTracker()('copy_reference_image')
   await navigate('/likes')
   expect(window[`ga-disable-${id}`]).toBe(true)
   await navigate('/privacy')
@@ -97,6 +101,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   act(() => root.render(null))
   renderAnalytics()
   expect(window[`ga-disable-${id}`]).toBe(true)
+  getActionTracker()('copy_reference_image')
   await navigate('/privacy')
   click('开启统计')
   expect(window[`ga-disable-${id}`]).toBe(false)
@@ -122,4 +127,56 @@ test('public pages are measured by default, without a prompt or search terms, un
       page_title: '',
     },
   ])
+})
+
+test('only a successful prompt copy on the same measured visit sends an event', async () => {
+  act(() => root.render(null))
+  const id = 'G-TEST'
+  const path = '/en/tools/prompt'
+  window.history.replaceState(null, '', `${path}?q=private#result`)
+  const gtag = mock((...args: unknown[]) => args)
+  window.gtag = gtag
+  const write = spyOn(navigator.clipboard, 'writeText')
+  act(() =>
+    root.render(
+      <CopyButton
+        label='Copy'
+        promptSource='prompt_tool'
+        text='private draft'
+      />
+    )
+  )
+  const button = host.querySelector('button')
+  if (!button) {
+    throw new Error('Missing copy button')
+  }
+  try {
+    await act(async () => button.click())
+    expect(gtag).not.toHaveBeenCalled()
+    measurePage(id, path)
+    write.mockRejectedValueOnce(new Error('Permission denied'))
+    await act(async () => button.click())
+    const permission = Promise.withResolvers<void>()
+    write.mockReturnValueOnce(permission.promise)
+    act(() => button.click())
+    measurePage(id, null)
+    measurePage(id, path)
+    await act(async () => permission.resolve())
+    await act(async () => button.click())
+    expect(
+      gtag.mock.calls.filter(([, name]) => name === 'copy_prompt')
+    ).toEqual([
+      [
+        'event',
+        'copy_prompt',
+        {
+          copy_source: 'prompt_tool',
+          page_location: `https://example.test${path}`,
+        },
+      ],
+    ])
+  } finally {
+    write.mockRestore()
+    measurePage(id, null)
+  }
 })

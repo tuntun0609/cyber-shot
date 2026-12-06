@@ -33,7 +33,7 @@ function PrivacyPage() {
           </h1>
           <p className='text-muted-foreground text-sm'>
             {m.privacy_last_updated()}
-            <time dateTime='2026-12-04'>{m.privacy_december_4_2026()}</time>
+            <time dateTime='2026-12-06'>{m.privacy_december_6_2026()}</time>
           </p>
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>

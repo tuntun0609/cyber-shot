@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { getActionTracker } from '@/lib/analytics'
 import { hairFacetTags, hairLengthOf } from '@/lib/catalog/hair-facets'
 import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
@@ -47,12 +48,25 @@ function useSegment<T extends string>(initial: T) {
   return { onValueChange, value }
 }
 
-function DownloadLink({ href, label }: { href: string; label: string }) {
+function DownloadLink({
+  href,
+  kind,
+  label,
+}: {
+  href: string
+  kind: ImageKind
+  label: string
+}) {
+  const trackDownload = useCallback(() => {
+    const track = getActionTracker()
+    track('reference_download_click', { image_kind: kind })
+  }, [kind])
   return (
     <a
       className={buttonVariants({ size: 'lg', variant: 'outline' })}
       download
       href={href}
+      onClick={trackDownload}
       rel='noopener'
     >
       <DownloadIcon />
@@ -104,11 +118,13 @@ function ImagePanel({ item }: { item: ItemView }) {
         <div className='flex flex-wrap gap-2'>
           <DownloadLink
             href={item.imageSrc}
+            kind='photo'
             label={m.item_detail_download_original()}
           />
           {item.skeletonSrc ? (
             <DownloadLink
               href={item.skeletonSrc}
+              kind='skeleton'
               label={m.item_detail_download_skeleton()}
             />
           ) : null}
@@ -165,12 +181,14 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
       <CardFooter className='flex-wrap gap-2'>
         <CopyButton
           label={COPY_PROMPT_LABELS[selected.locale]()}
+          promptSource='catalog_detail'
           size='lg'
           text={selected.text}
           variant='default'
         />
         <CopyButton
           label={m.item_detail_copy_chinese_and_english()}
+          promptSource='catalog_detail'
           size='lg'
           text={`${item.promptEn}\n${item.promptZh}`}
         />

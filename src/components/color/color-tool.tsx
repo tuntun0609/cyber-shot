@@ -32,6 +32,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { getActionTracker } from '@/lib/analytics'
 import type { ReportItem } from '@/lib/color/report'
 import { downloadReport } from '@/lib/color/report'
 import type { AnalysisSettings } from '@/lib/color/types'
@@ -630,8 +631,10 @@ export function ColorTool() {
         return
       }
       setExporting(format)
+      const track = getActionTracker()
       try {
         await downloadReport(format, items, settings, portrait)
+        track('export_color_report', { report_format: format })
         toast.success(
           m.color_tool_report_ready({ v0: String(format.toUpperCase()) })
         )

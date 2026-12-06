@@ -6,7 +6,45 @@ declare global {
 }
 
 let initialized = false
-let previousPage = ''
+let measuredPage: { page_location: string } | null = null
+
+export type PromptCopySource =
+  | 'catalog_card'
+  | 'catalog_detail'
+  | 'case_gallery'
+  | 'prompt_tool'
+  | 'lens_tool'
+
+type Action =
+  | ['copy_prompt', { copy_source: PromptCopySource }]
+  | ['copy_reference_image']
+  | ['reference_download_click', { image_kind: 'photo' | 'skeleton' }]
+  | ['color_analysis_complete']
+  | ['export_color_report', { report_format: 'png' | 'json' }]
+
+// Bind async work to the measured page where it started, not the next SPA page.
+export function getActionTracker() {
+  const page = measuredPage
+  return (...[name, params]: Action) => {
+    if (
+      !page ||
+      page !== measuredPage ||
+      typeof window === 'undefined' ||
+      page.page_location !==
+        `${window.location.origin}${window.location.pathname}`
+    ) {
+      return
+    }
+    try {
+      window.gtag?.('event', name, {
+        ...params,
+        page_location: page.page_location,
+      })
+    } catch {
+      // Analytics must not turn a successful copy or export into a UI error.
+    }
+  }
+}
 
 function referringOrigin() {
   if (!document.referrer) {
@@ -21,16 +59,16 @@ export function measurePage(measurementId: string, pathname: string | null) {
   const { gtag, location } = window
   window[`ga-disable-${measurementId}`] = !pathname
   if (!(pathname && gtag)) {
-    previousPage = ''
+    measuredPage = null
     return
   }
   const page = `${location.origin}${pathname}`
-  if (previousPage === page) {
+  if (measuredPage?.page_location === page) {
     return
   }
   const fields = {
     page_location: page,
-    page_referrer: previousPage || referringOrigin(),
+    page_referrer: measuredPage?.page_location ?? referringOrigin(),
     page_title: document.title,
   }
   gtag('set', fields)
@@ -55,5 +93,5 @@ export function measurePage(measurementId: string, pathname: string | null) {
     initialized = true
   }
   gtag('event', 'page_view', fields)
-  previousPage = page
+  measuredPage = fields
 }

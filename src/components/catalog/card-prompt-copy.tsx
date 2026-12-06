@@ -19,7 +19,7 @@ export function CardPromptCopy({
   selected,
 }: ReturnType<typeof itemPrompts>) {
   const [language, setLanguage] = useState(selected.locale)
-  const { copied, copy } = useCopy()
+  const { copied, copy } = useCopy('catalog_card')
   const current =
     options.find((option) => option.locale === language) ?? selected
   const label = COPY_PROMPT_LABELS[current.locale]()

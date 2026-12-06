@@ -136,6 +136,7 @@ function LensPrompts({ option }: { option: LensOption }) {
             </h3>
             <CopyButton
               label={m.item_detail_copy({ v0: String(label) })}
+              promptSource='lens_tool'
               size='xs'
               text={text}
             />

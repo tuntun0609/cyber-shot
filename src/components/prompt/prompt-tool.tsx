@@ -559,6 +559,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
           {output ? (
             <CopyButton
               label={m.prompt_tool_copy_prompt()}
+              promptSource='prompt_tool'
               text={output}
               variant='default'
             />

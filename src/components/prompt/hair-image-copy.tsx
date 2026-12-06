@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Button } from '@/components/ui/button'
+import { getActionTracker } from '@/lib/analytics'
 import { itemName } from '@/lib/catalog/translations'
 import type { ItemView } from '@/lib/catalog/view'
 import { prepareHairPng } from '@/lib/prompt/hair-image'
@@ -50,11 +51,13 @@ export function HairImageCopy({ item }: { item: ItemView }) {
       return
     }
     setCopying(true)
+    const track = getActionTracker()
     try {
       // 在点击事件里直接写入现成的 PNG，既保留用户授权，也不让剪贴板等待网络。
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': image }),
       ])
+      track('copy_reference_image')
       toast.success(
         m.hair_image_copy_copied_the_original_hairstyle_image({
           v0: name,

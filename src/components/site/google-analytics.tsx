@@ -106,6 +106,7 @@ export function GoogleAnalytics({
   }, [])
 
   const trackedPath = choice === 'allow' ? pathname : null
+  useEffect(() => () => measurePage(measurementId, null), [measurementId])
   useEffect(() => {
     // A pending navigation is not a new page.
     if (trackedPath !== undefined) {

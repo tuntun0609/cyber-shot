@@ -62,6 +62,7 @@ function CasePromptBar({ prompt }: { prompt: string }) {
       </Popover>
       <CopyButton
         label={m.case_gallery_copy_full_prompt()}
+        promptSource='case_gallery'
         size='lg'
         text={prompt}
         variant='default'
