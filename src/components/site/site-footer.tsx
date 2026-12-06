@@ -13,7 +13,7 @@ export function SiteFooter() {
         </span>
         <nav
           aria-label={m.site_footer_footer_navigation()}
-          className='flex gap-4'
+          className='flex flex-wrap gap-x-4 gap-y-2'
         >
           <Link
             className='can-hover:hover:text-foreground transition-colors'
@@ -38,6 +38,19 @@ export function SiteFooter() {
             to='/tools/prompt'
           >
             {m.prompt_tool_prompt_builder()}
+          </Link>
+          <Link
+            className='can-hover:hover:text-foreground transition-colors'
+            to='/tools/lens'
+          >
+            {m.lens_tool_lens_comparison()}
+          </Link>
+          <Link
+            className='can-hover:hover:text-foreground transition-colors'
+            search={{}}
+            to='/blog'
+          >
+            {m.site_navigation_blog()}
           </Link>
           <Link
             className='can-hover:hover:text-foreground transition-colors'

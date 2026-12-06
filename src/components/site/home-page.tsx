@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
+  BookOpenIcon,
   ClipboardCopyIcon,
   DownloadIcon,
   LanguagesIcon,
@@ -12,9 +13,11 @@ import { SiteHeader } from '@/components/site/site-header'
 import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
+import { localizedPosts } from '@/lib/blog'
 import type { HomeSection } from '@/lib/catalog/home.functions'
 import { tagName } from '@/lib/catalog/translations'
 import { itemImageAlt } from '@/lib/catalog/view'
+import { LANGUAGE_TAG } from '@/lib/i18n/routing'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
@@ -125,7 +128,7 @@ function EntryCard({
 }
 
 export function HomePage({ data }: { data: HomeData }) {
-  useLocale()
+  const latestPosts = localizedPosts(useLocale()).slice(0, 2)
   return (
     <>
       <SiteHeader />
@@ -199,6 +202,36 @@ export function HomePage({ data }: { data: HomeData }) {
                 </span>
               </Link>
             ))}
+            <section className='bg-card ring-foreground/8 rounded-3xl p-5 ring-1'>
+              <div className='flex flex-wrap items-center justify-between gap-3'>
+                <h2 className='flex items-center gap-3 text-xl font-semibold'>
+                  <BookOpenIcon aria-hidden className='size-5' />
+                  {m.blog_cover_studio_notes()}
+                </h2>
+                <Link
+                  className='inline-flex items-center gap-1.5 text-sm font-medium hover:underline'
+                  search={{}}
+                  to='/blog'
+                >
+                  {m.index_view_all_articles()}
+                  <ArrowRightIcon aria-hidden className='size-4' />
+                </Link>
+              </div>
+              <ul className='mt-3 divide-y'>
+                {latestPosts.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      className='block py-2 text-sm hover:underline'
+                      lang={LANGUAGE_TAG[post.locale]}
+                      params={{ slug: post.slug }}
+                      to='/blog/$slug'
+                    >
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </section>
 
