@@ -113,9 +113,14 @@ export const Route = createFileRoute('/blog/$slug')({
         post.slug
       ),
       meta: [
-        ...pageMeta(post.title, post.description),
+        ...pageMeta(
+          post.title,
+          post.description,
+          post.cover
+            ? { alt: post.coverAlt ?? post.title, src: post.cover }
+            : undefined
+        ),
         { content: 'article', property: 'og:type' },
-        ...(post.cover ? [{ content: post.cover, property: 'og:image' }] : []),
       ],
     }
   },

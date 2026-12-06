@@ -15,7 +15,7 @@ export const Route = createFileRoute('/tools/lens')({
   head: () => ({
     links: canonicalLinks('tools', 'lens'),
     meta: pageMeta(
-      m.lens_tool_lens_comparison(),
+      m.seo_lens_title(),
       m.lens_compare_focal_length_aperture_and_focus_in()
     ),
   }),

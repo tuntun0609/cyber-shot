@@ -10,6 +10,10 @@ export function canonicalUrl(...segments: PathSegment[]) {
   return `${SITE_ORIGIN}/${segments.map(encodeURIComponent).join('/')}`
 }
 
+export function absoluteUrl(src: string) {
+  return new URL(src, SITE_ORIGIN).toString()
+}
+
 export function localeLinks(
   locale: Locale,
   available: readonly Locale[],

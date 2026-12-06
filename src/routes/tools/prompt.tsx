@@ -10,7 +10,7 @@ export const Route = createFileRoute('/tools/prompt')({
   head: () => ({
     links: canonicalLinks('tools', 'prompt'),
     meta: pageMeta(
-      m.prompt_tool_prompt_builder(),
+      m.seo_prompt_title(),
       m.prompt_build_portrait_prompts_from_subjects_frami()
     ),
   }),

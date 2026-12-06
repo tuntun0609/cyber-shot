@@ -3,7 +3,7 @@ import { pageMeta } from '@/lib/site'
 import * as m from '@/paraglide/messages'
 import { itemName } from './translations'
 import type { ItemView } from './view'
-import { CATEGORY_LABELS } from './view'
+import { CATEGORY_LABELS, itemImageAlt } from './view'
 
 export function catalogItemHead({
   loaderData: item,
@@ -13,11 +13,17 @@ export function catalogItemHead({
   if (!item) {
     return {}
   }
+  const name = itemName(item)
+  const shareSrc = item.imageSrc || item.thumbSrc
   return {
     links: canonicalLinks(item.category, item.id),
     meta: pageMeta(
-      `${itemName(item)} · ${CATEGORY_LABELS[item.category]}`,
-      m.catalog_detail_description({ name: itemName(item) })
+      m.catalog_detail_title({
+        category: CATEGORY_LABELS[item.category],
+        name,
+      }),
+      m.catalog_detail_description({ name }),
+      shareSrc ? { alt: itemImageAlt(item), src: shareSrc } : undefined
     ),
   }
 }

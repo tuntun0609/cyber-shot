@@ -9,7 +9,7 @@ export const Route = createFileRoute('/tools/color')({
   head: () => ({
     links: canonicalLinks('tools', 'color'),
     meta: pageMeta(
-      m.color_tool_color_analysis(),
+      m.seo_color_title(),
       m.color_analyze_colors_lab_hue_and_chroma_and_tona()
     ),
   }),

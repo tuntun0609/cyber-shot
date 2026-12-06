@@ -7,7 +7,7 @@ export const Route = createFileRoute('/_catalog/hair')({
   head: () => ({
     links: canonicalLinks('hair'),
     meta: pageMeta(
-      m.blog_tools_hair_library(),
+      m.seo_hair_title(),
       m.hair_long_short_and_curly_hairstyles_with_chine()
     ),
   }),
