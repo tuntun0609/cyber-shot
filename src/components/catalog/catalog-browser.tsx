@@ -606,13 +606,13 @@ function ResultsContent({
 
   if (groupedSections.length > 0) {
     return (
-      <div className='grid gap-5'>
+      <div className='grid gap-[clamp(2.25rem,4vw,3.5rem)]'>
         {groupedSections.map((section) => (
-          <section className='grid gap-2.5' key={section.key}>
+          <section className='grid gap-3' key={section.key}>
             {section.label !== '' && (
-              <h2 className='flex items-baseline gap-2 text-sm font-semibold'>
+              <h2 className='flex items-baseline gap-2.5 text-[clamp(1.3125rem,1.7vw,1.5rem)] leading-tight font-medium'>
                 {section.label}
-                <span className='text-muted-foreground text-xs font-normal'>
+                <span className='text-muted-foreground text-xs font-normal tabular-nums'>
                   {section.items.length} {m.catalog_browser_items()}
                 </span>
               </h2>
