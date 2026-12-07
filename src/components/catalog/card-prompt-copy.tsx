@@ -11,13 +11,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { itemPrompts } from '@/lib/catalog/view'
 import { COPY_PROMPT_LABELS } from '@/lib/catalog/view'
+import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 import { useCopy } from './copy-button'
 
 export function CardPromptCopy({
   options,
+  revealOnHover,
   selected,
-}: ReturnType<typeof itemPrompts>) {
+}: ReturnType<typeof itemPrompts> & { revealOnHover: boolean }) {
   const [language, setLanguage] = useState(selected.locale)
   const { copied, copy } = useCopy('catalog_card')
   const current =
@@ -40,7 +42,11 @@ export function CardPromptCopy({
   return (
     <ButtonGroup
       aria-label={m.prompt_tool_copy_prompt()}
-      className='bg-popover text-popover-foreground ring-foreground/8 absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full shadow-sm ring-1'
+      className={cn(
+        'bg-popover text-popover-foreground ring-foreground/8 absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full shadow-sm ring-1',
+        revealOnHover &&
+          'can-hover:pointer-events-none can-hover:opacity-0 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-aria-expanded:opacity-100 motion-safe:transition-opacity'
+      )}
     >
       <Button
         className='data-copied:text-success h-8 min-w-0 shrink px-2.5 pointer-coarse:h-11'

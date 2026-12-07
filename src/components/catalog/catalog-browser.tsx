@@ -384,7 +384,12 @@ function ItemCard({
               {m.catalog_browser_men()}
             </Badge>
           ) : null}
-          <CardPromptCopy key={locale} options={options} selected={selected} />
+          <CardPromptCopy
+            key={locale}
+            options={options}
+            revealOnHover={item.category === 'hair'}
+            selected={selected}
+          />
         </div>
         <div className='flex flex-1 flex-col gap-1 p-3'>
           <Link
