@@ -5,6 +5,7 @@ import {
   buildPrompt,
   buildText,
   createDefaultState,
+  createEmptyState,
   sanitizeState,
 } from '@/lib/prompt/build'
 
@@ -13,30 +14,31 @@ const resolveItem: ResolveItem = (category, id) =>
     ? { promptEn: 'Shoulder-length layered bob.', promptZh: '齐肩层次波波头。' }
     : undefined
 
-function emptyState() {
-  const state = createDefaultState()
-  state.negative.choices.terms = []
-  state.camera.choices.focus = []
-  return state
-}
-
 describe('createDefaultState', () => {
-  test('presets the negative terms and focus point only', () => {
-    const text = buildText(createDefaultState(), 'zh', resolveItem)
-    expect(text).toBe(
-      '技术参数：对焦在最近的眼睛。\n负面词：塑料皮肤、过度美颜、五官变形、多余手指。'
-    )
+  test('leaves camera settings and negative terms unselected', () => {
+    const state = createDefaultState()
+    expect(Object.values(state.camera.choices).flat()).toEqual([])
+    expect(state.negative.choices.terms).toEqual([])
   })
 })
 
 describe('buildText', () => {
   test('outputs nothing when every section is empty', () => {
-    expect(buildText(emptyState(), 'zh', resolveItem)).toBe('')
-    expect(buildJson(emptyState(), 'en', resolveItem)).toBe('')
+    expect(buildText(createEmptyState(), 'zh', resolveItem)).toBe('')
+    expect(buildJson(createEmptyState(), 'en', resolveItem)).toBe('')
+  })
+
+  test('includes camera settings and negative terms when selected', () => {
+    const state = createDefaultState()
+    state.camera.choices.focus = ['eye']
+    state.negative.choices.terms = ['plastic', 'retouch']
+    expect(buildText(state, 'zh', resolveItem)).toBe(
+      '技术参数：对焦在最近的眼睛。\n负面词：塑料皮肤、过度美颜。'
+    )
   })
 
   test('joins sections line by line in both languages', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.subject.choices.gender = ['female']
     state.subject.choices.age = ['23']
     state.expression.choices.gaze = ['camera']
@@ -63,13 +65,13 @@ describe('buildText', () => {
   })
 
   test('uses the singular English unit for age one', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.subject.choices.age = ['1']
     expect(buildText(state, 'en', resolveItem)).toBe('Subject: 1 year old.')
   })
 
   test('omits empty, negative or nonfinite ages without losing other subject details', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.subject.extra = '戴眼镜'
     for (const age of [[], ['-5'], ['NaN'], ['Infinity']]) {
       state.subject.choices.age = age
@@ -81,7 +83,7 @@ describe('buildText', () => {
   })
 
   test('puts the catalog prompt before the free text', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.hair.itemId = 7
     state.hair.choices.color = ['dark-brown']
     state.hair.extra = '  耳侧留碎发。 '
@@ -94,7 +96,7 @@ describe('buildText', () => {
   })
 
   test('outputs the reference skin, light and background options in both languages', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.makeup.choices.skin = [
       'fine-pores-cheeks',
       'jaw-peach-fuzz',
@@ -121,7 +123,7 @@ describe('buildText', () => {
 
 describe('buildJson', () => {
   test('produces valid JSON with English keys', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.hair.itemId = 7
     state.hair.extra = 'wispy ends'
     state.accessories.choices.items = ['glasses', 'rings']
@@ -141,7 +143,7 @@ describe('buildJson', () => {
   })
 
   test('places reference options under their target field keys', () => {
-    const state = emptyState()
+    const state = createEmptyState()
     state.makeup.choices.skin = ['pink-complexion']
     state.lighting.choices.details = ['bright-window-light']
     state.background.choices.details = ['deep-green-tree-shadows']
@@ -207,7 +209,7 @@ describe('sanitizeState', () => {
       itemId: undefined,
     })
     expect(state.subject.extra).toBe('')
-    expect(state.negative.choices.terms).toHaveLength(4)
+    expect(state.negative.choices.terms).toEqual([])
   })
 
   test('falls back to defaults for invalid input', () => {

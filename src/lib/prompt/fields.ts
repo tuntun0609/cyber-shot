@@ -698,7 +698,6 @@ export const SECTIONS = [
         ),
       },
       {
-        defaultValue: ['eye'],
         key: 'focus',
         label: '对焦点',
         options: [
@@ -736,7 +735,6 @@ export const SECTIONS = [
     extraPlaceholder: '例如：夸张假笑、过曝高光',
     fields: [
       {
-        defaultValue: ['plastic', 'retouch', 'distorted', 'fingers'],
         key: 'terms',
         label: '常见问题',
         multiple: true,
