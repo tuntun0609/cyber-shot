@@ -5,8 +5,13 @@ import {
   itemTranslations,
   catalogItemLikes as likes,
 } from '../../db/schema'
-import { imageUrl } from '.'
+import { getAllViews, imageUrl } from '.'
 import type { Translations } from './translations'
+
+export async function getBrowseViews(db: Db) {
+  const [views, counts] = await Promise.all([getAllViews(), getLikeCounts(db)])
+  return views.map((item) => ({ ...item, likeCount: counts.get(item.id) ?? 0 }))
+}
 
 export async function getLikeCounts(db: Db) {
   const rows = await db

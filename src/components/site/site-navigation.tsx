@@ -70,7 +70,13 @@ export const NAV_GROUPS = [
   },
 ] as const
 
-export function SiteNavigation() {
+export function SiteNavigation({ home = false }: { home?: boolean }) {
+  const directLinks = home
+    ? NAV_GROUPS[0].links.filter((link) => link.to !== '/likes')
+    : []
+  const groups = home
+    ? [{ ...NAV_GROUPS[1], label: NAV_GROUPS[1].heading }]
+    : NAV_GROUPS
   const navigationRef = useRef<HTMLElement>(null)
   const activeGroup = useLocation({
     select: ({ maskedLocation, pathname }) => {
@@ -95,7 +101,17 @@ export function SiteNavigation() {
       ref={navigationRef}
     >
       <NavigationMenuList className='flex-none gap-1'>
-        {NAV_GROUPS.map(({ description, heading, label, links }) => (
+        {directLinks.map(({ title, to }) => (
+          <NavigationMenuItem key={to}>
+            <NavigationMenuLink
+              className='rounded-full'
+              render={<Link to={to} />}
+            >
+              {title}
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        ))}
+        {groups.map(({ description, heading, label, links }) => (
           <NavigationMenuItem key={label}>
             <NavigationMenuTrigger
               aria-current={activeGroup === label ? 'location' : undefined}

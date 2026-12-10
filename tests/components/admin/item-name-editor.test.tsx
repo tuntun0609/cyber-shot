@@ -40,8 +40,11 @@ function Editor({ translate }: { translate: Translate }) {
     gender: 'any',
     name: '齐下巴短发',
     names: { en: 'Bob' },
-    tags: ['日常', '内扣', '下巴'],
-    tagEntries: [{ id: 1, zh: '下巴', ja: 'あご丈' }],
+    tags: ['中分', '内扣', '下巴'],
+    tagEntries: [
+      { id: 1, zh: '下巴', ja: 'あご丈' },
+      { id: 2, zh: '中分', ja: 'センターパート' },
+    ],
   })
   const edit = useCallback(
     (lang: Locale, text: string) =>
@@ -86,7 +89,7 @@ test('切换预览语言保留草稿，清空译名后按字段回退中文，�
   select('日文')
   expect(field().value).toBe('')
   expect(caption()?.textContent).toContain('齐下巴短发')
-  expect(caption()?.textContent).toContain('あご丈 · 内扣')
+  expect(caption()?.textContent).toContain('ショート · センターパート · 内扣')
   edit('あごラインボブ')
   expect(caption()?.textContent).toContain('あごラインボブ')
   select('英文')

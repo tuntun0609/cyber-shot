@@ -1,7 +1,7 @@
 import { Popover } from '@base-ui/react/popover'
 import { Link, useLocation } from '@tanstack/react-router'
 import { BookOpenIcon, ChevronRightIcon, MenuIcon, XIcon } from 'lucide-react'
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useRef } from 'react'
 import { LanguagePicker } from '@/components/site/language-picker'
 import { NAV_GROUPS } from '@/components/site/site-navigation'
@@ -14,8 +14,10 @@ const rowClass =
 const headingClass = 'text-muted-foreground mb-1.5 text-xs font-medium'
 
 export function MobileSiteNavigation({
+  account,
   anchor,
 }: {
+  account?: ReactNode
   anchor: RefObject<HTMLElement | null>
 }) {
   const actions = useRef<Popover.Root.Actions | null>(null)
@@ -59,7 +61,10 @@ export function MobileSiteNavigation({
             className='site-mobile-menu bg-popover text-popover-foreground max-h-(--available-height) overflow-y-auto overscroll-contain border-b p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg'
           >
             <nav aria-label={m.site_navigation_main_navigation()}>
-              <h2 className={headingClass}>{library.label}</h2>
+              <div className='flex items-center justify-between'>
+                <h2 className={headingClass}>{library.label}</h2>
+                {account}
+              </div>
               <div className='grid grid-cols-3 gap-1.5'>
                 {library.links.map(({ icon: Icon, title, to }) => (
                   <Link

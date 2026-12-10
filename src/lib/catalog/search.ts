@@ -1,3 +1,6 @@
+import { searchAliases } from './translations'
+import type { ItemView } from './view'
+
 const WHITESPACE_PATTERN = /\s+/u
 
 export type GenderFilter = 'all' | 'female' | 'male'
@@ -91,4 +94,20 @@ export function matchesQueryWords(
   }
   const haystack = fields.join(' ').toLowerCase()
   return words.every((word) => haystack.includes(word))
+}
+
+export function matchesItemQuery(
+  item: ItemView,
+  query: string,
+  facetTags: string[]
+) {
+  return matchesQueryWords(query, [
+    String(item.id),
+    ...searchAliases(item),
+    item.promptZh,
+    item.promptEn,
+    item.promptJa ?? '',
+    ...item.tags,
+    ...facetTags,
+  ])
 }

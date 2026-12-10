@@ -4,19 +4,15 @@ import { z } from 'zod'
 import { getDb } from '../../db/client'
 import { getAllViews, getItem, toView } from '.'
 import { getItemCases } from './cases.server'
-import { getLikeCount, getLikeCounts } from './likes.server'
+import { getBrowseViews, getLikeCount } from './likes.server'
 import { readItemTranslations } from './translations.server'
 import { isBrowseCategory, isCategory } from './view'
 
 export const loadCatalog = createServerFn().handler(() => getAllViews())
 
-export const loadBrowseCatalog = createServerFn().handler(async () => {
-  const [items, counts] = await Promise.all([
-    getAllViews(),
-    getDb().then(getLikeCounts),
-  ])
-  return items.map((item) => ({ ...item, likeCount: counts.get(item.id) ?? 0 }))
-})
+export const loadBrowseCatalog = createServerFn().handler(() =>
+  getDb().then(getBrowseViews)
+)
 
 const itemParams = z.object({
   category: z.string(),

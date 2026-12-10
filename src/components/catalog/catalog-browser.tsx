@@ -57,7 +57,7 @@ import type {
 import {
   DEFAULT_FILTERS,
   isGenderFilter,
-  matchesQueryWords,
+  matchesItemQuery,
   matchesTagGroups,
   readFilters,
   writeFilters,
@@ -66,7 +66,6 @@ import type { CatalogTag } from '@/lib/catalog/translations'
 import {
   contentLanguage,
   itemName,
-  searchAliases,
   translated,
 } from '@/lib/catalog/translations'
 import type {
@@ -130,18 +129,6 @@ interface FacetGroup {
 
 function matchesGender(item: ItemView, gender: GenderFilter) {
   return gender === 'all' || item.gender === 'any' || item.gender === gender
-}
-
-function matchesQuery(item: ItemView & { facetTags: string[] }, query: string) {
-  return matchesQueryWords(query, [
-    String(item.id),
-    ...searchAliases(item),
-    item.promptZh,
-    item.promptEn,
-    item.promptJa ?? '',
-    ...item.tags,
-    ...item.facetTags,
-  ])
 }
 
 function TagToggle({
@@ -774,7 +761,9 @@ export function CatalogBrowser({
   const baseMatched = useMemo(
     () =>
       categoryLive.filter(
-        (item) => matchesGender(item, gender) && matchesQuery(item, query)
+        (item) =>
+          matchesGender(item, gender) &&
+          matchesItemQuery(item, query, item.facetTags)
       ),
     [categoryLive, gender, query]
   )

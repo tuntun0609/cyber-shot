@@ -75,10 +75,17 @@ function DownloadLink({
   )
 }
 
-function ImagePanel({ item }: { item: ItemView }) {
-  const kind = useSegment<ImageKind>('photo')
-  const aspectRatio = item.imageAspectRatio ?? 4 / 5
-  const src =
+function ImagePanel({
+  item,
+  portraitSrc,
+}: {
+  item: ItemView
+  portraitSrc?: string
+}) {
+  const kind = useSegment<ImageKind | 'portrait'>('photo')
+  const portrait = kind.value === 'portrait' ? portraitSrc : undefined
+  const aspectRatio = portrait ? 4 / 5 : (item.imageAspectRatio ?? 4 / 5)
+  const reference =
     kind.value === 'skeleton' && item.skeletonSrc
       ? item.skeletonSrc
       : item.imageSrc
@@ -90,16 +97,20 @@ function ImagePanel({ item }: { item: ItemView }) {
         style={{ aspectRatio }}
       >
         <ItemImage
-          alt={itemImageAlt(item, kind.value)}
+          alt={
+            kind.value === 'portrait'
+              ? `${itemName(item)} · ${m.case_gallery_result()}`
+              : itemImageAlt(item, kind.value)
+          }
           aspectRatio={aspectRatio}
           fit='contain'
           priority
           sizes='(min-width: 768px) 36rem, 94vw'
-          src={src}
+          src={portrait ?? reference}
         />
       </div>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        {item.skeletonSrc ? (
+        {item.skeletonSrc || portraitSrc ? (
           <ToggleGroup
             aria-label={m.item_detail_preview_image()}
             onValueChange={kind.onValueChange}
@@ -110,25 +121,34 @@ function ImagePanel({ item }: { item: ItemView }) {
             <ToggleGroupItem value='photo'>
               {m.item_detail_original()}
             </ToggleGroupItem>
-            <ToggleGroupItem value='skeleton'>
-              {m.item_detail_skeleton()}
-            </ToggleGroupItem>
+            {item.skeletonSrc ? (
+              <ToggleGroupItem value='skeleton'>
+                {m.item_detail_skeleton()}
+              </ToggleGroupItem>
+            ) : null}
+            {portraitSrc ? (
+              <ToggleGroupItem value='portrait'>
+                {m.case_gallery_result()}
+              </ToggleGroupItem>
+            ) : null}
           </ToggleGroup>
         ) : null}
-        <div className='flex flex-wrap gap-2'>
-          <DownloadLink
-            href={item.imageSrc}
-            kind='photo'
-            label={m.item_detail_download_original()}
-          />
-          {item.skeletonSrc ? (
+        {portrait ? null : (
+          <div className='flex flex-wrap gap-2'>
             <DownloadLink
-              href={item.skeletonSrc}
-              kind='skeleton'
-              label={m.item_detail_download_skeleton()}
+              href={item.imageSrc}
+              kind='photo'
+              label={m.item_detail_download_original()}
             />
-          ) : null}
-        </div>
+            {item.skeletonSrc ? (
+              <DownloadLink
+                href={item.skeletonSrc}
+                kind='skeleton'
+                label={m.item_detail_download_skeleton()}
+              />
+            ) : null}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -200,7 +220,9 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
 export function ItemDetail({
   children,
   item,
+  portraitSrc,
 }: {
+  portraitSrc?: string
   children?: ReactNode
   item: BrowseItemView
 }) {
@@ -208,7 +230,7 @@ export function ItemDetail({
   const tags = item.category === 'hair' ? hairFacetTags(item.tags) : item.tags
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
-      <ImagePanel item={item} />
+      <ImagePanel item={item} portraitSrc={portraitSrc} />
 
       <div className='grid content-start gap-5'>
         {item.deprecated ? (

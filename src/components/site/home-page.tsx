@@ -1,264 +1,332 @@
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
   BookOpenIcon,
-  ClipboardCopyIcon,
-  DownloadIcon,
-  LanguagesIcon,
+  SearchIcon,
 } from 'lucide-react'
-import type { ComponentType } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { ItemDetail } from '@/components/catalog/item-detail'
 import { ItemImage } from '@/components/catalog/item-image'
+import { Modal } from '@/components/catalog/modal'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { TOOL_LINKS } from '@/components/site/tool-links'
-import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
-import { localizedPosts } from '@/lib/blog'
-import type { HomeSection } from '@/lib/catalog/home.functions'
-import { tagName } from '@/lib/catalog/translations'
-import { itemImageAlt } from '@/lib/catalog/view'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { SearchInput } from '@/components/ui/search-input'
+import { blogCategory, localizedPosts } from '@/lib/blog'
+import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
+import type { HomeData } from '@/lib/catalog/home'
+import { homeSuggestions, isHomeItem } from '@/lib/catalog/home'
+import { itemName } from '@/lib/catalog/translations'
+import type { BrowseItemView } from '@/lib/catalog/view'
 import { LANGUAGE_TAG } from '@/lib/i18n/routing'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
+import { HomeGallery } from './home-gallery'
+import { HomeLibraries, HomeResults } from './home-library'
 
-interface HomeData {
-  hair: HomeSection
-  pose: HomeSection
+const [colorTool, promptTool, lensTool] = TOOL_LINKS
+const HOME_TOOLS = [promptTool, colorTool, lensTool]
+
+function HomeExtras({ hairCover }: { hairCover?: string }) {
+  const posts = localizedPosts(useLocale()).slice(0, 2)
+  return (
+    <>
+      <section className='mt-24 md:mt-28 lg:mt-36'>
+        <h2 className='mb-7 text-xl font-semibold tracking-tight md:mb-9 md:text-2xl'>
+          {m.site_navigation_creative_tools()}
+        </h2>
+        <div className='grid gap-x-3 gap-y-6 md:grid-cols-3 lg:gap-x-4'>
+          {HOME_TOOLS.map(({ icon: Icon, summary, title, to }) => (
+            <Link
+              className='bg-card can-hover:hover:bg-muted flex items-center gap-3 rounded-2xl p-4 transition-colors lg:gap-4 lg:rounded-[19px] lg:px-5 lg:py-6'
+              key={to}
+              to={to}
+            >
+              <span className='bg-background border-foreground/10 grid size-11 shrink-0 place-items-center rounded-2xl border md:max-lg:hidden'>
+                <Icon aria-hidden className='size-5' />
+              </span>
+              <div>
+                <h3 className='font-semibold'>{title}</h3>
+                <p className='text-muted-foreground mt-1 text-sm'>{summary}</p>
+              </div>
+              <ArrowUpRightIcon
+                aria-hidden
+                className='text-muted-foreground ml-auto size-5 shrink-0'
+              />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className='mt-24 md:mt-28 lg:mt-36'>
+        <div className='mb-7 flex items-center justify-between md:mb-9'>
+          <h2 className='text-xl font-semibold tracking-tight md:text-2xl'>
+            {m.blog_cover_studio_notes()}
+          </h2>
+          <Link
+            className='text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center gap-2 text-sm'
+            search={{}}
+            to='/blog'
+          >
+            {m.index_view_all_articles()}{' '}
+            <ArrowRightIcon aria-hidden className='size-4' />
+          </Link>
+        </div>
+        <ul className='grid gap-9 md:grid-cols-2 md:gap-10'>
+          {posts.map((post) => {
+            const cover =
+              post.cover ??
+              (post.slug === 'hairstyle-prompts' ? hairCover : undefined)
+            return (
+              <li key={post.slug}>
+                <Link
+                  className='group flex items-center gap-4 lg:gap-5'
+                  lang={LANGUAGE_TAG[post.locale]}
+                  params={{ slug: post.slug }}
+                  to='/blog/$slug'
+                >
+                  <span className='bg-muted relative grid aspect-4/3 w-25 shrink-0 place-items-center overflow-hidden rounded-2xl lg:w-36'>
+                    {cover ? (
+                      <ItemImage
+                        alt=''
+                        aspectRatio={4 / 3}
+                        breakpoints={[160, 320, 480]}
+                        className='can-hover:group-hover:scale-105 object-[50%_18%] motion-safe:transition-transform'
+                        sizes='144px'
+                        src={cover}
+                      />
+                    ) : (
+                      <BookOpenIcon aria-hidden />
+                    )}
+                  </span>
+                  <div>
+                    <p className='text-muted-foreground mb-2 flex flex-wrap items-center gap-2 text-xs'>
+                      {!!post.category && (
+                        <span>{blogCategory(post.category)} ·</span>
+                      )}
+                      <time dateTime={post.date}>{post.date}</time>
+                    </p>
+                    <h3 className='text-sm leading-relaxed font-semibold text-balance sm:text-base'>
+                      {post.title}
+                    </h3>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    </>
+  )
 }
 
-const FEATURES: {
-  description: string
-  icon: ComponentType<{ className?: string }>
-  title: string
-}[] = [
-  {
-    get description() {
-      return m.home_page_every_resource_comes_with_chinese_and_engl()
-    },
-    icon: LanguagesIcon,
-    get title() {
-      return m.home_page_chinese_and_english_prompts()
-    },
-  },
-  {
-    get description() {
-      return m.home_page_copy_straight_from_a_card_without_opening_()
-    },
-    icon: ClipboardCopyIcon,
-    get title() {
-      return m.home_page_one_click_copy()
-    },
-  },
-  {
-    get description() {
-      return m.home_page_download_three_view_hairstyle_references_a()
-    },
-    icon: DownloadIcon,
-    get title() {
-      return m.home_page_download_references()
-    },
-  },
-]
-
-function EntryCard({
-  description,
-  section,
-  title,
-  to,
-  verb,
+function HomePreview({
+  item,
+  portraitSrc,
+  onDismiss,
 }: {
-  description: string
-  section: HomeSection
-  title: string
-  to: '/hair' | '/pose'
-  verb: string
+  item: BrowseItemView
+  portraitSrc?: string
+  onDismiss: () => void
 }) {
   return (
-    <Link
-      className='bg-card can-hover:hover:ring-foreground/20 can-hover:hover:-translate-y-0.5 ring-foreground/8 grid content-start gap-5 rounded-3xl p-5 ring-1 transition duration-200'
-      to={to}
-    >
-      <ul className='grid grid-cols-4 gap-2'>
-        {section.items.map((item) => {
-          const ratio = item.thumbAspectRatio ?? 3 / 4
-          return (
-            <li
-              className='bg-muted ring-foreground/10 relative aspect-3/4 overflow-hidden rounded-lg ring-1'
-              key={item.id}
-            >
-              <ItemImage
-                alt={itemImageAlt(item)}
-                aspectRatio={ratio}
-                className={cn(
-                  item.category === 'pose'
-                    ? 'bg-white object-contain'
-                    : 'object-cover'
-                )}
-                sizes='(min-width: 1024px) 12vw, (min-width: 640px) 20vw, 20vw'
-                src={item.thumbSrc}
-              />
-            </li>
-          )
-        })}
-      </ul>
-      <div className='flex items-baseline justify-between gap-4'>
-        <h2 className='text-xl font-semibold tracking-tight'>{title}</h2>
-        <span className='text-muted-foreground text-xs tabular-nums'>
-          {section.count} {m.catalog_browser_items()}
-        </span>
-      </div>
-      <p className='text-muted-foreground -mt-2 text-sm'>{description}</p>
-      <ul
-        aria-label={m.home_page_popular_tags()}
-        className='flex flex-wrap gap-1.5'
-      >
-        {section.tags.map((tag) => (
-          <li key={tag.id}>
-            <Badge variant='outline'>{tagName(tag)}</Badge>
-          </li>
-        ))}
-      </ul>
-      <span className='inline-flex items-center gap-1.5 text-sm font-medium'>
-        {verb}
-        <ArrowRightIcon className='size-4' />
-      </span>
-    </Link>
+    <Modal onDismiss={onDismiss} title={itemName(item)}>
+      <ItemDetail item={item} portraitSrc={portraitSrc}>
+        <Link
+          className={buttonVariants({
+            className: 'justify-self-start',
+            size: 'lg',
+            variant: 'outline',
+          })}
+          params={{ category: item.category, id: String(item.id) }}
+          search={{}}
+          to='/$category/$id'
+        >
+          {m.page_id_view_full_details()} <ArrowRightIcon aria-hidden />
+        </Link>
+      </ItemDetail>
+    </Modal>
   )
 }
 
 export function HomePage({ data }: { data: HomeData }) {
-  const latestPosts = localizedPosts(useLocale()).slice(0, 2)
+  const locale = useLocale()
+  const [preview, setPreview] = useState<BrowseItemView | null>(null)
+  const [query, setQuery] = useState('')
+  const [catalog, setCatalog] = useState<BrowseItemView[]>()
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const results = useRef<HTMLDivElement>(null)
+  const search = useRef<HTMLFormElement>(null)
+  const term = query.trim()
+
+  const updateQuery = useCallback(
+    (value: string) => {
+      setQuery(value)
+      if (value.trim() && !catalog && status !== 'loading') {
+        setStatus('loading')
+        loadBrowseCatalog()
+          .then((items) => {
+            setCatalog(items.filter(isHomeItem))
+            setStatus('idle')
+          })
+          .catch(() => setStatus('error'))
+      }
+    },
+    [catalog, status]
+  )
+
+  const showResults = useCallback(
+    (value: string) => {
+      if (!value.trim()) {
+        search.current?.querySelector('input')?.focus()
+        return
+      }
+      updateQuery(value)
+      results.current?.scrollIntoView({ block: 'start' })
+      results.current?.focus({ preventScroll: true })
+    },
+    [updateQuery]
+  )
+
+  const submit = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      showResults(query)
+    },
+    [query, showResults]
+  )
+  const suggest = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) =>
+      showResults(event.currentTarget.value),
+    [showResults]
+  )
+  const retry = useCallback(() => updateQuery(query), [query, updateQuery])
+  const dismiss = useCallback(() => setPreview(null), [])
+  const clearSearch = useCallback(() => {
+    setQuery('')
+    search.current?.querySelector('input')?.focus()
+  }, [])
+
   return (
     <>
-      <SiteHeader />
-      <main>
-        <section className='mx-auto max-w-6xl px-4 pt-12 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-14'>
-          <Badge className='mb-5' variant='outline'>
-            {m.home_page_portrait_resource_library()}
-          </Badge>
-          <h1 className='text-4xl font-semibold tracking-tight text-balance sm:text-6xl'>
-            {m.home_page_for_your_next_portrait()}
-            <br />
-            {m.home_page_find_the_hair_and_pose()}
-          </h1>
-          <p className='text-muted-foreground mx-auto mt-4 max-w-xl text-balance sm:text-lg'>
-            {m.home_page_browse_references_copy_chinese_or_english_()}
-          </p>
-          <div className='mt-8 flex flex-wrap justify-center gap-3'>
-            <Link className={buttonVariants({ size: 'lg' })} to='/hair'>
-              {m.home_page_browse_hairstyles()}
-              <ArrowRightIcon />
-            </Link>
-            <Link
-              className={buttonVariants({ size: 'lg', variant: 'outline' })}
-              to='/pose'
-            >
-              {m.home_page_browse_poses()}
-              <ArrowRightIcon />
-            </Link>
-          </div>
-          <p className='text-muted-foreground mt-5 text-xs'>
-            {m.home_page_no_image_generation_no_sign_in_required_fr()}
-          </p>
-        </section>
-
-        <section className='mx-auto max-w-6xl px-4 pb-12 sm:px-6'>
-          <div className='grid gap-5 md:grid-cols-2'>
-            <EntryCard
-              description={m.home_page_long_short_and_curly_hairstyles_for_everyo()}
-              section={data.hair}
-              title={m.blog_tools_hair_library()}
-              to='/hair'
-              verb={m.home_page_browse_hairstyles()}
-            />
-            <EntryCard
-              description={m.home_page_seated_standing_and_close_up_poses_drawn_a()}
-              section={data.pose}
-              title={m.blog_tools_pose_library()}
-              to='/pose'
-              verb={m.home_page_browse_poses()}
-            />
-          </div>
-          <div className='mt-5 grid gap-5 md:grid-cols-2'>
-            {TOOL_LINKS.map(({ description, icon: Icon, title, to }) => (
-              <Link
-                className='bg-card ring-foreground/8 can-hover:hover:ring-foreground/20 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 ring-1 transition-colors'
-                key={to}
-                to={to}
+      <SiteHeader home />
+      <main className='mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 md:pb-28 lg:pb-36'>
+        <section className='pt-16 pb-14 md:py-20 lg:py-24'>
+          <div className='grid items-center gap-x-[6%] gap-y-8 text-center md:grid-cols-2 md:text-left'>
+            <div>
+              <h1
+                className={cn(
+                  'leading-[1.16] font-semibold tracking-[-0.045em] text-balance',
+                  locale === 'ja'
+                    ? 'text-[min(8.5vw,40px)] md:text-[min(3.8vw,53px)]'
+                    : 'text-[clamp(31px,8.8vw,40px)] md:text-[clamp(36px,4.05vw,57px)]'
+                )}
               >
-                <div className='flex items-start gap-3'>
-                  <Icon className='mt-1 size-5 shrink-0' />
-                  <div>
-                    <h2 className='text-xl font-semibold'>{title}</h2>
-                    <p className='text-muted-foreground mt-2 text-sm'>
-                      {description}
-                    </p>
-                  </div>
-                </div>
-                <span className='inline-flex items-center gap-1.5 text-sm font-medium'>
-                  {m.home_page_open_tool()}{' '}
-                  <ArrowRightIcon className='size-4' />
-                </span>
-              </Link>
-            ))}
-            <section className='bg-card ring-foreground/8 rounded-3xl p-5 ring-1'>
-              <div className='flex flex-wrap items-center justify-between gap-3'>
-                <h2 className='flex items-center gap-3 text-xl font-semibold'>
-                  <BookOpenIcon aria-hidden className='size-5' />
-                  {m.blog_cover_studio_notes()}
-                </h2>
-                <Link
-                  className='inline-flex items-center gap-1.5 text-sm font-medium hover:underline'
-                  search={{}}
-                  to='/blog'
+                {m.home_page_title()}
+              </h1>
+              <p className='text-muted-foreground mt-4 text-sm leading-relaxed tracking-tight text-balance max-[375px]:text-xs md:mt-6 md:text-[clamp(14px,1.18vw,17px)]'>
+                {m.home_page_description()}
+              </p>
+            </div>
+            <div className='min-w-0 md:translate-y-3'>
+              <form
+                className='border-foreground/20 focus-within:border-foreground focus-within:ring-foreground/10 flex h-12 items-center gap-2 rounded-full border pr-1 pl-4 shadow-xs transition-shadow focus-within:ring-3 md:h-14 md:pr-1.5 md:pl-5'
+                onSubmit={submit}
+                ref={search}
+              >
+                <SearchIcon
+                  aria-hidden
+                  className='text-muted-foreground size-5 shrink-0'
+                  strokeWidth={1.6}
+                />
+                <SearchInput
+                  aria-label={m.catalog_browser_search_resources()}
+                  className='h-full border-0 bg-transparent px-1 placeholder:text-sm focus-visible:ring-0 max-[375px]:placeholder:text-xs md:text-base lg:placeholder:text-base'
+                  clearOnEscape
+                  onSearch={updateQuery}
+                  placeholder={m.home_page_search()}
+                  value={query}
+                />
+                <Button
+                  aria-label={m.catalog_browser_search_resources()}
+                  className='size-9 md:size-10'
+                  size='icon'
+                  type='submit'
                 >
-                  {m.index_view_all_articles()}
-                  <ArrowRightIcon aria-hidden className='size-4' />
-                </Link>
-              </div>
-              <ul className='mt-3 divide-y'>
-                {latestPosts.map((post) => (
-                  <li key={post.slug}>
-                    <Link
-                      className='block py-2 text-sm hover:underline'
-                      lang={LANGUAGE_TAG[post.locale]}
-                      params={{ slug: post.slug }}
-                      to='/blog/$slug'
-                    >
-                      {post.title}
-                    </Link>
-                  </li>
+                  <ArrowRightIcon className='size-5' />
+                </Button>
+              </form>
+              <div className='mt-4 flex flex-wrap justify-center gap-0.5 md:ml-1 md:justify-start lg:gap-1.5'>
+                {homeSuggestions(locale).map((word) => (
+                  <Button
+                    aria-pressed={term === word}
+                    className='text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground h-8 px-2 text-[13px] max-[390px]:px-1 max-[390px]:text-xs lg:px-2.5'
+                    key={word}
+                    onClick={suggest}
+                    size='sm'
+                    value={word}
+                    variant='ghost'
+                  >
+                    {word}
+                  </Button>
                 ))}
-              </ul>
-            </section>
+              </div>
+            </div>
           </div>
+          <HomeGallery
+            gallery={data.gallery}
+            key={data.gallery.map((row) => row.item.id).join(',')}
+            onPreview={setPreview}
+          />
         </section>
-
-        <section className='mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight'>
-            {m.home_page_ready_to_use()}
-          </h2>
-          <p className='text-muted-foreground mt-2 mb-8 text-center'>
-            {m.home_page_browse_resources_analyze_colors_and_build_()}
-          </p>
-          <ul className='grid gap-5 md:grid-cols-3'>
-            {FEATURES.map(({ description, icon: Icon, title }) => (
-              <li
-                className='bg-card ring-foreground/8 rounded-3xl p-5 ring-1'
-                key={title}
-              >
-                <span className='bg-primary text-primary-foreground mb-3 grid size-9 place-items-center rounded-full'>
-                  <Icon className='size-4' />
-                </span>
-                <h3 className='mb-1 font-medium'>{title}</h3>
-                <p className='text-muted-foreground text-sm'>{description}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className='scroll-mt-20 outline-none' ref={results} tabIndex={-1}>
+          {!term && <HomeLibraries data={data} onPreview={setPreview} />}
+          {!!term && !!catalog && (
+            <HomeResults
+              items={catalog}
+              key={locale + term}
+              onClear={clearSearch}
+              onPreview={setPreview}
+              query={term}
+            />
+          )}
+          {!!term && !catalog && status === 'loading' && (
+            <p
+              className='text-muted-foreground py-10 text-center'
+              role='status'
+            >
+              {m.home_page_loading()}
+            </p>
+          )}
+          {!!term && status === 'error' && (
+            <div
+              className='flex items-center justify-center gap-4 py-10'
+              role='alert'
+            >
+              {m.home_page_search_failed()}{' '}
+              <Button onClick={retry} variant='outline'>
+                {m.likes_retry()}
+              </Button>
+            </div>
+          )}
+        </div>
+        <HomeExtras
+          hairCover={data.gallery.find((row) => row.item.id === 111)?.imageSrc}
+        />
       </main>
       <SiteFooter />
+      {!!preview && (
+        <HomePreview
+          item={preview}
+          onDismiss={dismiss}
+          portraitSrc={
+            data.gallery.find((row) => row.item.id === preview.id)?.imageSrc
+          }
+        />
+      )}
     </>
   )
 }

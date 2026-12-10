@@ -1,10 +1,11 @@
 import { SignInButton, UserButton, useUser } from '@clerk/tanstack-react-start'
 import { Link, useLocation } from '@tanstack/react-router'
+import { HeartIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { MobileSiteNavigation } from '@/components/site/mobile-site-navigation'
 import { SiteNavigation } from '@/components/site/site-navigation'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { SITE_NAME } from '@/lib/site'
@@ -54,18 +55,28 @@ function SiteAccount() {
   )
 }
 
-export function SiteHeader({ wide = false }: { wide?: boolean }) {
+export function SiteHeader({
+  home = false,
+  wide = false,
+}: {
+  home?: boolean
+  wide?: boolean
+}) {
   useLocale()
   const header = useRef<HTMLElement>(null)
   return (
     <header
-      className='bg-background/85 sticky top-0 z-30 h-14 border-b backdrop-blur-md'
+      className={cn(
+        'bg-background/85 sticky top-0 z-30 h-14 border-b backdrop-blur-md',
+        home && 'md:h-16'
+      )}
       ref={header}
     >
       <div
         className={cn(
           'mx-auto flex h-full items-center gap-1 px-4 md:gap-6',
-          wide ? 'md:px-6' : 'max-w-6xl sm:px-6'
+          wide ? 'md:px-6' : 'max-w-6xl sm:px-6',
+          home && 'max-w-[1200px] lg:gap-8'
         )}
       >
         <Link
@@ -80,20 +91,55 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
             src='/logo.svg'
             width={28}
           />
-          <span className='font-heading font-semibold tracking-tight'>
+          <span
+            className={cn(
+              'font-heading font-semibold tracking-tight',
+              home && 'text-lg'
+            )}
+          >
             {SITE_NAME}
           </span>
         </Link>
-        <SiteNavigation />
+        <SiteNavigation home={home} />
         <div className='ml-auto flex shrink-0 items-center gap-1'>
-          <div className='hidden items-center gap-1 md:flex'>
+          {home === true && (
+            <>
+              <Link
+                aria-label={m.site_navigation_my_likes()}
+                className={buttonVariants({
+                  size: 'icon-lg',
+                  variant: 'ghost',
+                  className: 'max-md:size-11',
+                })}
+                title={m.site_navigation_my_likes()}
+                to='/likes'
+              >
+                <HeartIcon aria-hidden className='size-[18px]' />
+              </Link>
+              <span
+                aria-hidden
+                className='bg-border mx-2 hidden h-4 w-px lg:block'
+              />
+            </>
+          )}
+          <div className='hidden md:flex'>
             <LanguagePicker />
+          </div>
+          <div className={cn(!home && 'hidden md:flex')}>
             <ThemeToggle />
           </div>
-          <div className='ml-1 flex min-w-8 shrink-0 items-center justify-center'>
+          <div
+            className={cn(
+              'ml-1 flex min-w-8 shrink-0 items-center justify-center',
+              home && 'max-md:hidden'
+            )}
+          >
             <SiteAccount />
           </div>
-          <MobileSiteNavigation anchor={header} />
+          <MobileSiteNavigation
+            account={home ? <SiteAccount /> : undefined}
+            anchor={header}
+          />
         </div>
       </div>
     </header>
