@@ -4,216 +4,32 @@ import {
   CircleHelpIcon,
   ImagePlusIcon,
   LoaderCircleIcon,
-  RotateCcwIcon,
-  SlidersHorizontalIcon,
   UserRoundIcon,
 } from 'lucide-react'
 import type { ChangeEvent } from 'react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { getActionTracker } from '@/lib/analytics'
 import type { ReportItem } from '@/lib/color/report'
 import { downloadReport } from '@/lib/color/report'
-import type { AnalysisSettings } from '@/lib/color/types'
 import { DEFAULT_SETTINGS } from '@/lib/color/types'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
-import {
-  ColorSection,
-  LightnessSection,
-  MetricsStrip,
-  NotesSection,
-  TransparentNotice,
-} from './analysis-view'
+import { HelpDialog, SettingsPopover } from './analysis-controls'
+import { AnalysisResults } from './analysis-results'
 import type { AnalysisScope } from './image-workspace'
 import { ImageCanvasPanel } from './image-workspace'
-import type { ColorImageState } from './use-color-image'
 import { useColorImage } from './use-color-image'
-
-function settingsChanged(settings: AnalysisSettings) {
-  return (
-    settings.colors !== DEFAULT_SETTINGS.colors ||
-    settings.neutralChroma !== DEFAULT_SETTINGS.neutralChroma ||
-    settings.highChroma !== DEFAULT_SETTINGS.highChroma
-  )
-}
-
-function HelpContent() {
-  return (
-    <div className='space-y-5 text-sm leading-relaxed'>
-      <section className='space-y-2'>
-        <h3 className='font-medium'>{m.color_tool_method_and_limitations()}</h3>
-        <p className='text-muted-foreground'>
-          {m.color_tool_the_browser_converts_pixels_to_srgb_we_cal()}
-        </p>
-        <p className='text-muted-foreground'>
-          {m.color_tool_transparent_pixels_are_excluded_partial_tr()}
-        </p>
-        <p className='text-muted-foreground'>
-          {m.color_tool_images_stay_in_this_tab_and_must_be_import()}
-        </p>
-      </section>
-      <section className='space-y-2'>
-        <h3 className='font-medium'>
-          {m.color_tool_region_keyboard_shortcuts()}
-        </h3>
-        <ul className='text-muted-foreground list-disc space-y-1 pl-5'>
-          <li>{m.color_tool_enter_space_select_the_center()}</li>
-          <li>{m.color_tool_arrow_keys_move_selection()}</li>
-          <li>{m.color_tool_shift_arrows_resize_selection()}</li>
-          <li>{m.color_tool_esc_clear_selection()}</li>
-        </ul>
-      </section>
-    </div>
-  )
-}
-
-function HelpDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className='max-h-[85svh] overflow-y-auto sm:max-w-2xl'>
-        <DialogHeader>
-          <DialogTitle>{m.color_tool_method_and_shortcuts()}</DialogTitle>
-          <DialogDescription>
-            {m.color_tool_analysis_runs_locally_in_your_browser_resu()}
-          </DialogDescription>
-        </DialogHeader>
-        <HelpContent />
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function SettingsPopover({
-  settings,
-  onChange,
-}: {
-  settings: AnalysisSettings
-  onChange: (settings: AnalysisSettings) => void
-}) {
-  const prefix = useId()
-  const changed = settingsChanged(settings)
-  const handleSettingChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      onChange({
-        ...settings,
-        [event.currentTarget.name]: Number(event.currentTarget.value),
-      })
-    },
-    [settings, onChange]
-  )
-  const resetSettings = useCallback(
-    () => onChange(DEFAULT_SETTINGS),
-    [onChange]
-  )
-  const fields = [
-    {
-      key: 'colors',
-      label: m.color_tool_palette_colors(),
-      min: 3,
-      max: 12,
-      note: m.color_tool_similar_colors_merge_monochrome_images_may(),
-    },
-    {
-      key: 'neutralChroma',
-      label: m.color_tool_chromatic_threshold_c(),
-      min: 4,
-      max: 30,
-      note: m.color_tool_pixels_below_this_value_count_as_low_chrom(),
-    },
-    {
-      key: 'highChroma',
-      label: m.color_tool_high_chroma_threshold_c(),
-      min: 35,
-      max: 100,
-      note: m.color_tool_only_pixels_strictly_above_this_value_coun(),
-    },
-  ] as const
-  return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            aria-label={m.color_tool_analysis_settings()}
-            size='sm'
-            variant='outline'
-          />
-        }
-      >
-        <SlidersHorizontalIcon /> {m.color_tool_settings()}
-        {!!changed && (
-          <span aria-hidden className='bg-primary size-1.5 rounded-full' />
-        )}
-      </PopoverTrigger>
-      <PopoverContent align='end' className='w-72 space-y-3'>
-        <div className='flex items-center justify-between gap-2'>
-          <h2 className='text-sm font-semibold'>
-            {m.color_tool_analysis_settings()}
-          </h2>
-          <Button onClick={resetSettings} size='xs' variant='ghost'>
-            <RotateCcwIcon /> {m.color_tool_reset_defaults()}
-          </Button>
-        </div>
-        <fieldset
-          aria-label={m.color_tool_shared_analysis_settings_for_both_images()}
-          className='space-y-3'
-        >
-          {fields.map((field) => (
-            <div className='min-w-0' key={field.key}>
-              <label
-                className='flex items-center justify-between gap-2 text-xs font-medium'
-                htmlFor={`${prefix}-${field.key}`}
-              >
-                {field.label}{' '}
-                <span className='tabular-nums'>{settings[field.key]}</span>
-              </label>
-              <input
-                className='accent-primary mt-1 block h-6 w-full cursor-pointer'
-                id={`${prefix}-${field.key}`}
-                max={field.max}
-                min={field.min}
-                name={field.key}
-                onChange={handleSettingChange}
-                step={1}
-                type='range'
-                value={settings[field.key]}
-              />
-              <p className='text-muted-foreground text-xs'>{field.note}</p>
-            </div>
-          ))}
-        </fieldset>
-      </PopoverContent>
-    </Popover>
-  )
-}
 
 function EmptyState({
   firstError,
@@ -337,221 +153,6 @@ function EmptyState({
       </p>
       <HelpDialog onOpenChange={setHelpOpen} open={helpOpen} />
     </main>
-  )
-}
-
-function scopeData(image: ColorImageState, scope: AnalysisScope) {
-  const selected = scope === 'region' && Boolean(image.region)
-  return {
-    analysis: selected ? image.result?.region : image.result?.full,
-    region: selected ? image.region : null,
-    selected,
-  }
-}
-
-function ModuleShell({
-  label,
-  title,
-  children,
-}: {
-  label?: string
-  title?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className='min-w-0 space-y-2'>
-      {!!label && (
-        <p className='text-muted-foreground flex items-center gap-1.5 text-xs font-medium'>
-          <span className='bg-muted text-foreground grid size-5 place-items-center rounded-full text-[10px]'>
-            {label}
-          </span>
-          {title}
-        </p>
-      )}
-      {children}
-    </div>
-  )
-}
-
-function Placeholder({
-  text = m.color_tool_import_an_image_to_see_its_analysis(),
-}: {
-  text?: string
-}) {
-  return (
-    <div className='bg-muted/40 ring-foreground/6 text-muted-foreground flex min-h-28 items-center justify-center rounded-2xl px-4 text-center text-sm ring-1'>
-      {text}
-    </div>
-  )
-}
-
-function BusyBlock({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        'bg-muted/55 flex min-h-28 animate-pulse items-center justify-center rounded-2xl',
-        className
-      )}
-      role='status'
-    >
-      <span className='sr-only'>{m.color_tool_updating_analysis()}</span>
-    </div>
-  )
-}
-
-function MetricsFor({
-  image,
-  scope,
-  settings,
-}: {
-  image: ColorImageState
-  scope: AnalysisScope
-  settings: AnalysisSettings
-}) {
-  const { analysis } = scopeData(image, scope)
-  if (!image.source) {
-    return <Placeholder />
-  }
-  if (image.busy || !analysis) {
-    return <BusyBlock />
-  }
-  if (!analysis.effectivePixels) {
-    return <TransparentNotice />
-  }
-  return <MetricsStrip analysis={analysis} settings={settings} />
-}
-
-function ColorFor({
-  image,
-  scope,
-  settings,
-  compact,
-}: {
-  image: ColorImageState
-  scope: AnalysisScope
-  settings: AnalysisSettings
-  compact?: boolean
-}) {
-  const { analysis } = scopeData(image, scope)
-  if (!image.source) {
-    return <Placeholder />
-  }
-  if (image.busy || !analysis) {
-    return <BusyBlock className='min-h-96' />
-  }
-  return (
-    <ColorSection analysis={analysis} compact={compact} settings={settings} />
-  )
-}
-
-function LightnessFor({
-  image,
-  scope,
-  compact,
-}: {
-  image: ColorImageState
-  scope: AnalysisScope
-  compact?: boolean
-}) {
-  const { analysis, region } = scopeData(image, scope)
-  if (!image.source) {
-    return <Placeholder />
-  }
-  if (image.busy || !analysis) {
-    return <BusyBlock className='min-h-64' />
-  }
-  return (
-    <LightnessSection
-      analysis={analysis}
-      compact={compact}
-      region={region}
-      source={image.source}
-    />
-  )
-}
-
-function NotesFor({
-  image,
-  scope,
-  settings,
-  portrait,
-  compact,
-}: {
-  image: ColorImageState
-  scope: AnalysisScope
-  settings: AnalysisSettings
-  portrait: boolean
-  compact?: boolean
-}) {
-  const { analysis, selected } = scopeData(image, scope)
-  if (!image.source) {
-    return <Placeholder />
-  }
-  if (image.busy || !analysis) {
-    return <BusyBlock className='min-h-52' />
-  }
-  return (
-    <NotesSection
-      analysis={analysis}
-      compact={compact}
-      portrait={portrait}
-      selected={selected}
-      settings={settings}
-    />
-  )
-}
-
-function SingleAnalysisColumn({
-  image,
-  scope,
-  settings,
-  portrait,
-}: {
-  image: ColorImageState
-  scope: AnalysisScope
-  settings: AnalysisSettings
-  portrait: boolean
-}) {
-  const { analysis } = scopeData(image, scope)
-  if (image.source && !image.busy && analysis && !analysis.effectivePixels) {
-    return <TransparentNotice />
-  }
-  return (
-    <>
-      <MetricsFor image={image} scope={scope} settings={settings} />
-      <ColorFor image={image} scope={scope} settings={settings} />
-      <LightnessFor image={image} scope={scope} />
-      <NotesFor
-        image={image}
-        portrait={portrait}
-        scope={scope}
-        settings={settings}
-      />
-    </>
-  )
-}
-
-function CompareRow({
-  title,
-  first,
-  second,
-}: {
-  title: string
-  first: React.ReactNode
-  second: React.ReactNode
-}) {
-  return (
-    <section
-      aria-label={title}
-      className='grid items-stretch gap-4 lg:grid-cols-2'
-    >
-      <ModuleShell label='A' title={title}>
-        {first}
-      </ModuleShell>
-      <ModuleShell label='B' title={title}>
-        {second}
-      </ModuleShell>
-    </section>
   )
 }
 
@@ -797,78 +398,12 @@ export function ColorTool() {
                 />
               </section>
               {!!hasAnalysisImage && (
-                <>
-                  <CompareRow
-                    first={
-                      <MetricsFor
-                        image={first}
-                        scope={firstScope}
-                        settings={settings}
-                      />
-                    }
-                    second={
-                      <MetricsFor
-                        image={second}
-                        scope={secondScope}
-                        settings={settings}
-                      />
-                    }
-                    title={m.color_tool_compare_metrics()}
-                  />
-                  <CompareRow
-                    first={
-                      <ColorFor
-                        compact
-                        image={first}
-                        scope={firstScope}
-                        settings={settings}
-                      />
-                    }
-                    second={
-                      <ColorFor
-                        compact
-                        image={second}
-                        scope={secondScope}
-                        settings={settings}
-                      />
-                    }
-                    title={m.color_tool_compare_colors()}
-                  />
-                  <CompareRow
-                    first={
-                      <LightnessFor compact image={first} scope={firstScope} />
-                    }
-                    second={
-                      <LightnessFor
-                        compact
-                        image={second}
-                        scope={secondScope}
-                      />
-                    }
-                    title={m.color_tool_compare_tones()}
-                  />
-                  <CompareRow
-                    first={
-                      <NotesFor
-                        compact
-                        image={first}
-                        portrait={portrait}
-                        scope={firstScope}
-                        settings={settings}
-                      />
-                    }
-                    second={
-                      <NotesFor
-                        compact
-                        image={second}
-                        portrait={portrait}
-                        scope={secondScope}
-                        settings={settings}
-                      />
-                    }
-                    title={m.color_tool_compare_observations()}
-                  />
-                </>
+                <AnalysisResults
+                  first={{ image: first, scope: firstScope }}
+                  portrait={portrait}
+                  second={{ image: second, scope: secondScope }}
+                  settings={settings}
+                />
               )}
             </main>
           ) : (
@@ -888,10 +423,9 @@ export function ColorTool() {
                   />
                 </div>
                 <div className='min-w-0 space-y-5'>
-                  <SingleAnalysisColumn
-                    image={first}
+                  <AnalysisResults
+                    first={{ image: first, scope: firstScope }}
                     portrait={portrait}
-                    scope={firstScope}
                     settings={settings}
                   />
                 </div>

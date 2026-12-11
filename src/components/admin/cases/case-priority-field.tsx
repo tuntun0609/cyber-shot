@@ -2,7 +2,7 @@ import type { ChangeEvent } from 'react'
 import { useCallback, useId, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { casePrioritySchema } from '@/lib/admin/case-schema'
+import { casePrioritySchema } from '@/lib/admin/cases/case-schema'
 
 export function useCasePriority(initialValue = 0) {
   const [text, setText] = useState(String(initialValue))

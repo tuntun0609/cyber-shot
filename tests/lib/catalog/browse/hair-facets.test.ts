@@ -1,10 +1,9 @@
 import { expect, test } from 'bun:test'
+import { filterByTags } from '@/lib/catalog/browse/facets'
 import {
   hairFacetTags,
-  hairGroupOf,
   normalizeHairFilterTags,
-} from '@/lib/catalog/hair-facets'
-import { matchesTagGroups } from '@/lib/catalog/search'
+} from '@/lib/catalog/browse/hair-facets'
 import { itemCardTagLine } from '@/lib/catalog/view'
 
 test('每款发型按主要长度归入一类，保留其他特征，不猜测缺失的发长', () => {
@@ -21,7 +20,8 @@ test('旧筛选合并同义发长，跨发长多选仍与其他特征组合', ()
   const selected = normalizeHairFilterTags(['齐耳', '下巴', '锁骨发', '中分'])
   expect(selected).toEqual(['短发', '中长发', '中分'])
   const matches = (tags: string[]) =>
-    matchesTagGroups(hairFacetTags(tags), selected, hairGroupOf)
+    filterByTags([{ facetTags: hairFacetTags(tags) }], selected, 'hair').visible
+      .length > 0
   expect(matches(['超短发', '中分'])).toBe(true)
   expect(matches(['齐肩', '中分'])).toBe(true)
   expect(matches(['齐颈', '侧分'])).toBe(false)

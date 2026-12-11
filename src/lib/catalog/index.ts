@@ -1,31 +1,20 @@
 import { and, asc, eq } from 'drizzle-orm'
+import type { Db } from '@/db'
 import { getDb } from '../../db/client'
 import type { CatalogRow } from '../../db/schema'
 import { catalogItems } from '../../db/schema'
 import { getEnv } from '../env'
 import { readItemTranslations } from './translations.server'
 import type { Category, ItemView } from './view'
-import { CATEGORY_ORDER } from './view'
+import { CATEGORIES } from './view'
 
 const TRAILING_SLASH = /\/$/u
-
-export type CatalogItem = CatalogRow
-
-// 列表顺序按自增 id 升序，与导入时的 JSON 数组顺序一致
-export async function getItems(category: Category): Promise<CatalogItem[]> {
-  const db = await getDb()
-  return db
-    .select()
-    .from(catalogItems)
-    .where(eq(catalogItems.category, category))
-    .orderBy(asc(catalogItems.id))
-}
 
 // category 与行不一致时视为不存在，详情页据此返回 404
 export async function getItem(
   category: Category,
   id: number
-): Promise<CatalogItem | undefined> {
+): Promise<CatalogRow | undefined> {
   const db = await getDb()
   const [item] = await db
     .select()
@@ -47,7 +36,7 @@ export function imageUrl(key: string): string {
   return `${base.replace(TRAILING_SLASH, '')}/${key}`
 }
 
-export function toView(item: CatalogItem): ItemView {
+export function toView(item: CatalogRow): ItemView {
   return {
     category: item.category,
     deprecated: item.deprecated,
@@ -66,22 +55,15 @@ export function toView(item: CatalogItem): ItemView {
   }
 }
 
-export async function getAllViews(): Promise<ItemView[]> {
-  const db = await getDb()
+export async function getAllViews(db: Db): Promise<ItemView[]> {
   const [dictionary, rows] = await Promise.all([
     readItemTranslations(db),
     db.select().from(catalogItems).orderBy(asc(catalogItems.id)),
   ])
-  const order = new Map(
-    CATEGORY_ORDER.map((category, index) => [category, index])
-  )
-  // 先按类别顺序（发型、身材、动作），同类别内保持 id 升序
+  // 稳定排序保留同一类别内的 id 升序。
   return rows
-    .map((row, index) => ({ index, row }))
     .sort(
-      (a, b) =>
-        (order.get(a.row.category) ?? 0) - (order.get(b.row.category) ?? 0) ||
-        a.index - b.index
+      (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)
     )
-    .map(({ row }) => ({ ...toView(row), ...dictionary(row.id) }))
+    .map((row) => ({ ...toView(row), ...dictionary(row.id) }))
 }

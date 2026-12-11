@@ -1,7 +1,7 @@
 import type { RegisteredRouter } from '@tanstack/react-router'
 import { linkOptions } from '@tanstack/react-router'
+import type { ItemView } from '@/lib/catalog/view'
 import type { CatalogSearch } from './search'
-import type { ItemView } from './view'
 
 export function itemLinkOptions(
   item: Pick<ItemView, 'category' | 'id'>,

@@ -9,34 +9,18 @@ import {
 } from '@/components/ui/dialog'
 import { SearchInput } from '@/components/ui/search-input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import type { GenderFilter } from '@/lib/catalog/search'
-import { isGenderFilter, matchesQueryWords } from '@/lib/catalog/search'
+import type { GenderFilter } from '@/lib/catalog/browse/search'
+import {
+  GENDER_FILTERS,
+  isGenderFilter,
+  matchesGender,
+  matchesQueryWords,
+} from '@/lib/catalog/browse/search'
 import { itemName, searchAliases } from '@/lib/catalog/translations'
 import type { Category, ItemView } from '@/lib/catalog/view'
-import { CATEGORY_LABELS } from '@/lib/catalog/view'
+import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
-
-const GENDER_OPTIONS: { label: string; value: GenderFilter }[] = [
-  {
-    get label() {
-      return m.catalog_browser_all()
-    },
-    value: 'all',
-  },
-  {
-    get label() {
-      return m.catalog_browser_women()
-    },
-    value: 'female',
-  },
-  {
-    get label() {
-      return m.catalog_browser_men()
-    },
-    value: 'male',
-  },
-]
 
 function PickerItem({
   item,
@@ -98,9 +82,7 @@ export function CatalogPicker({
     () =>
       items.filter(
         (item) =>
-          (gender === 'all' ||
-            item.gender === gender ||
-            item.gender === 'any') &&
+          matchesGender(item, gender) &&
           matchesQueryWords(query, [...searchAliases(item), ...item.tags])
       ),
     [gender, items, query]
@@ -150,13 +132,15 @@ export function CatalogPicker({
             value={[gender]}
             variant='outline'
           >
-            {GENDER_OPTIONS.map((option) => (
+            {GENDER_FILTERS.map((option) => (
               <ToggleGroupItem
                 className='aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary'
-                key={option.value}
-                value={option.value}
+                key={option}
+                value={option}
               >
-                {option.label}
+                {option === 'all'
+                  ? m.catalog_browser_all()
+                  : GENDER_LABELS[option]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

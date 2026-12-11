@@ -158,7 +158,7 @@ bun test tests/lib/prompt
 验证权限逻辑与安全回跳：
 
 ```bash
-bun test tests/lib/admin/auth.test.ts
+bun test ./tests/lib/admin/auth
 ```
 
 真实登录验收：未登录打开后台应跳到登录页并保留原路径；新注册的普通用户登录后回到首页；管理员能打开后台；保持会话登录、在 Clerk 控制台移除角色后，刷新后台或进行下一次操作应被拒绝。首个管理员角色由项目维护者在 Clerk 控制台授予。
@@ -203,9 +203,16 @@ bun test tests/lib/admin/auth.test.ts
 
 部署前将 D1 迁移至 `0005_case_featured_priority`。`0003_item_owned_cases` 将共享案例按素材拆开，保留图片和提示词；没有作者信息的历史记录仍显示「未记录」。`0004` 将既有后台案例标为已通过，不补填未知的审核人和审核时间。`0005` 新增默认值为 `0` 的优先级，已有案例无需补录，展示顺序不变。
 
+## 代码目录
+
+- `src/components/home/` 放首页画廊、素材推荐和搜索结果，`src/components/site/` 放跨页面使用的站点组件。
+- `src/components/catalog/browser/` 放素材列表的筛选控件、结果卡片和弹窗导航，`src/lib/catalog/browse/` 放搜索参数、标签分组和计数逻辑。`src/lib/catalog/likes/` 处理点赞及登录回跳。
+- `src/components/admin/cases/` 和 `src/lib/admin/cases/` 分别放后台案例表单和业务逻辑，`src/lib/admin/auth/` 集中管理后台访问权限。
+- 测试按源码目录组织在 `tests/` 下。D1 和 R2 的本地测试配置放在 `tests/db/`，运行 `bun test ./tests` 可以避开 `outputs/` 里的历史构建副本。
+
 ## 路由
 
-- `/`：落地页，由 `index.tsx` 定义，`loadHome` 只取各类别条目数、精选条目和常用标签；精选 id 写在 `src/lib/catalog/home.functions.ts`。
+- `/` 由 `index.tsx` 定义，`loadHome` 返回首页画廊、发型和姿势的条目数及精选素材。画廊和精选素材的 ID 配置在 `src/lib/catalog/home.ts`。
 - `/hair`、`/pose`：发型库和姿势库，由 `_catalog/hair.tsx`、`_catalog/pose.tsx` 定义，与弹窗共享 `_catalog/route.tsx` 提供的无路径布局。筛选条件保存在 `g`（性别）、`q`（搜索）、`t`（标签）参数中，姿势页不显示性别筛选。
 - `/$category/$id`：由 `$category/$id.tsx` 定义，Worker 在请求时渲染详情；不存在的素材返回 404。
 - `/admin` 及其子页面：素材后台，仅 `publicMetadata.role === "admin"` 的用户可访问。
@@ -223,7 +230,7 @@ bun test tests/lib/admin/auth.test.ts
 ## 命令
 
 ```bash
-bun test           # 运行 tests/ 下的全部测试
+bun test ./tests   # 运行 tests/ 下的全部测试
 bun run check      # Ultracite / Biome 检查
 bun run fix        # 自动修复格式和检查问题
 bun run typecheck  # TypeScript 检查

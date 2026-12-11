@@ -1,12 +1,11 @@
 import { expect, test } from 'bun:test'
-import { hairFacetTags } from '@/lib/catalog/hair-facets'
+import { matchesItemQuery } from '@/lib/catalog/browse/search'
 import {
   homeSearchTerms,
   homeSection,
   isHomeItem,
   pickPortraits,
 } from '@/lib/catalog/home'
-import { matchesItemQuery } from '@/lib/catalog/search'
 import type { BrowseItemView } from '@/lib/catalog/view'
 
 function resource(
@@ -76,8 +75,7 @@ test('画廊顺序不受返回顺序影响，缺少案例时跳过，不混入�
 
 test('首页和素材库的搜索都支持中英日名称、发长别名和提示词组合', () => {
   const item = resource(2)
-  const matches = (query: string) =>
-    matchesItemQuery(item, query, hairFacetTags(item.tags))
+  const matches = (query: string) => matchesItemQuery(item, query)
   expect(matches('短发 Bob 刘海')).toBe(true)
   expect(matches('  ボブ  BANGS  ')).toBe(true)
   expect(matches('Bob 坐姿')).toBe(false)

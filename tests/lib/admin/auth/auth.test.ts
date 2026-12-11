@@ -3,7 +3,7 @@ import {
   ADMIN_FORBIDDEN_HREF,
   getAdminReturnTo,
   getSignInHref,
-} from '@/lib/admin/access'
+} from '@/lib/admin/auth/access'
 
 const session = {
   sessionClaims: { metadata: { role: 'admin' } },
@@ -22,7 +22,9 @@ mock.module('@clerk/tanstack-react-start/server', () => ({
   clerkClient: () => ({ users: { getUser } }),
 }))
 
-const { getAdminAccess, requireAdmin } = await import('@/lib/admin/auth.server')
+const { getAdminAccess, requireAdmin } = await import(
+  '@/lib/admin/auth/auth.server'
+)
 
 beforeEach(() => {
   session.userId = null

@@ -5,15 +5,15 @@ import { useCallback, useState } from 'react'
 import { useCopy } from '@/components/catalog/copy-button'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Button } from '@/components/ui/button'
-import { hairFacetTags } from '@/lib/catalog/hair-facets'
+import { matchesItemQuery } from '@/lib/catalog/browse/search'
 import type { HomeData } from '@/lib/catalog/home'
 import { homeSearchTerms } from '@/lib/catalog/home'
-import { matchesItemQuery } from '@/lib/catalog/search'
 import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { BrowseCategory, BrowseItemView } from '@/lib/catalog/view'
 import {
   BROWSE_CATEGORY_ORDER,
   COPY_PROMPT_LABELS,
+  isBrowseCategory,
   itemPrompts,
 } from '@/lib/catalog/view'
 import { useLocale } from '@/lib/i18n/use-locale'
@@ -192,7 +192,7 @@ export function HomeResults({
   )
   const selectFilter = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     const { value } = event.currentTarget
-    setFilter(value === 'hair' || value === 'pose' ? value : 'all')
+    setFilter(isBrowseCategory(value) ? value : 'all')
     setLimit(PAGE_SIZE)
   }, [])
   const terms = homeSearchTerms(query, useLocale())
@@ -205,9 +205,7 @@ export function HomeResults({
     if (filter !== 'all' && item.category !== filter) {
       return false
     }
-    const facets =
-      item.category === 'hair' ? hairFacetTags(item.tags) : item.tags
-    return terms.some((term) => matchesItemQuery(item, term, facets))
+    return terms.some((term) => matchesItemQuery(item, term))
   })
   return (
     <section>

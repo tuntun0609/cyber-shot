@@ -1,9 +1,5 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { eq } from 'drizzle-orm'
-import type { PlatformProxy } from 'wrangler'
-import { getPlatformProxy } from 'wrangler'
 import type { Db } from '@/db'
 import { createDb } from '@/db'
 import * as storage from '@/db/client'
@@ -12,9 +8,15 @@ import {
   addAdminCase,
   deleteCase,
   editCase,
-} from '@/lib/admin/case-store.server'
+} from '@/lib/admin/cases/case-store.server'
 import { getAdminItemCases, getItemCases } from '@/lib/catalog/cases.server'
 import * as env from '@/lib/env'
+import type { TestPlatform } from '../../../db/platform'
+import {
+  createTestPlatform,
+  migrate,
+  migrationFiles,
+} from '../../../db/platform'
 
 const itemFields = {
   gender: 'any',
@@ -43,7 +45,7 @@ async function seedLegacyCases(DB: D1Database) {
 }
 
 describe('成图案例 · D1', () => {
-  let proxy: PlatformProxy<{ DB: D1Database; BUCKET: R2Bucket }> | undefined
+  let proxy: TestPlatform | undefined
   let db: Db
   let bucket: R2Bucket
   const mockEnv = spyOn(env, 'getEnv')
@@ -54,32 +56,14 @@ describe('成图案例 · D1', () => {
       CLERK_SECRET_KEY: 'test',
       IMAGE_BASE_URL: 'https://images.example',
     })
-    proxy = await getPlatformProxy({
-      configPath: fileURLToPath(
-        new URL('./case-test.wrangler.json', import.meta.url)
-      ),
-      persist: false,
-      remoteBindings: false,
-      envFiles: [],
-    })
-    const migrations = new URL('../../../drizzle/', import.meta.url)
+    proxy = await createTestPlatform()
     const { DB } = proxy.env
     bucket = proxy.env.BUCKET
-    const files = readdirSync(migrations)
-      .filter((name) => name.endsWith('.sql'))
-      .sort()
-    const migrate = (batch: string[]) =>
-      DB.batch(
-        batch.flatMap((file) =>
-          readFileSync(new URL(file, migrations), 'utf8')
-            .split('--> statement-breakpoint')
-            .map((statement) => DB.prepare(statement.trim()))
-        )
-      )
-    const upgrade = files.indexOf('0003_item_owned_cases.sql')
-    await migrate(files.slice(0, upgrade))
+    const upgrade = migrationFiles.indexOf('0003_item_owned_cases.sql')
+    expect(upgrade).toBeGreaterThan(0)
+    await migrate(DB, migrationFiles.slice(0, upgrade))
     await seedLegacyCases(DB)
-    await migrate(files.slice(upgrade))
+    await migrate(DB, migrationFiles.slice(upgrade))
     db = createDb(DB)
     await db.insert(catalogItems).values([
       { ...itemFields, category: 'hair', id: 66 },

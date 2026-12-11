@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { ArrowRightIcon } from 'lucide-react'
-import { CaseManager } from '@/components/admin/case-manager'
+import { CaseManager } from '@/components/admin/cases/case-manager'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
 import { buttonVariants } from '@/components/ui/button'

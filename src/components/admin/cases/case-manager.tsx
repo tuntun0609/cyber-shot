@@ -23,8 +23,11 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { deleteCatalogCase, saveCatalogCase } from '@/lib/admin/case.functions'
-import { CASE_PROMPT_LIMIT } from '@/lib/admin/case-schema'
+import {
+  deleteCatalogCase,
+  saveCatalogCase,
+} from '@/lib/admin/cases/case.functions'
+import { CASE_PROMPT_LIMIT } from '@/lib/admin/cases/case-schema'
 import type { AdminCaseView } from '@/lib/catalog/view'
 import { CASE_STATUS_LABELS } from '@/lib/catalog/view'
 import { CaseCreateForm } from './case-create-form'

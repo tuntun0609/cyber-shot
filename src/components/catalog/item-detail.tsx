@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getActionTracker } from '@/lib/analytics'
-import { hairFacetTags, hairLengthOf } from '@/lib/catalog/hair-facets'
+import { hairLengthOf } from '@/lib/catalog/browse/hair-facets'
+import { itemFacetTags } from '@/lib/catalog/browse/search'
 import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import {
@@ -227,7 +228,7 @@ export function ItemDetail({
   item: BrowseItemView
 }) {
   const locale = useLocale()
-  const tags = item.category === 'hair' ? hairFacetTags(item.tags) : item.tags
+  const tags = itemFacetTags(item)
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} portraitSrc={portraitSrc} />

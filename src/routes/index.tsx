@@ -1,6 +1,6 @@
 import { SignOutButton } from '@clerk/tanstack-react-start'
 import { createFileRoute } from '@tanstack/react-router'
-import { HomePage } from '@/components/site/home-page'
+import { HomePage } from '@/components/home/home-page'
 import { Button } from '@/components/ui/button'
 import { canonicalLinks, canonicalUrl } from '@/lib/canonical'
 import { loadHome } from '@/lib/catalog/home.functions'

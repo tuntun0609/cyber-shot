@@ -1,6 +1,7 @@
 import type { Locale } from '@/lib/i18n/routing'
 import * as m from '@/paraglide/messages'
 import type { BrowseCategory, BrowseItemView, ItemView } from './view'
+import { isBrowseCategory } from './view'
 
 export interface HomeSection {
   count: number
@@ -24,9 +25,7 @@ const FEATURED_IDS = {
 }
 
 export function isHomeItem(item: ItemView) {
-  return (
-    !item.deprecated && (item.category === 'hair' || item.category === 'pose')
-  )
+  return !item.deprecated && isBrowseCategory(item.category)
 }
 
 export function homeSection(
@@ -34,7 +33,7 @@ export function homeSection(
   items: BrowseItemView[]
 ): HomeSection {
   const live = items.filter(
-    (item) => isHomeItem(item) && item.category === category
+    (item) => !item.deprecated && item.category === category
   )
   const preferred = FEATURED_IDS[category]
   const picks = preferred.flatMap((id) => live.filter((item) => item.id === id))

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { uploadKeySchema } from './schema'
+import { uploadKeySchema } from '@/lib/admin/schema'
 
 const id = z.number().int().positive()
 export const CASE_PROMPT_LIMIT = 16_000

@@ -31,10 +31,10 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { ADMIN_FORBIDDEN_HREF, getSignInHref } from '@/lib/admin/access'
-import { loadAdminAccess } from '@/lib/admin/auth.functions'
+import { ADMIN_FORBIDDEN_HREF, getSignInHref } from '@/lib/admin/auth/access'
+import { loadAdminAccess } from '@/lib/admin/auth/auth.functions'
 import type { Category } from '@/lib/catalog/view'
-import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/catalog/view'
+import { CATEGORIES, CATEGORY_LABELS } from '@/lib/catalog/view'
 import { pageTitle, SITE_NAME } from '@/lib/site'
 
 export const Route = createFileRoute('/admin')({
@@ -138,7 +138,7 @@ function AdminLayout() {
                     标签管理
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                {CATEGORY_ORDER.map((category) => (
+                {CATEGORIES.map((category) => (
                   <CategoryNavItem category={category} key={category} />
                 ))}
               </SidebarMenu>

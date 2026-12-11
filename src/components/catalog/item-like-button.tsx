@@ -4,14 +4,14 @@ import { HeartIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { restoreLikedItem } from '@/lib/catalog/item-link'
+import { restoreLikedItem } from '@/lib/catalog/browse/item-link'
+import { validateCatalogSearch } from '@/lib/catalog/browse/search'
 import {
   beginLikeIntent,
   clearLikeIntent,
   readLikeIntent,
-} from '@/lib/catalog/like-intent'
-import { loadItemLike, saveItemLike } from '@/lib/catalog/likes.functions'
-import { validateCatalogSearch } from '@/lib/catalog/search'
+} from '@/lib/catalog/likes/like-intent'
+import { loadItemLike, saveItemLike } from '@/lib/catalog/likes/likes.functions'
 import type { BrowseItemView } from '@/lib/catalog/view'
 import * as m from '@/paraglide/messages'
 

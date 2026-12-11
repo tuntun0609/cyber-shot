@@ -1,15 +1,18 @@
 import { and, count, desc, eq, sql } from 'drizzle-orm'
-import type { Db } from '../../db'
+import type { Db } from '@/db'
 import {
   catalogItems as items,
   itemTranslations,
   catalogItemLikes as likes,
-} from '../../db/schema'
-import { getAllViews, imageUrl } from '.'
-import type { Translations } from './translations'
+} from '@/db/schema'
+import { getAllViews, imageUrl } from '@/lib/catalog'
+import type { Translations } from '@/lib/catalog/translations'
 
 export async function getBrowseViews(db: Db) {
-  const [views, counts] = await Promise.all([getAllViews(), getLikeCounts(db)])
+  const [views, counts] = await Promise.all([
+    getAllViews(db),
+    getLikeCounts(db),
+  ])
   return views.map((item) => ({ ...item, likeCount: counts.get(item.id) ?? 0 }))
 }
 

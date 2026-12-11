@@ -1,8 +1,8 @@
+import type { CatalogSearch } from '@/lib/catalog/browse/search'
+import { validateCatalogSearch } from '@/lib/catalog/browse/search'
+import type { ItemView } from '@/lib/catalog/view'
+import { localizedPath } from '@/lib/i18n/routing'
 import { getLocale } from '@/paraglide/runtime'
-import { localizedPath } from '../i18n/routing'
-import type { CatalogSearch } from './search'
-import { validateCatalogSearch } from './search'
-import type { ItemView } from './view'
 
 const STORAGE_KEY = 'cyber-shot:like-intent'
 

@@ -1,12 +1,12 @@
-import { searchAliases } from './translations'
-import type { ItemView } from './view'
+import { searchAliases } from '@/lib/catalog/translations'
+import type { ItemView } from '@/lib/catalog/view'
+import { hairFacetTags } from './hair-facets'
 
 const WHITESPACE_PATTERN = /\s+/u
 
-export type GenderFilter = 'all' | 'female' | 'male'
+export const GENDER_FILTERS = ['all', 'female', 'male'] as const
+export type GenderFilter = (typeof GENDER_FILTERS)[number]
 export type CatalogView = 'grouped' | 'flat'
-
-export const GENDER_FILTERS: readonly GenderFilter[] = ['all', 'female', 'male']
 
 export interface Filters {
   gender: GenderFilter
@@ -66,22 +66,12 @@ export function writeFilters(filters: Filters): CatalogSearch {
   }
 }
 
-export function matchesTagGroups(
-  itemTags: readonly string[],
-  selectedTags: readonly string[],
-  groupOf: (tag: string) => string
-): boolean {
-  const selectedByGroup = new Map<string, string[]>()
-  for (const tag of selectedTags) {
-    const group = groupOf(tag)
-    selectedByGroup.set(group, [...(selectedByGroup.get(group) ?? []), tag])
-  }
-  for (const groupTags of selectedByGroup.values()) {
-    if (!groupTags.some((tag) => itemTags.includes(tag))) {
-      return false
-    }
-  }
-  return true
+export function matchesGender(item: ItemView, gender: GenderFilter) {
+  return gender === 'all' || item.gender === 'any' || item.gender === gender
+}
+
+export function itemFacetTags(item: Pick<ItemView, 'category' | 'tags'>) {
+  return item.category === 'hair' ? hairFacetTags(item.tags) : item.tags
 }
 
 export function matchesQueryWords(
@@ -99,8 +89,11 @@ export function matchesQueryWords(
 export function matchesItemQuery(
   item: ItemView,
   query: string,
-  facetTags: string[]
+  facetTags = itemFacetTags(item)
 ) {
+  if (!query) {
+    return true
+  }
   return matchesQueryWords(query, [
     String(item.id),
     ...searchAliases(item),

@@ -1,43 +1,26 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { eq } from 'drizzle-orm'
-import type { PlatformProxy } from 'wrangler'
-import { getPlatformProxy } from 'wrangler'
 import type { Db } from '@/db'
 import { createDb } from '@/db'
 import { catalogItems } from '@/db/schema'
 import {
+  getBrowseViews,
   getItemLike,
   getLikeCount,
   getLikeCounts,
   getMyLikes,
   setItemLike,
-} from '@/lib/catalog/likes.server'
+} from '@/lib/catalog/likes/likes.server'
+import type { TestPlatform } from '../../../db/platform'
+import { createTestPlatform, migrate } from '../../../db/platform'
 
-let proxy: PlatformProxy<{ DB: D1Database }> | undefined
+let proxy: TestPlatform | undefined
 let db: Db
 
 beforeAll(async () => {
-  proxy = await getPlatformProxy({
-    configPath: fileURLToPath(
-      new URL('../admin/case-test.wrangler.json', import.meta.url)
-    ),
-    persist: false,
-    remoteBindings: false,
-    envFiles: [],
-  })
+  proxy = await createTestPlatform()
   const { DB } = proxy.env
-  const migrations = new URL('../../../drizzle/', import.meta.url)
-  const statements = readdirSync(migrations)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .flatMap((file) =>
-      readFileSync(new URL(file, migrations), 'utf8').split(
-        '--> statement-breakpoint'
-      )
-    )
-  await DB.batch(statements.map((statement) => DB.prepare(statement.trim())))
+  await migrate(DB)
   db = createDb(DB)
   const base = {
     gender: 'any',
@@ -51,6 +34,7 @@ beforeAll(async () => {
     { ...base, category: 'hair', id: 1 },
     { ...base, category: 'body', id: 2 },
     { ...base, category: 'pose', id: 3 },
+    { ...base, category: 'hair', id: 4 },
   ])
 })
 
@@ -77,6 +61,13 @@ test('并发喜欢、重复提交和反复取消均按当前账号去重，列�
   })
   expect(await getLikeCount(db, 1)).toBe(1)
   expect((await getLikeCounts(db)).get(1)).toBe(1)
+  const items = await getBrowseViews(db)
+  expect(items.map(({ id, likeCount }) => [id, likeCount])).toEqual([
+    [1, 1],
+    [4, 0],
+    [2, 0],
+    [3, 0],
+  ])
   expect(await getItemLike(db, 'two', 1)).toEqual({ liked: true, likeCount: 1 })
 })
 

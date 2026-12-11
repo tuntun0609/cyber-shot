@@ -3,8 +3,8 @@ import {
   CatalogBrowser,
   CatalogBrowserFallback,
 } from '@/components/catalog/catalog-browser'
+import { validateCatalogSearch } from '@/lib/catalog/browse/search'
 import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
-import { validateCatalogSearch } from '@/lib/catalog/search'
 import type { BrowseCategory } from '@/lib/catalog/view'
 
 // 列表页和弹窗路由共用本布局，类别由路径决定（弹窗路由的真实路径带 catalog-modal 前缀）

@@ -1,6 +1,7 @@
 import { CheckIcon, ChevronDownIcon, CopyIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { useCallback, useState } from 'react'
+import { useCopy } from '@/components/catalog/copy-button'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import {
@@ -13,7 +14,6 @@ import type { itemPrompts } from '@/lib/catalog/view'
 import { COPY_PROMPT_LABELS } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
-import { useCopy } from './copy-button'
 
 export function CardPromptCopy({
   options,

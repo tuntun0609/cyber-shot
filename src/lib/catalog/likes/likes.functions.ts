@@ -2,7 +2,7 @@ import { auth } from '@clerk/tanstack-react-start/server'
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import { z } from 'zod'
-import { getDb } from '../../db/client'
+import { getDb } from '@/db/client'
 import { getItemLike, getMyLikes, setItemLike } from './likes.server'
 
 const signedIn = createMiddleware({ type: 'function' }).server(

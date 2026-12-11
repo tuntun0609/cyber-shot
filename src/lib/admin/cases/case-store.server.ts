@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
-import type { Db } from '../../db'
-import { catalogCases, catalogItems } from '../../db/schema'
-import { isBrowseCategory } from '../catalog/view'
+import type { Db } from '@/db'
+import { catalogCases, catalogItems } from '@/db/schema'
+import { isBrowseCategory } from '@/lib/catalog/view'
 
 interface CaseRef {
   id: number

@@ -1,14 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
-import { getBucket, getDb } from '../../db/client'
-import { getEnv } from '../env'
+import { getBucket, getDb } from '@/db/client'
+import { adminMiddleware } from '@/lib/admin/auth/middleware'
+import { logAdminOperation } from '@/lib/admin/logging.server'
+import { getEnv } from '@/lib/env'
 import {
   deleteCaseSchema,
   resolveCaseImage,
   saveCaseSchema,
 } from './case-schema'
 import { addAdminCase, deleteCase, editCase } from './case-store.server'
-import { logAdminOperation } from './logging.server'
-import { adminMiddleware } from './middleware'
 
 export const saveCatalogCase = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])

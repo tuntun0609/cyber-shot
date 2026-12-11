@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
+import { getBrowseViews } from '@/lib/catalog/likes/likes.server'
 import { getDb } from '../../db/client'
 import { getHomePortraits } from './cases.server'
 import { homeSection } from './home'
-import { getBrowseViews } from './likes.server'
 
 export const loadHome = createServerFn().handler(async () => {
   const db = await getDb()

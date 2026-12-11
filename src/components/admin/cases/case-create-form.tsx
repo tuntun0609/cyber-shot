@@ -3,14 +3,17 @@ import { EyeIcon, ImageIcon, LinkIcon, UploadIcon } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { useImageUpload } from '@/components/admin/image-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { saveCatalogCase } from '@/lib/admin/case.functions'
-import { CASE_PROMPT_LIMIT, parseCaseImageUrl } from '@/lib/admin/case-schema'
+import { saveCatalogCase } from '@/lib/admin/cases/case.functions'
+import {
+  CASE_PROMPT_LIMIT,
+  parseCaseImageUrl,
+} from '@/lib/admin/cases/case-schema'
 import { CasePriorityField, useCasePriority } from './case-priority-field'
-import { useImageUpload } from './image-field'
 
 interface CaseImage {
   name: string

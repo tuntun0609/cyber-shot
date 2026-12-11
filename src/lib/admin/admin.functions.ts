@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { eq, inArray } from 'drizzle-orm'
+import { adminMiddleware } from '@/lib/admin/auth/middleware'
 import { getBucket, getDb } from '../../db/client'
 import { catalogCases, catalogItems } from '../../db/schema'
 import { getAllViews, toView } from '../catalog'
@@ -10,7 +11,6 @@ import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
 import { writeItemName } from './item-names.server'
 import { logAdminOperation, serializeError } from './logging.server'
-import { adminMiddleware } from './middleware'
 import {
   createItemSchema,
   MAX_IMAGE_BYTES,
@@ -64,7 +64,7 @@ async function deleteObjects(
 
 export const loadAdminItems = createServerFn()
   .middleware([adminMiddleware])
-  .handler(() => getAllViews())
+  .handler(() => getDb().then(getAllViews))
 
 export const loadAdminItem = createServerFn()
   .middleware([adminMiddleware])

@@ -4,7 +4,7 @@ import {
   beginLikeIntent,
   clearLikeIntent,
   readLikeIntent,
-} from '@/lib/catalog/like-intent'
+} from '@/lib/catalog/likes/like-intent'
 
 beforeAll(() => GlobalRegistrator.register({ url: 'https://example.test/' }))
 afterAll(() => GlobalRegistrator.unregister())
