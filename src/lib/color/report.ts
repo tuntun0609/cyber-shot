@@ -478,7 +478,7 @@ export async function downloadReport(
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = `cyber-shot-color-${Date.now()}.${format}`
+  anchor.download = `${SITE_NAME.toLowerCase()}-color-${Date.now()}.${format}`
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }

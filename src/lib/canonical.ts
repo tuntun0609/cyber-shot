@@ -2,7 +2,8 @@ import { getLocale } from '@/paraglide/runtime'
 import type { Locale } from './i18n/routing'
 import { LANGUAGE_TAG, LOCALES } from './i18n/routing'
 
-const SITE_ORIGIN = 'https://cyber-shot.tuntun.site'
+export const SITE_DOMAIN = 'portraitbase.cc'
+const SITE_ORIGIN = `https://${SITE_DOMAIN}`
 
 type PathSegment = string | number
 

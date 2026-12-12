@@ -3,13 +3,13 @@
 ## 切换前
 
 - [x] 注册 `portraitbase.cc` 并完成 Cloudflare DNS 托管。
-- [ ] 确认以 `portraitbase.cc` 为主站，决定是否同步更名为 PortraitBase。
+- [x] 确认主域名为 `portraitbase.cc`，品牌名为 PortraitBase。
 
 如果自己有要保留的草稿或存档，切换前逐份复制提示词 JSON。新域名无法直接读取旧站的浏览器存储。
 
 ## 代码与部署
 
-- [ ] 更新主域名、SEO 元数据、站内链接和文档。若更名，同步更新三语文案。
+- [x] 将站名从 Cyber Shot 改为 PortraitBase，同步更新主域名、三语文案、SEO 元数据、站内链接和文档。
 - [ ] 准备旧站和 `www` 的 301 规则，保留路径和查询参数，暂不启用。
 - [ ] 更新测试，运行 `bun run check`、`bun run typecheck`、`bun test` 和 `bun run build`。
 - [ ] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。

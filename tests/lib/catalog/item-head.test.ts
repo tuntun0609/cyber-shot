@@ -25,10 +25,10 @@ test('absoluteUrl keeps remote URLs intact and resolves relative paths against t
     'https://oss.tuntun.site/cyber-shot/a.webp'
   )
   expect(absoluteUrl('/cyber-shot/a.png')).toBe(
-    'https://cyber-shot.tuntun.site/cyber-shot/a.png'
+    'https://portraitbase.cc/cyber-shot/a.png'
   )
   expect(absoluteUrl('studio-notes.png')).toBe(
-    'https://cyber-shot.tuntun.site/studio-notes.png'
+    'https://portraitbase.cc/studio-notes.png'
   )
 })
 
@@ -40,7 +40,7 @@ test('shareImageMeta and pageMeta emit Open Graph and Twitter summary_large_imag
     width: 1200,
   })
   expect(imageTags).toContainEqual({
-    content: 'https://cyber-shot.tuntun.site/studio-notes.png',
+    content: 'https://portraitbase.cc/studio-notes.png',
     property: 'og:image',
   })
   expect(imageTags).toContainEqual({
@@ -64,7 +64,7 @@ test('shareImageMeta and pageMeta emit Open Graph and Twitter summary_large_imag
     name: 'twitter:card',
   })
   expect(imageTags).toContainEqual({
-    content: 'https://cyber-shot.tuntun.site/studio-notes.png',
+    content: 'https://portraitbase.cc/studio-notes.png',
     name: 'twitter:image',
   })
   expect(imageTags).toContainEqual({
@@ -73,10 +73,10 @@ test('shareImageMeta and pageMeta emit Open Graph and Twitter summary_large_imag
   })
 
   const meta = pageMeta('AI 绘画发型库', '描述内容')
-  expect(meta).toContainEqual({ title: 'AI 绘画发型库 · Cyber Shot' })
+  expect(meta).toContainEqual({ title: 'AI 绘画发型库 · PortraitBase' })
   expect(meta).toContainEqual({ content: '描述内容', name: 'description' })
   expect(meta).toContainEqual({
-    content: 'AI 绘画发型库 · Cyber Shot',
+    content: 'AI 绘画发型库 · PortraitBase',
     property: 'og:title',
   })
   expect(meta).toContainEqual({
@@ -84,7 +84,7 @@ test('shareImageMeta and pageMeta emit Open Graph and Twitter summary_large_imag
     property: 'og:description',
   })
   expect(meta).toContainEqual({
-    content: 'AI 绘画发型库 · Cyber Shot',
+    content: 'AI 绘画发型库 · PortraitBase',
     name: 'twitter:title',
   })
   expect(meta).toContainEqual({
@@ -98,7 +98,7 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
 
   const head = catalogItemHead({ loaderData: makeItem() })
   expect(head.links).toContainEqual({
-    href: 'https://cyber-shot.tuntun.site/zh/hair/42',
+    href: 'https://portraitbase.cc/zh/hair/42',
     rel: 'canonical',
   })
   expect(head.meta).toContainEqual({
@@ -137,7 +137,7 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
     }),
   })
   expect(fallbackHead.meta).toContainEqual({
-    content: 'https://cyber-shot.tuntun.site/local/fallback.jpg',
+    content: 'https://portraitbase.cc/local/fallback.jpg',
     property: 'og:image',
   })
   expect(fallbackHead.meta).toContainEqual({

@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { AnalyticsPreferences } from '@/components/site/google-analytics'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
-import { canonicalLinks } from '@/lib/canonical'
+import { canonicalLinks, SITE_DOMAIN } from '@/lib/canonical'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { pageMeta, SITE_NAME } from '@/lib/site'
 import * as m from '@/paraglide/messages'
@@ -38,9 +38,7 @@ function PrivacyPage() {
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>
           <p>
-            {m.privacy_this_policy_applies_to()} {SITE_NAME}
-            {m.privacy_cyber_shot_tuntun_site_its_portrait_librar()} {SITE_NAME}{' '}
-            {m.privacy_for_privacy_questions_contact()}{' '}
+            {m.privacy_intro({ site: SITE_NAME, domain: SITE_DOMAIN })}{' '}
             <a href='mailto:tun.nozomi@gmail.com'>tun.nozomi@gmail.com</a>。
           </p>
 

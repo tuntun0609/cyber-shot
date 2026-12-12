@@ -11,8 +11,6 @@ const HOME_TITLE = () => m.index_({ v0: String(SITE_NAME) })
 const HOME_DESCRIPTION = () =>
   m.index_explore_hair_from_three_angles_and_poses_i()
 const SHARE_IMAGE = canonicalUrl('studio-notes.png')
-const SHARE_IMAGE_ALT = () =>
-  m.index_cyber_shot_three_views_of_a_side_parted_fl()
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -35,7 +33,7 @@ export const Route = createFileRoute('/')({
         { content: title, name: 'twitter:title' },
         { content: description, name: 'twitter:description' },
         ...shareImageMeta({
-          alt: SHARE_IMAGE_ALT(),
+          alt: m.index_share_image_alt({ site: SITE_NAME }),
           height: 630,
           src: SHARE_IMAGE,
           type: 'image/png',

@@ -1,6 +1,6 @@
 import { absoluteUrl } from './canonical'
 
-export const SITE_NAME = 'Cyber Shot'
+export const SITE_NAME = 'PortraitBase'
 
 const IMAGE_MIME_TYPES: Record<string, string> = {
   jpeg: 'image/jpeg',

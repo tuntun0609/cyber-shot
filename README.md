@@ -1,4 +1,4 @@
-# Cyber Shot
+# PortraitBase
 
 人物写真素材库、色彩分析与提示词构建工具。提供发型、身材、动作三类素材，每条素材带预览图和中英文提示词，供用户浏览、复制提示词、下载参考图；色彩分析支持主色提取、Lab 分析和明暗对照；提示词构建按构成逐块拼出人物生图提示词。前台无需登录；素材后台使用 Clerk 登录，仅管理员可访问。本站不生成图片，也不提供收费和搭配功能。
 
@@ -122,7 +122,7 @@ bun test tests/lib/prompt
 
 ### Google Analytics 4
 
-1. 在 [Google Analytics](https://analytics.google.com/) 创建或选择 GA4 媒体资源，在「管理 → 数据流」添加网站 `https://cyber-shot.tuntun.site`。已有此网站的数据流可直接使用。
+1. 在 [Google Analytics](https://analytics.google.com/) 选择 GA4 媒体资源，在「管理 → 数据流」将现有网站数据流的网址更新为 `https://portraitbase.cc`，沿用原衡量 ID。首次配置时再创建数据流。
 2. 在该数据流关闭「增强型衡量」（Enhanced measurement）。本站手动上报 `page_view`；关闭自动采集可避免路由跳转重复计数及自动记录搜索词、表单等内容。不要再通过 GTM 或其他渠道安装同一标签。
 3. 将数据流详情中的「衡量 ID」填入 `wrangler.jsonc` 的 `vars.GA_MEASUREMENT_ID` 后发布。无需 API 密钥。本地默认留空；开发验证请使用独立测试数据流。
 4. 上线后用未关闭统计的浏览器打开首页并点击「发型库」，在 GA「报告 → 实时」中确认两个页面的访问，无需点击确认。筛选发型不应新增页面浏览。后台和登录页不计入统计。访客可以在 `/privacy` 中关闭或重新开启统计；原先已拒绝统计的浏览器仍保持关闭。
@@ -258,8 +258,10 @@ bun x shadcn add button
 
 本地用 `bun run start` 验证 Worker；只检查发布打包、不上传时，可在构建后执行 `bun x wrangler deploy --dry-run`。
 
-首次发布 Clerk 接入前，在 `cyber-shot` 应用中配置生产实例和 Clerk 要求的域名/DNS；将站内登录地址设为 `https://cyber-shot.tuntun.site/sign-in`，并确认生产实例也采用 **Public** 注册模式。生产实例的用户与开发实例独立，需要另行注册账号并设置 Public metadata 中的 `role`。
+切换到 `portraitbase.cc` 时，沿用现有的 `cyber-shot` Worker、D1 数据库和 R2 存储桶 `oss`。保留图片对象的 `cyber-shot/` 前缀。
+
+在 `cyber-shot` 应用的原 Clerk 生产实例中配置新域名和 DNS，将站内登录地址设为 `https://portraitbase.cc/sign-in`，并确认生产实例也采用 **Public** 注册模式。生产实例的用户与开发实例独立，首次设置管理员时需在生产实例注册账号并设置 Public metadata 中的 `role`。
 
 生产 `CLERK_PUBLISHABLE_KEY` 配置在 `wrangler.jsonc` 的 `vars` 中，对应的 `CLERK_SECRET_KEY` 通过 Worker secret 保存。更换密钥时运行 `bun x wrangler secret put CLERK_SECRET_KEY`，再执行 `bun run cf-typegen`、构建与部署。不要混用开发和生产实例的密钥。
 
-Google 登录使用 Clerk Production 实例中的自定义 OAuth 凭据，回调地址为 `https://clerk.cyber-shot.tuntun.site/v1/oauth_callback`。公开隐私政策位于 `/privacy`，可从网站页脚访问。
+Google 登录使用 Clerk 生产实例中的自定义 OAuth 凭据。切换前在 Google OAuth 客户端添加新站来源 `https://portraitbase.cc` 和回调地址 `https://clerk.portraitbase.cc/v1/oauth_callback`（以 Clerk 控制台显示为准），保留旧配置直到新站登录验证通过。公开隐私政策位于 `/privacy`，可从网站页脚访问。
