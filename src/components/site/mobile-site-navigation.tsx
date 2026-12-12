@@ -4,7 +4,8 @@ import { BookOpenIcon, ChevronRightIcon, MenuIcon, XIcon } from 'lucide-react'
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useRef } from 'react'
 import { LanguagePicker } from '@/components/site/language-picker'
-import { NAV_GROUPS } from '@/components/site/site-navigation'
+import { LIBRARY_LINKS } from '@/components/site/site-navigation'
+import { TOOL_LINKS } from '@/components/site/tool-links'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { useIsMobile } from '@/hooks/use-mobile'
 import * as m from '@/paraglide/messages'
@@ -17,7 +18,7 @@ export function MobileSiteNavigation({
   account,
   anchor,
 }: {
-  account?: ReactNode
+  account: ReactNode
   anchor: RefObject<HTMLElement | null>
 }) {
   const actions = useRef<Popover.Root.Actions | null>(null)
@@ -32,7 +33,6 @@ export function MobileSiteNavigation({
       close()
     }
   }, [close, isMobile])
-  const [library, tools] = NAV_GROUPS
   return (
     <Popover.Root actionsRef={actions} key={pathname}>
       <Popover.Trigger
@@ -48,7 +48,7 @@ export function MobileSiteNavigation({
         </span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Backdrop className='fixed inset-x-0 top-14 bottom-0 z-40 bg-black/20' />
+        <Popover.Backdrop className='fixed inset-x-0 top-(--site-header-height) bottom-0 z-40 bg-black/20' />
         <Popover.Positioner
           anchor={anchor}
           className='z-50 w-(--anchor-width)'
@@ -62,11 +62,11 @@ export function MobileSiteNavigation({
           >
             <nav aria-label={m.site_navigation_main_navigation()}>
               <div className='flex items-center justify-between'>
-                <h2 className={headingClass}>{library.label}</h2>
+                <h2 className={headingClass}>{m.site_navigation_library()}</h2>
                 {account}
               </div>
               <div className='grid grid-cols-3 gap-1.5'>
-                {library.links.map(({ icon: Icon, title, to }) => (
+                {LIBRARY_LINKS.map(({ icon: Icon, title, to }) => (
                   <Link
                     activeOptions={{ includeSearch: false }}
                     className='bg-card hover:bg-muted aria-[current=page]:bg-accent flex min-h-17 flex-col items-start justify-center gap-2 rounded-lg border p-2.5 text-sm leading-tight font-medium wrap-anywhere'
@@ -79,8 +79,10 @@ export function MobileSiteNavigation({
                   </Link>
                 ))}
               </div>
-              <h2 className={`${headingClass} mt-4`}>{tools.heading}</h2>
-              {tools.links.map(({ icon: Icon, title, to }) => (
+              <h2 className={`${headingClass} mt-4`}>
+                {m.site_navigation_creative_tools()}
+              </h2>
+              {TOOL_LINKS.map(({ icon: Icon, title, to }) => (
                 <Link
                   activeOptions={{ includeSearch: false }}
                   className={rowClass}

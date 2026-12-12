@@ -258,7 +258,7 @@ export function ColorTool() {
 
   return (
     <>
-      <SiteHeader wide />
+      <SiteHeader />
       {empty ? (
         <EmptyState
           firstError={first.error}
@@ -269,7 +269,7 @@ export function ColorTool() {
         <>
           <section
             aria-label={m.color_tool_analysis_toolbar()}
-            className='bg-background/90 sticky top-14 z-20 border-b backdrop-blur-md'
+            className='bg-background/90 sticky top-(--site-header-height) z-20 border-b backdrop-blur-md'
           >
             <div className='mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6'>
               <div className='flex flex-wrap items-center gap-2'>
@@ -409,7 +409,7 @@ export function ColorTool() {
           ) : (
             <main className='mx-auto max-w-[1600px] px-4 py-5 sm:px-6'>
               <div className='grid items-start gap-6 lg:grid-cols-[minmax(360px,44%)_minmax(0,1fr)] xl:grid-cols-[minmax(420px,45%)_minmax(0,1fr)]'>
-                <div className='lg:sticky lg:top-[7.25rem]'>
+                <div className='lg:sticky lg:top-[calc(var(--site-header-height)+3.75rem)]'>
                   <ImageCanvasPanel
                     active
                     compare={false}

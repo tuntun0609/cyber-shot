@@ -54,6 +54,15 @@ const VIEW_LABELS: Record<CatalogView, string> = {
   },
 }
 
+function sidebarPosition(isHair: boolean) {
+  return cn(
+    'top-(--sidebar-top) h-[calc(100svh-var(--sidebar-top))]',
+    isHair
+      ? '[--sidebar-top:calc(var(--site-header-height)+3.5rem+1px)]'
+      : '[--sidebar-top:calc(var(--site-header-height)+3.75rem+1px)]'
+  )
+}
+
 export function CatalogBrowser({
   category,
   items,
@@ -150,8 +159,8 @@ export function CatalogBrowser({
 
   return (
     <>
-      <SiteHeader wide />
-      <div className='bg-background/85 sticky top-14 z-20 border-b backdrop-blur-md'>
+      <SiteHeader />
+      <div className='bg-background/85 sticky top-(--site-header-height) z-20 border-b backdrop-blur-md'>
         <div
           className={cn(
             'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:flex-nowrap md:gap-4 md:px-6',
@@ -282,9 +291,7 @@ export function CatalogBrowser({
           aria-label={m.catalog_browser_filters()}
           className={cn(
             'bg-sidebar text-sidebar-foreground sticky hidden min-h-0 min-w-0 flex-col border-r data-[collapsed=true]:border-r-0 md:flex',
-            isHair
-              ? 'top-28.25 h-[calc(100svh-7.0625rem)]'
-              : 'top-29.25 h-[calc(100svh-7.3125rem)]'
+            sidebarPosition(isHair)
           )}
           data-collapsed={!sidebarOpen}
         >
@@ -376,8 +383,8 @@ export function CatalogBrowserFallback({
   const isHair = category === 'hair'
   return (
     <div aria-busy='true'>
-      <SiteHeader wide />
-      <div className='bg-background/85 sticky top-14 z-20 border-b backdrop-blur-md'>
+      <SiteHeader />
+      <div className='bg-background/85 sticky top-(--site-header-height) z-20 border-b backdrop-blur-md'>
         <div
           className={cn(
             'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:flex-nowrap md:gap-4 md:px-6',
@@ -409,9 +416,7 @@ export function CatalogBrowserFallback({
         <div
           className={cn(
             'bg-sidebar sticky hidden flex-col border-r md:flex',
-            isHair
-              ? 'top-28.25 h-[calc(100svh-7.0625rem)]'
-              : 'top-29.25 h-[calc(100svh-7.3125rem)]'
+            sidebarPosition(isHair)
           )}
         >
           <div className='flex h-12 shrink-0 items-center justify-between border-b px-3'>

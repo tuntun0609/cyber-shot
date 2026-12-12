@@ -212,7 +212,7 @@ export function HomePage({ data }: { data: HomeData }) {
 
   return (
     <>
-      <SiteHeader home />
+      <SiteHeader />
       <main className='mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 md:pb-28 lg:pb-36'>
         <section className='pt-16 pb-14 md:py-20 lg:py-24'>
           <div className='grid items-center gap-x-[6%] gap-y-8 text-center md:grid-cols-2 md:text-left'>

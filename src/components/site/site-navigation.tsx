@@ -12,78 +12,40 @@ import {
 } from '@/components/ui/navigation-menu'
 import * as m from '@/paraglide/messages'
 
-export const NAV_GROUPS = [
+export const LIBRARY_LINKS = [
   {
-    get description() {
-      return m.site_navigation_download_references_and_copy_chinese_or_en()
+    icon: ScissorsIcon,
+    get title() {
+      return m.blog_tools_hair_library()
     },
-    get heading() {
-      return m.site_navigation_portrait_resources()
-    },
-    get label() {
-      return m.site_navigation_library()
-    },
-    links: [
-      {
-        icon: ScissorsIcon,
-        get summary() {
-          return m.blog_tools_explore_three_view_hairstyles_by_length_an()
-        },
-        get title() {
-          return m.blog_tools_hair_library()
-        },
-        to: '/hair',
-      },
-      {
-        icon: PersonStandingIcon,
-        get summary() {
-          return m.blog_tools_find_mannequin_references_for_seated_stand()
-        },
-        get title() {
-          return m.blog_tools_pose_library()
-        },
-        to: '/pose',
-      },
-      {
-        icon: HeartIcon,
-        get summary() {
-          return m.site_navigation_revisit_the_resources_you_liked()
-        },
-        get title() {
-          return m.site_navigation_my_likes()
-        },
-        to: '/likes',
-      },
-    ],
+    to: '/hair',
   },
   {
-    get description() {
-      return m.site_navigation_use_directly_in_your_browser_no_sign_in_re()
+    icon: PersonStandingIcon,
+    get title() {
+      return m.blog_tools_pose_library()
     },
-    get heading() {
-      return m.site_navigation_creative_tools()
+    to: '/pose',
+  },
+  {
+    icon: HeartIcon,
+    get title() {
+      return m.site_navigation_my_likes()
     },
-    get label() {
-      return m.site_navigation_tools()
-    },
-    links: TOOL_LINKS,
+    to: '/likes',
   },
 ] as const
 
-export function SiteNavigation({ home = false }: { home?: boolean }) {
-  const directLinks = home
-    ? NAV_GROUPS[0].links.filter((link) => link.to !== '/likes')
-    : []
-  const groups = home
-    ? [{ ...NAV_GROUPS[1], label: NAV_GROUPS[1].heading }]
-    : NAV_GROUPS
+const directLinks = LIBRARY_LINKS.filter(({ to }) => to !== '/likes')
+
+export function SiteNavigation() {
   const navigationRef = useRef<HTMLElement>(null)
-  const activeGroup = useLocation({
+  const toolsActive = useLocation({
     select: ({ maskedLocation, pathname }) => {
       const path = maskedLocation?.pathname ?? pathname
-      return NAV_GROUPS.find(({ links }) =>
-        links.some(({ to }) => path === to || path.startsWith(`${to}/`))
-      )?.label
+      return TOOL_LINKS.some(
+        ({ to }) => path === to || path.startsWith(`${to}/`)
+      )
     },
   })
 
@@ -104,58 +66,57 @@ export function SiteNavigation({ home = false }: { home?: boolean }) {
         {directLinks.map(({ title, to }) => (
           <NavigationMenuItem key={to}>
             <NavigationMenuLink
-              className='rounded-full'
-              render={<Link to={to} />}
+              className='aria-[current=page]:bg-muted rounded-full'
+              render={<Link activeOptions={{ includeSearch: false }} to={to} />}
             >
               {title}
             </NavigationMenuLink>
           </NavigationMenuItem>
         ))}
-        {groups.map(({ description, heading, label, links }) => (
-          <NavigationMenuItem key={label}>
-            <NavigationMenuTrigger
-              aria-current={activeGroup === label ? 'location' : undefined}
-              className='aria-[current=location]:bg-muted rounded-full'
-            >
-              {label}
-            </NavigationMenuTrigger>
-            <NavigationMenuContent
-              className='h-auto max-h-(--available-height) w-3xl max-w-(--available-width) overflow-y-auto overscroll-contain sm:p-3'
-              keepMounted
-            >
-              <div className='mx-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pt-2 pb-3'>
-                <h2 className='text-sm font-semibold'>{heading}</h2>
-                <p className='text-muted-foreground text-xs'>{description}</p>
-              </div>
-              <ul className='grid gap-1 pt-2 md:auto-cols-fr md:grid-flow-col'>
-                {links.map(({ icon: Icon, summary, title, to }) => (
-                  <li key={to}>
-                    <NavigationMenuLink
-                      className='aria-[current=page]:bg-muted h-full gap-3'
-                      closeOnClick
-                      render={
-                        <Link
-                          activeOptions={{ includeSearch: false }}
-                          to={to}
-                        />
-                      }
-                    >
-                      <span className='bg-card grid size-9 shrink-0 place-items-center rounded-lg border'>
-                        <Icon aria-hidden />
+        <NavigationMenuItem>
+          <NavigationMenuTrigger
+            aria-current={toolsActive ? 'location' : undefined}
+            className='aria-[current=location]:bg-muted rounded-full'
+          >
+            {m.site_navigation_creative_tools()}
+          </NavigationMenuTrigger>
+          <NavigationMenuContent
+            className='h-auto max-h-(--available-height) w-3xl max-w-(--available-width) overflow-y-auto overscroll-contain sm:p-3'
+            keepMounted
+          >
+            <div className='mx-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pt-2 pb-3'>
+              <h2 className='text-sm font-semibold'>
+                {m.site_navigation_creative_tools()}
+              </h2>
+              <p className='text-muted-foreground text-xs'>
+                {m.site_navigation_use_directly_in_your_browser_no_sign_in_re()}
+              </p>
+            </div>
+            <ul className='grid gap-1 pt-2 md:auto-cols-fr md:grid-flow-col'>
+              {TOOL_LINKS.map(({ icon: Icon, summary, title, to }) => (
+                <li key={to}>
+                  <NavigationMenuLink
+                    className='aria-[current=page]:bg-muted h-full gap-3'
+                    closeOnClick
+                    render={
+                      <Link activeOptions={{ includeSearch: false }} to={to} />
+                    }
+                  >
+                    <span className='bg-card grid size-9 shrink-0 place-items-center rounded-lg border'>
+                      <Icon aria-hidden />
+                    </span>
+                    <span className='grid gap-0.5'>
+                      <span className='font-medium'>{title}</span>
+                      <span className='text-muted-foreground text-xs'>
+                        {summary}
                       </span>
-                      <span className='grid gap-0.5'>
-                        <span className='font-medium'>{title}</span>
-                        <span className='text-muted-foreground text-xs'>
-                          {summary}
-                        </span>
-                      </span>
-                    </NavigationMenuLink>
-                  </li>
-                ))}
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-        ))}
+                    </span>
+                  </NavigationMenuLink>
+                </li>
+              ))}
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink
             className='aria-[current=page]:bg-muted rounded-full'

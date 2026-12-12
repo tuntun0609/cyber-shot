@@ -568,7 +568,7 @@ export function LensTool({
 
   return (
     <>
-      <SiteHeader wide />
+      <SiteHeader />
       <main className='mx-auto max-w-7xl px-4 pt-5 pb-12 sm:px-6'>
         <div className='mb-5 flex flex-wrap items-end justify-between gap-3 border-b pb-4'>
           <div>

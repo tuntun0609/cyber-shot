@@ -81,7 +81,7 @@ export function PromptWorkspace({
         >
           <nav
             aria-label={m.prompt_workspace_sections()}
-            className='bg-background sticky top-14 z-10 order-first border-b min-[680px]:static min-[680px]:z-auto min-[680px]:shrink-0 min-[680px]:bg-transparent'
+            className='bg-background sticky top-(--site-header-height) z-10 order-first border-b min-[680px]:static min-[680px]:z-auto min-[680px]:shrink-0 min-[680px]:bg-transparent'
             ref={tocRef}
           >
             <details className='group/toc' onToggle={revealCurrent} open>

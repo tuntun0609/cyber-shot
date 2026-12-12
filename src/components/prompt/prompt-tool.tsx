@@ -462,7 +462,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
 
   return (
     <>
-      <SiteHeader wide />
+      <SiteHeader />
       <main className='mx-auto max-w-[1600px] px-4 pt-6 pb-24 min-[680px]:pb-10 sm:px-6'>
         <div className='mb-6 flex flex-wrap items-end justify-between gap-4'>
           <div>
