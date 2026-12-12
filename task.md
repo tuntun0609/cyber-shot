@@ -14,7 +14,13 @@
 - [x] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。
 - [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。验收前保留旧域名绑定。
 - [x] 在 Cloudflare 配置 `www.portraitbase.cc` 到 `https://portraitbase.cc` 的 301，保留路径和查询参数。
-- [ ] 记下原 Clerk 生产实例的域名和登录地址，切换到新域名并更新登录地址。验证 DNS 和证书，更新公钥后运行 `bun run deploy`。
+- [x] 记下原 Clerk 生产实例的域名和登录地址，切换到新域名并更新登录地址。验证 DNS 和证书，更新公钥后运行 `bun run deploy`。
+
+### Clerk 切换记录
+
+- 切换前，Clerk 应用 `cyber-shot` 的生产主域名为 `cyber-shot.tuntun.site`，登录及退出后均使用 Account Portal 的 `https://accounts.cyber-shot.tuntun.site/sign-in`，隐私政策地址为 `https://cyber-shot.tuntun.site/privacy`。
+- 切换后，原应用更名为 `PortraitBase`。生产登录地址为 `https://portraitbase.cc/sign-in`，隐私政策地址为 `https://portraitbase.cc/privacy`。Clerk 已验证全部 6 条 DNS 记录，并为 `clerk.portraitbase.cc` 和 `accounts.portraitbase.cc` 签发证书。
+- Worker `cyber-shot` 从 `a7753583-7a5b-4e04-b735-26b4803c4e7a` 更新至 `c9f9b8a9-1e32-4a9c-a882-70524b122a9a`，保留新旧域名绑定。原公钥见 `4728a3d` 的 `wrangler.jsonc`。如需回退，恢复 Clerk 域名和路径后重新核对 DNS、证书与公钥。
 
 ## 验收与跳转
 

@@ -141,7 +141,7 @@ bun test tests/lib/prompt
 
 ### Clerk 与后台权限
 
-使用独立的 `cyber-shot` Clerk 应用。开发实例已设为 **Public** 注册模式，允许用户自行注册；登录方式由 Clerk 控制台管理，管理员与普通用户使用同一登录流程。新注册用户默认没有后台权限，需要另行授予管理员角色。
+使用独立的 `PortraitBase` Clerk 应用。开发和生产实例均采用 **Public** 注册模式，允许用户自行注册。登录方式由 Clerk 控制台管理，管理员与普通用户使用同一登录流程。新注册用户默认没有后台权限，需要另行授予管理员角色。
 
 首次配置：
 
@@ -260,7 +260,7 @@ bun x shadcn add button
 
 切换到 `portraitbase.cc` 时，沿用现有的 `cyber-shot` Worker、D1 数据库和 R2 存储桶 `oss`。保留图片对象的 `cyber-shot/` 前缀。
 
-在 `cyber-shot` 应用的原 Clerk 生产实例中配置新域名和 DNS，将站内登录地址设为 `https://portraitbase.cc/sign-in`，并确认生产实例也采用 **Public** 注册模式。生产实例的用户与开发实例独立，首次设置管理员时需在生产实例注册账号并设置 Public metadata 中的 `role`。
+Clerk 应用已从 `cyber-shot` 更名为 `PortraitBase`，沿用原生产实例。主域名为 `portraitbase.cc`，站内登录地址为 `https://portraitbase.cc/sign-in`，隐私政策地址为 `https://portraitbase.cc/privacy`。生产实例的用户与开发实例独立，首次设置管理员时需在生产实例注册账号并设置 Public metadata 中的 `role`。
 
 生产 `CLERK_PUBLISHABLE_KEY` 配置在 `wrangler.jsonc` 的 `vars` 中，对应的 `CLERK_SECRET_KEY` 通过 Worker secret 保存。更换密钥时运行 `bun x wrangler secret put CLERK_SECRET_KEY`，再执行 `bun run cf-typegen`、构建与部署。不要混用开发和生产实例的密钥。
 
