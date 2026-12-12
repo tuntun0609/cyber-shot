@@ -13,6 +13,10 @@
   },
   "routes": [
     {
+      "pattern": "portraitbase.cc",
+      "custom_domain": true
+    },
+    {
       "pattern": "cyber-shot.tuntun.site",
       "custom_domain": true
     }

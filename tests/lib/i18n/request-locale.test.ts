@@ -34,12 +34,18 @@ test('overlapping SSR requests keep their own messages, canonical and alternate 
     const locale = locales[i]
     expect(data.locale).toBe(locale)
     expect(data.subject).toBe(labels[locale])
-    expect(data.links[0].href).toEndWith(`/${locale}/tools/prompt`)
-    expect(
-      data.links
-        .slice(1)
-        .map((link: { hrefLang: string }) => link.hrefLang)
-        .sort()
-    ).toEqual(['en', 'ja', 'zh-CN'])
+    expect(data.links[0]).toEqual({
+      href: `https://portraitbase.cc/${locale}/tools/prompt`,
+      rel: 'canonical',
+    })
+    const alternates = data.links.slice(1)
+    expect(alternates).toHaveLength(3)
+    for (const lang of ['zh', 'ja', 'en']) {
+      expect(alternates).toContainEqual({
+        href: `https://portraitbase.cc/${lang}/tools/prompt`,
+        hrefLang: lang === 'zh' ? 'zh-CN' : lang,
+        rel: 'alternate',
+      })
+    }
   }
 })
