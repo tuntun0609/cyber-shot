@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/i18n/routing'
 import * as m from '@/paraglide/messages'
+import { matchesItemQuery } from './browse/search'
 import type { BrowseCategory, BrowseItemView, ItemView } from './view'
 import { isBrowseCategory } from './view'
 
@@ -64,27 +65,67 @@ export function pickPortraits(
   })
 }
 
-// 译名或日文提示词尚未补齐时，快捷搜索仍能匹配原始中文素材。
-const suggestionLabels = [
-  m.home_page_short,
-  m.home_page_curls,
-  m.home_page_braids,
-  m.home_page_seated,
-  m.home_page_chin,
+// 标题里从左到右的素材 ID。中间一张在最前面。
+const TITLE_PHOTOS = [2, 106, 22]
+const suggestions = [
+  { label: m.home_page_short, photos: [2, 106, 80] },
+  { label: m.home_page_curls, photos: [2, 22, 80] },
+  { label: m.home_page_braids, photos: [2, 66, 64] },
+  { label: m.home_page_seated, photos: [39, 36, 46], pose: true },
+  { label: m.home_page_chin, photos: [36, 46, 39], pose: true },
 ]
 
 export function homeSuggestions(locale: Locale) {
-  return suggestionLabels.map((label) => label({}, { locale }))
+  return suggestions.map(({ label }) => label({}, { locale }))
 }
 
+function findSuggestion(query: string, locale: Locale) {
+  const term = query.toLowerCase()
+  return suggestions.find(
+    ({ label }) => label({}, { locale }).toLowerCase() === term
+  )
+}
+
+function thumbnail(item: BrowseItemView): HomePortrait {
+  return { imageSrc: item.thumbSrc, item }
+}
+
+export function homeTitlePhotos(data: HomeData, query: string, locale: Locale) {
+  const suggestion = findSuggestion(query, locale)
+  const ids = suggestion?.photos ?? TITLE_PHOTOS
+  const source = suggestion?.pose
+    ? data.pose.items.map(thumbnail)
+    : data.gallery
+  const picks = ids.map((id) => source.find(({ item }) => item.id === id))
+
+  // 指定成图缺失时，优先让同一搜索词的素材出现在中间。
+  if (suggestion && !picks[1]) {
+    const term = suggestion.label({}, { locale: 'zh' })
+    const match = source.find(({ item }) => matchesItemQuery(item, term))
+    if (match) {
+      const index = picks.indexOf(match)
+      if (index >= 0) {
+        picks[index] = undefined
+      }
+      picks[1] = match
+    } else if (!suggestion.pose) {
+      const item = data.hair.items.find((row) => row.id === ids[1])
+      if (item) {
+        picks[1] = thumbnail(item)
+      }
+    }
+  }
+  const rest = source.filter((row) => !picks.includes(row))
+  return picks.flatMap((photo) => photo ?? rest.shift() ?? [])
+}
+
+// 译名或日文提示词尚未补齐时，快捷搜索仍能匹配原始中文素材。
 export function homeSearchTerms(query: string, locale: Locale) {
   const terms = [query]
   if (locale !== 'zh') {
-    const label = suggestionLabels.find(
-      (word) => word({}, { locale }).toLowerCase() === query.toLowerCase()
-    )
-    if (label) {
-      terms.push(label({}, { locale: 'zh' }))
+    const suggestion = findSuggestion(query, locale)
+    if (suggestion) {
+      terms.push(suggestion.label({}, { locale: 'zh' }))
     }
   }
   return terms

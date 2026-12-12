@@ -1,11 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  BookOpenIcon,
-  SearchIcon,
-} from 'lucide-react'
-import type { FormEvent, MouseEvent } from 'react'
+import { ArrowRightIcon, ArrowUpRightIcon, BookOpenIcon } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { ItemDetail } from '@/components/catalog/item-detail'
 import { ItemImage } from '@/components/catalog/item-image'
@@ -14,18 +8,17 @@ import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { SearchInput } from '@/components/ui/search-input'
 import { blogCategory, localizedPosts } from '@/lib/blog'
 import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
 import type { HomeData } from '@/lib/catalog/home'
-import { homeSuggestions, isHomeItem } from '@/lib/catalog/home'
+import { isHomeItem } from '@/lib/catalog/home'
 import { itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView } from '@/lib/catalog/view'
 import { LANGUAGE_TAG } from '@/lib/i18n/routing'
 import { useLocale } from '@/lib/i18n/use-locale'
-import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 import { HomeGallery } from './home-gallery'
+import { HomeIntro } from './home-intro'
 import { HomeLibraries, HomeResults } from './home-library'
 
 const [colorTool, promptTool, lensTool] = TOOL_LINKS
@@ -191,18 +184,6 @@ export function HomePage({ data }: { data: HomeData }) {
     [updateQuery]
   )
 
-  const submit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
-      showResults(query)
-    },
-    [query, showResults]
-  )
-  const suggest = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) =>
-      showResults(event.currentTarget.value),
-    [showResults]
-  )
   const retry = useCallback(() => updateQuery(query), [query, updateQuery])
   const dismiss = useCallback(() => setPreview(null), [])
   const clearSearch = useCallback(() => {
@@ -215,67 +196,13 @@ export function HomePage({ data }: { data: HomeData }) {
       <SiteHeader />
       <main className='mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 md:pb-28 lg:pb-36'>
         <section className='pt-16 pb-14 md:py-20 lg:py-24'>
-          <div className='grid items-center gap-x-[6%] gap-y-8 text-center md:grid-cols-2 md:text-left'>
-            <div>
-              <h1
-                className={cn(
-                  'leading-[1.16] font-semibold tracking-[-0.045em] text-balance',
-                  locale === 'ja'
-                    ? 'text-[min(8.5vw,40px)] md:text-[min(3.8vw,53px)]'
-                    : 'text-[clamp(31px,8.8vw,40px)] md:text-[clamp(36px,4.05vw,57px)]'
-                )}
-              >
-                {m.home_page_title()}
-              </h1>
-              <p className='text-muted-foreground mt-4 text-sm leading-relaxed tracking-tight text-balance max-[375px]:text-xs md:mt-6 md:text-[clamp(14px,1.18vw,17px)]'>
-                {m.home_page_description()}
-              </p>
-            </div>
-            <div className='min-w-0 md:translate-y-3'>
-              <form
-                className='border-foreground/20 focus-within:border-foreground focus-within:ring-foreground/10 flex h-12 items-center gap-2 rounded-full border pr-1 pl-4 shadow-xs transition-shadow focus-within:ring-3 md:h-14 md:pr-1.5 md:pl-5'
-                onSubmit={submit}
-                ref={search}
-              >
-                <SearchIcon
-                  aria-hidden
-                  className='text-muted-foreground size-5 shrink-0'
-                  strokeWidth={1.6}
-                />
-                <SearchInput
-                  aria-label={m.catalog_browser_search_resources()}
-                  className='h-full border-0 bg-transparent px-1 placeholder:text-sm focus-visible:ring-0 max-[375px]:placeholder:text-xs md:text-base lg:placeholder:text-base'
-                  clearOnEscape
-                  onSearch={updateQuery}
-                  placeholder={m.home_page_search()}
-                  value={query}
-                />
-                <Button
-                  aria-label={m.catalog_browser_search_resources()}
-                  className='size-9 md:size-10'
-                  size='icon'
-                  type='submit'
-                >
-                  <ArrowRightIcon className='size-5' />
-                </Button>
-              </form>
-              <div className='mt-4 flex flex-wrap justify-center gap-0.5 md:ml-1 md:justify-start lg:gap-1.5'>
-                {homeSuggestions(locale).map((word) => (
-                  <Button
-                    aria-pressed={term === word}
-                    className='text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground h-8 px-2 text-[13px] max-[390px]:px-1 max-[390px]:text-xs lg:px-2.5'
-                    key={word}
-                    onClick={suggest}
-                    size='sm'
-                    value={word}
-                    variant='ghost'
-                  >
-                    {word}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <HomeIntro
+            data={data}
+            onChange={updateQuery}
+            onSearch={showResults}
+            query={query}
+            search={search}
+          />
           <HomeGallery
             gallery={data.gallery}
             key={data.gallery.map((row) => row.item.id).join(',')}

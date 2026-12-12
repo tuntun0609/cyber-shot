@@ -12,6 +12,7 @@ import { itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
+import { galleryImageSizes } from './home-image-sizes'
 
 interface Gesture {
   dragging: boolean
@@ -220,12 +221,11 @@ export function HomeGallery({
               type='button'
             >
               <ItemImage
+                {...galleryImageSizes}
                 alt=''
                 aspectRatio={4 / 5}
-                breakpoints={[240, 400, 640]}
                 className='can-hover:group-hover:scale-105 pointer-events-none motion-safe:transition-transform motion-safe:duration-300'
                 priority={active}
-                sizes='(max-width: 767px) 32vw, (max-width: 1023px) 18vw, 185px'
                 src={imageSrc}
               />
               <span

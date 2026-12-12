@@ -19,6 +19,7 @@ import {
 import { useLocale } from '@/lib/i18n/use-locale'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
+import { libraryImageSizes } from './home-image-sizes'
 
 type Preview = (item: BrowseItemView) => void
 const PAGE_SIZE = 12
@@ -58,12 +59,11 @@ function ResourceTile({
           )}
         >
           <ItemImage
+            {...libraryImageSizes}
             alt=''
             aspectRatio={item.thumbAspectRatio ?? 4 / 5}
-            breakpoints={[180, 360, 540]}
             className='can-hover:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300'
             fit={pose ? 'contain' : 'cover'}
-            sizes='(max-width: 767px) 36vw, (max-width: 1200px) 16vw, 176px'
             src={item.thumbSrc}
           />
         </span>

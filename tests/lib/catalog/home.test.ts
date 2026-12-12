@@ -3,6 +3,7 @@ import { matchesItemQuery } from '@/lib/catalog/browse/search'
 import {
   homeSearchTerms,
   homeSection,
+  homeTitlePhotos,
   isHomeItem,
   pickPortraits,
 } from '@/lib/catalog/home'
@@ -86,4 +87,47 @@ test('翻译缺失时，也能通过其他语言的快捷词找到原版素材',
   expect(homeSearchTerms('BRAIDS', 'en')).toEqual(['BRAIDS', '编发'])
   expect(homeSearchTerms('短发', 'zh')).toEqual(['短发'])
   expect(homeSearchTerms('short bob', 'en')).toEqual(['short bob'])
+})
+
+function homeData(ids: number[]) {
+  return {
+    gallery: ids.map((id) => ({
+      imageSrc: `/portrait-${id}.webp`,
+      item: resource(id, id === 80 ? { name: '短发半扎小马尾' } : {}),
+    })),
+    hair: homeSection('hair', [resource(22, { thumbSrc: '/curls.webp' })]),
+    pose: homeSection(
+      'pose',
+      [36, 39, 46].map((id) =>
+        resource(id, { category: 'pose', thumbSrc: `/pose-${id}.webp` })
+      )
+    ),
+  }
+}
+
+test('标题按指定顺序叠放成图，三种语言的快捷词都能切换到对应素材', () => {
+  const data = homeData([80, 66, 64, 22, 106, 2])
+  const ids = (query: string) =>
+    homeTitlePhotos(data, query, 'zh').map(({ item }) => item.id)
+  expect(ids('')).toEqual([2, 106, 22])
+  expect(ids('短发')).toEqual([2, 106, 80])
+  expect(ids('木马卷')).toEqual([2, 22, 80])
+  expect(ids('编发')).toEqual([2, 66, 64])
+  expect(homeTitlePhotos(data, 'Braids', 'en')[1].imageSrc).toBe(
+    '/portrait-66.webp'
+  )
+  expect(homeTitlePhotos(data, '座り', 'ja')[1].imageSrc).toBe('/pose-36.webp')
+  expect(homeTitlePhotos(data, '托颊', 'zh')[1].imageSrc).toBe('/pose-46.webp')
+  expect(ids('普通查询')).toEqual([2, 106, 22])
+})
+
+test('成图缺失时优先把匹配的案例或缩略图放在中间，补位不重复也不改变画廊', () => {
+  const data = homeData([80, 64, 59])
+  const photos = homeTitlePhotos(data, '短发', 'zh')
+  expect(photos[1].item.id).toBe(80)
+  expect(new Set(photos.map(({ item }) => item.id)).size).toBe(3)
+  expect(homeTitlePhotos(data, 'Curls', 'en')[1].imageSrc).toBe('/curls.webp')
+  expect(data.gallery.map(({ item }) => item.id)).toEqual([80, 64, 59])
+  expect(homeTitlePhotos(homeData([2]), '', 'zh')).toHaveLength(1)
+  expect(homeTitlePhotos(homeData([]), '', 'zh')).toEqual([])
 })
