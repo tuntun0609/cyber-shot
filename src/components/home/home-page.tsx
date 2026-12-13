@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRightIcon, ArrowUpRightIcon, BookOpenIcon } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ItemDetail } from '@/components/catalog/item-detail'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Modal } from '@/components/catalog/modal'
@@ -10,8 +10,10 @@ import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { blogCategory, localizedPosts } from '@/lib/blog'
 import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
-import type { HomeData } from '@/lib/catalog/home'
 import { isHomeItem } from '@/lib/catalog/home'
+import { loadHomePreview } from '@/lib/catalog/home.functions'
+import type { HomeItem } from '@/lib/catalog/home-data'
+import { gallery } from '@/lib/catalog/home-data'
 import { itemName } from '@/lib/catalog/translations'
 import type { BrowseItemView } from '@/lib/catalog/view'
 import { LANGUAGE_TAG } from '@/lib/i18n/routing'
@@ -120,37 +122,90 @@ function HomeExtras({ hairCover }: { hairCover?: string }) {
 }
 
 function HomePreview({
-  item,
+  selection,
   portraitSrc,
   onDismiss,
 }: {
-  item: BrowseItemView
+  selection: HomeItem | BrowseItemView
   portraitSrc?: string
   onDismiss: () => void
 }) {
+  const [item, setItem] = useState<BrowseItemView | null>(
+    'promptZh' in selection ? selection : null
+  )
+  const [failure, setFailure] = useState<'missing' | 'error' | null>(null)
+  const retry = useCallback(() => setFailure(null), [])
+
+  useEffect(() => {
+    if (failure || 'promptZh' in selection) {
+      return
+    }
+    const { category, id } = selection
+    const controller = new AbortController()
+    const { signal } = controller
+    loadHomePreview({ data: { category, id }, signal })
+      .then((result) => {
+        if (signal.aborted) {
+          return
+        }
+        if (result) {
+          setItem(result)
+        } else {
+          setFailure('missing')
+        }
+      })
+      .catch(() => {
+        if (!signal.aborted) {
+          setFailure('error')
+        }
+      })
+    return () => controller.abort()
+  }, [selection, failure])
+
   return (
-    <Modal onDismiss={onDismiss} title={itemName(item)}>
-      <ItemDetail item={item} portraitSrc={portraitSrc}>
-        <Link
-          className={buttonVariants({
-            className: 'justify-self-start',
-            size: 'lg',
-            variant: 'outline',
-          })}
-          params={{ category: item.category, id: String(item.id) }}
-          search={{}}
-          to='/$category/$id'
+    <Modal onDismiss={onDismiss} title={itemName(item ?? selection)}>
+      {!item && (
+        <div
+          className='flex min-h-48 items-center justify-center gap-3'
+          role='status'
         >
-          {m.page_id_view_full_details()} <ArrowRightIcon aria-hidden />
-        </Link>
-      </ItemDetail>
+          {failure ? (
+            <>
+              {failure === 'missing'
+                ? m.likes_resource_unavailable()
+                : m.home_page_search_failed()}
+              <Button onClick={retry} variant='outline'>
+                {m.likes_retry()}
+              </Button>
+            </>
+          ) : (
+            <span className='animate-pulse'>{itemName(selection)}…</span>
+          )}
+        </div>
+      )}
+      {!!item && (
+        <ItemDetail item={item} portraitSrc={portraitSrc}>
+          <Link
+            className={buttonVariants({
+              className: 'justify-self-start',
+              size: 'lg',
+              variant: 'outline',
+            })}
+            params={{ category: item.category, id: String(item.id) }}
+            search={{}}
+            to='/$category/$id'
+          >
+            {m.page_id_view_full_details()} <ArrowRightIcon aria-hidden />
+          </Link>
+        </ItemDetail>
+      )}
     </Modal>
   )
 }
 
-export function HomePage({ data }: { data: HomeData }) {
+export function HomePage() {
   const locale = useLocale()
-  const [preview, setPreview] = useState<BrowseItemView | null>(null)
+  const [preview, setPreview] = useState<HomeItem | BrowseItemView | null>(null)
   const [query, setQuery] = useState('')
   const [catalog, setCatalog] = useState<BrowseItemView[]>()
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -200,20 +255,15 @@ export function HomePage({ data }: { data: HomeData }) {
       <main className='mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 md:pb-28 lg:pb-36'>
         <section className='pt-16 pb-14 md:py-20 lg:py-24'>
           <HomeIntro
-            data={data}
             onChange={updateQuery}
             onSearch={showResults}
             query={query}
             search={search}
           />
-          <HomeGallery
-            gallery={data.gallery}
-            key={data.gallery.map((row) => row.item.id).join(',')}
-            onPreview={setPreview}
-          />
+          <HomeGallery gallery={gallery} onPreview={setPreview} />
         </section>
         <div className='scroll-mt-20 outline-none' ref={results} tabIndex={-1}>
-          {!term && <HomeLibraries data={data} onPreview={setPreview} />}
+          {!term && <HomeLibraries onPreview={setPreview} />}
           {!!term && !!catalog && (
             <HomeResults
               items={catalog}
@@ -244,17 +294,18 @@ export function HomePage({ data }: { data: HomeData }) {
           )}
         </div>
         <HomeExtras
-          hairCover={data.gallery.find((row) => row.item.id === 111)?.imageSrc}
+          hairCover={gallery.find((row) => row.item.id === 111)?.imageSrc}
         />
       </main>
       <SiteFooter />
       {!!preview && (
         <HomePreview
-          item={preview}
+          key={preview.id}
           onDismiss={dismiss}
           portraitSrc={
-            data.gallery.find((row) => row.item.id === preview.id)?.imageSrc
+            gallery.find((row) => row.item.id === preview.id)?.imageSrc
           }
+          selection={preview}
         />
       )}
     </>

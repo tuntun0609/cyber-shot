@@ -2,12 +2,15 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRightIcon, CheckIcon, CopyIcon, XIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { useCallback, useState } from 'react'
+import { toast } from 'sonner'
 import { useCopy } from '@/components/catalog/copy-button'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Button } from '@/components/ui/button'
 import { matchesItemQuery } from '@/lib/catalog/browse/search'
-import type { HomeData } from '@/lib/catalog/home'
 import { homeSearchTerms } from '@/lib/catalog/home'
+import { loadHomePreview } from '@/lib/catalog/home.functions'
+import type { HomeCard } from '@/lib/catalog/home-data'
+import { libraries } from '@/lib/catalog/home-data'
 import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { BrowseCategory, BrowseItemView } from '@/lib/catalog/view'
 import {
@@ -21,30 +24,49 @@ import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 import { libraryImageSizes } from './home-image-sizes'
 
-type Preview = (item: BrowseItemView) => void
+type Preview = (item: HomeCard | BrowseItemView) => void
 const PAGE_SIZE = 12
 
 function ResourceTile({
   item,
   onPreview,
 }: {
-  item: BrowseItemView
+  item: HomeCard | BrowseItemView
   onPreview: Preview
 }) {
   const locale = useLocale()
   const { copied, copy } = useCopy('catalog_card')
-  const { selected } = itemPrompts(item, locale)
+  const [copying, setCopying] = useState(false)
   const name = itemName(item)
   const open = useCallback(() => onPreview(item), [item, onPreview])
   const copyPrompt = useCallback(async () => {
-    if (!(await copy(selected.text))) {
-      open()
+    setCopying(true)
+    try {
+      const detail =
+        'promptZh' in item
+          ? item
+          : await loadHomePreview({
+              data: { category: item.category, id: item.id },
+            })
+      if (!detail) {
+        toast.error(m.likes_resource_unavailable())
+        return
+      }
+      if (!(await copy(itemPrompts(detail, locale).selected.text))) {
+        onPreview(detail)
+      }
+    } catch {
+      toast.error(m.home_page_search_failed())
+    } finally {
+      setCopying(false)
     }
-  }, [copy, selected.text, open])
+  }, [copy, item, locale, onPreview])
   const pose = item.category === 'pose'
-  const label = copied
-    ? m.copy_button_copied()
-    : COPY_PROMPT_LABELS[selected.locale]()
+  const copyLabel =
+    'promptZh' in item
+      ? COPY_PROMPT_LABELS[itemPrompts(item, locale).selected.locale]()
+      : m.prompt_tool_copy_prompt()
+  const label = copied ? m.copy_button_copied() : copyLabel
   return (
     <li className='relative min-w-0'>
       <button
@@ -83,6 +105,7 @@ function ResourceTile({
       <Button
         aria-label={`${name} · ${label}`}
         className='text-muted-foreground absolute -right-2 bottom-0 h-10 w-9'
+        disabled={copying}
         onClick={copyPrompt}
         size='icon'
         title={label}
@@ -126,13 +149,7 @@ function LibraryTitle({
   )
 }
 
-export function HomeLibraries({
-  data,
-  onPreview,
-}: {
-  data: HomeData
-  onPreview: Preview
-}) {
+export function HomeLibraries({ onPreview }: { onPreview: Preview }) {
   const [active, setActive] = useState<BrowseCategory>('hair')
   const selectLibrary = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     setActive(event.currentTarget.value === 'pose' ? 'pose' : 'hair')
@@ -149,7 +166,10 @@ export function HomeLibraries({
             type='button'
             value={category}
           >
-            <LibraryTitle category={category} count={data[category].count} />
+            <LibraryTitle
+              category={category}
+              count={libraries[category].count}
+            />
           </button>
         ))}
         <div className='ml-auto'>
@@ -166,12 +186,15 @@ export function HomeLibraries({
         >
           <div className='mb-9 hidden items-center justify-between md:flex'>
             <h2 className='text-2xl font-semibold tracking-tight'>
-              <LibraryTitle category={category} count={data[category].count} />
+              <LibraryTitle
+                category={category}
+                count={libraries[category].count}
+              />
             </h2>
             <AllLink category={category} />
           </div>
           <ul className='grid grid-cols-2 gap-2.5 lg:gap-4 @md:grid-cols-4'>
-            {data[category].items.map((item) => (
+            {libraries[category].items.map((item) => (
               <ResourceTile item={item} key={item.id} onPreview={onPreview} />
             ))}
           </ul>

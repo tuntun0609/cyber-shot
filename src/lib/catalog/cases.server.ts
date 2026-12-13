@@ -1,10 +1,9 @@
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import type { Db } from '../../db'
 import { getBucket } from '../../db/client'
 import { catalogCases } from '../../db/schema'
-import { HOME_CASE_IDS, pickPortraits } from './home'
 import { imageUrl } from './index'
-import type { AdminCaseView, BrowseItemView, CaseView } from './view'
+import type { AdminCaseView, CaseView } from './view'
 
 const caseFields = {
   featuredPriority: catalogCases.featuredPriority,
@@ -27,29 +26,6 @@ async function caseImageSrc(image: string) {
     imageSrc = `/${path}`
   }
   return imageSrc
-}
-
-export async function getHomePortraits(db: Db, items: BrowseItemView[]) {
-  const rows = await db
-    .select({
-      id: catalogCases.id,
-      image: catalogCases.image,
-      itemId: catalogCases.itemId,
-    })
-    .from(catalogCases)
-    .where(
-      and(
-        eq(catalogCases.status, 'approved'),
-        inArray(catalogCases.id, HOME_CASE_IDS)
-      )
-    )
-
-  return Promise.all(
-    pickPortraits(items, rows).map(async ({ image, item }) => ({
-      imageSrc: await caseImageSrc(image),
-      item,
-    }))
-  )
 }
 
 async function toCaseView(

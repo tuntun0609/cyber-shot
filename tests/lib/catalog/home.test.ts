@@ -1,13 +1,11 @@
 import { expect, test } from 'bun:test'
 import { matchesItemQuery } from '@/lib/catalog/browse/search'
 import {
-  buildHomeData,
   homeSearchTerms,
-  homeSection,
   homeTitlePhotos,
   isHomeItem,
-  pickPortraits,
 } from '@/lib/catalog/home'
+import { gallery, libraries, titlePhotos } from '@/lib/catalog/home-data'
 import type { BrowseItemView } from '@/lib/catalog/view'
 
 function resource(
@@ -31,69 +29,40 @@ function resource(
   }
 }
 
-test('精选按预定顺序展示，过滤下架和非公开分类，并从同类补位', () => {
-  const items = [
-    resource(1),
-    resource(145),
-    resource(118),
-    resource(147, { deprecated: true }),
-    resource(113),
-    resource(2),
-    resource(36, { category: 'pose' }),
-    resource(39, { category: 'pose' }),
-    resource(50, { category: 'body' }),
+test('首页精选与画廊按固定顺序展示，静态配置不包含提示词或点赞数', () => {
+  expect(libraries.hair.items.map((item) => item.id)).toEqual([
+    113, 118, 147, 145,
+  ])
+  expect(libraries.pose.items.map((item) => item.id)).toEqual([49, 39, 55, 136])
+  expect(gallery.map(({ item }) => item.id)).toEqual([
+    80, 106, 64, 2, 59, 111, 22, 33, 66, 95,
+  ])
+  const cards = [...libraries.hair.items, ...libraries.pose.items]
+  for (const item of [...cards, ...gallery.map((row) => row.item)]) {
+    expect(item.names?.en).toBeTruthy()
+    expect(item.names?.ja).toBeTruthy()
+    expect(item).not.toHaveProperty('promptZh')
+    expect(item).not.toHaveProperty('likeCount')
+  }
+  const sources = [
+    ...cards.map((item) => item.thumbSrc),
+    ...titlePhotos.map((photo) => photo.imageSrc),
   ]
-  expect(items.filter(isHomeItem).map((item) => item.id)).toEqual([
-    1, 145, 118, 113, 2, 36, 39,
-  ])
-  const hair = homeSection('hair', items)
-  expect(hair.count).toBe(5)
-  expect(hair.items.map((item) => item.id)).toEqual([113, 118, 145, 1])
-  expect(homeSection('pose', items).items.map((item) => item.id)).toEqual([
-    39, 36,
-  ])
-  expect(homeSection('pose', [])).toEqual({ items: [], count: 0 })
-})
-
-test('首页按指定顺序各展示四款发型和姿势，快捷词预览不占用精选位置', () => {
-  const { hair, pose, previews } = homeData([22])
-  expect(hair.count).toBe(5)
-  expect(hair.items.map((item) => item.id)).toEqual([113, 118, 147, 145])
-  expect(pose.count).toBe(6)
-  expect(pose.items.map((item) => item.id)).toEqual([49, 39, 55, 136])
-  expect(previews.map((item) => item.id)).toEqual([36, 46])
-})
-
-test('本地同一姿势编号不同时仍展示该图，线上编号优先', () => {
-  const local = resource(115, { category: 'pose', name: '俯拍仰面扶头近景' })
-  const items = [36, 39, 49, 55].map((id) => resource(id, { category: 'pose' }))
-  const poseIds = (...extra: BrowseItemView[]) =>
-    homeSection('pose', [...items, local, ...extra]).items.map(
-      (item) => item.id
+  for (const src of sources) {
+    expect(src.startsWith('https://img.portraitbase.cc/portraitbase/')).toBe(
+      true
     )
-  expect(poseIds()).toEqual([49, 39, 55, 115])
-  expect(poseIds({ ...local, id: 136 })).toEqual([49, 39, 55, 136])
+  }
 })
 
-test('画廊顺序不受返回顺序影响，缺少案例时跳过，不混入其他图片或重复素材', () => {
+test('搜索只展示在架的发型和姿势', () => {
   const items = [
-    resource(80),
-    resource(64),
-    resource(2, { deprecated: true }),
     resource(1),
+    resource(2, { deprecated: true }),
+    resource(3, { category: 'body' }),
+    resource(4, { category: 'pose' }),
   ]
-  const cases = [
-    { id: 2, itemId: 1, image: 'unrelated.jpg' },
-    { id: 15, itemId: 2, image: 'deprecated.jpg' },
-    { id: 11, itemId: 64, image: 'braids.jpg' },
-    { id: 4, itemId: 64, image: 'duplicate.jpg' },
-    { id: 10, itemId: 80, image: 'ponytail.jpg' },
-  ]
-  expect(pickPortraits(items, cases).map((row) => row.image)).toEqual([
-    'ponytail.jpg',
-    'braids.jpg',
-  ])
-  expect(pickPortraits(items, [])).toEqual([])
+  expect(items.filter(isHomeItem).map((item) => item.id)).toEqual([1, 4])
 })
 
 test('首页和素材库的搜索都支持中英日名称、发长别名和提示词组合', () => {
@@ -111,46 +80,15 @@ test('翻译缺失时，也能通过其他语言的快捷词找到原版素材',
   expect(homeSearchTerms('short bob', 'en')).toEqual(['short bob'])
 })
 
-function homeData(ids: number[]) {
-  const gallery = ids.map((id) => ({
-    imageSrc: `/portrait-${id}.webp`,
-    item: resource(id, id === 80 ? { name: '短发半扎小马尾' } : {}),
-  }))
-  return buildHomeData(
-    [
-      resource(22, { thumbSrc: '/curls.webp' }),
-      ...[113, 118, 145, 147].map((id) => resource(id)),
-      ...[36, 39, 46, 49, 55, 136].map((id) =>
-        resource(id, { category: 'pose', thumbSrc: `/pose-${id}.webp` })
-      ),
-    ],
-    gallery
-  )
-}
-
 test('标题按指定顺序叠放成图，三种语言的快捷词都能切换到对应素材', () => {
-  const data = homeData([80, 66, 64, 22, 106, 2])
   const ids = (query: string) =>
-    homeTitlePhotos(data, query, 'zh').map(({ item }) => item.id)
+    homeTitlePhotos(query, 'zh').map(({ id }) => id)
   expect(ids('')).toEqual([2, 106, 22])
   expect(ids('短发')).toEqual([2, 106, 80])
   expect(ids('木马卷')).toEqual([2, 22, 80])
   expect(ids('编发')).toEqual([2, 66, 64])
-  expect(homeTitlePhotos(data, 'Braids', 'en')[1].imageSrc).toBe(
-    '/portrait-66.webp'
-  )
-  expect(homeTitlePhotos(data, '座り', 'ja')[1].imageSrc).toBe('/pose-36.webp')
-  expect(homeTitlePhotos(data, '托颊', 'zh')[1].imageSrc).toBe('/pose-46.webp')
+  expect(homeTitlePhotos('Braids', 'en')[1].id).toBe(66)
+  expect(homeTitlePhotos('座り', 'ja')[1]).toMatchObject({ id: 36, pose: true })
+  expect(homeTitlePhotos('托颊', 'zh')[1]).toMatchObject({ id: 46, pose: true })
   expect(ids('普通查询')).toEqual([2, 106, 22])
-})
-
-test('成图缺失时优先把匹配的案例或缩略图放在中间，补位不重复也不改变画廊', () => {
-  const data = homeData([80, 64, 59])
-  const photos = homeTitlePhotos(data, '短发', 'zh')
-  expect(photos[1].item.id).toBe(80)
-  expect(new Set(photos.map(({ item }) => item.id)).size).toBe(3)
-  expect(homeTitlePhotos(data, 'Curls', 'en')[1].imageSrc).toBe('/curls.webp')
-  expect(data.gallery.map(({ item }) => item.id)).toEqual([80, 64, 59])
-  expect(homeTitlePhotos(homeData([2]), '', 'zh')).toHaveLength(1)
-  expect(homeTitlePhotos(homeData([]), '', 'zh')).toEqual([])
 })

@@ -7,9 +7,8 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import { useCallback, useRef, useState } from 'react'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Button } from '@/components/ui/button'
-import type { HomePortrait } from '@/lib/catalog/home'
+import type { HomeItem, HomePortrait } from '@/lib/catalog/home-data'
 import { itemName } from '@/lib/catalog/translations'
-import type { BrowseItemView } from '@/lib/catalog/view'
 import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 import { galleryImageSizes } from './home-image-sizes'
@@ -40,7 +39,7 @@ export function HomeGallery({
   onPreview,
 }: {
   gallery: HomePortrait[]
-  onPreview: (item: BrowseItemView) => void
+  onPreview: (item: HomeItem) => void
 }) {
   const count = gallery.length
   const [position, setPosition] = useState(0)
