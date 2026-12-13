@@ -71,6 +71,13 @@
       "when": 1797123229502,
       "tag": "0009_portraitbase_image_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797159769165,
+      "tag": "0010_translation_snapshots",
+      "breakpoints": true
     }
   ]
 }

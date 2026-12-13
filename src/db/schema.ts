@@ -78,6 +78,22 @@ export const catalogTags = sqliteTable('catalog_tags', {
   zh: text('zh').notNull().unique(),
 })
 
+export const translationSnapshots = sqliteTable(
+  'catalog_translation_snapshots',
+  {
+    id: integer('id').primaryKey(),
+    payload: text('payload').notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [
+    check('translation_snapshot_id_check', sql`${t.id} IN (1, 2)`),
+    check(
+      'translation_snapshot_payload_check',
+      sql`json_valid(${t.payload}) AND json_type(${t.payload}) = 'object'`
+    ),
+  ]
+)
+
 const translationLocale = () => text('locale', { enum: ['ja', 'en'] }).notNull()
 
 export const tagTranslations = sqliteTable(
