@@ -1,4 +1,5 @@
 import { Image } from '@unpic/react/base'
+import type { ComponentProps } from 'react'
 import { useCallback, useState } from 'react'
 import { transform } from 'unpic/providers/cloudflare'
 import { cn } from '@/lib/utils'
@@ -24,6 +25,7 @@ export function ItemImage({
   priority,
   sizes,
   src,
+  title,
 }: {
   alt: string
   aspectRatio?: number
@@ -33,10 +35,20 @@ export function ItemImage({
   priority?: boolean
   sizes?: string
   src: string
+  title?: string
 }) {
   // 转换失败（未开启 Transformations、额度用尽）时回退到原图
-  const [failed, setFailed] = useState(false)
-  const handleError = useCallback(() => setFailed(true), [])
+  const [failedSrc, setFailedSrc] = useState<string>()
+  const handleError = useCallback(() => setFailedSrc(src), [src])
+  // 服务端渲染的图片可能在 React 接管前就已触发加载错误。
+  const checkLoadedImage = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (image?.complete && image.currentSrc && image.naturalWidth === 0) {
+        handleError()
+      }
+    },
+    [handleError]
+  )
   const domain = getDomain(src)
   const height = 1000
   const framed = aspectRatio !== undefined
@@ -49,7 +61,7 @@ export function ItemImage({
     className
   )
 
-  if (!domain || failed) {
+  if (!domain || failedSrc === src) {
     return (
       <img
         alt={alt}
@@ -59,13 +71,20 @@ export function ItemImage({
         height={framed ? height : undefined}
         loading={priority ? 'eager' : 'lazy'}
         src={src}
+        title={title}
         width={framed ? Math.round(aspectRatio * height) : undefined}
       />
     )
   }
 
+  const imageHandlers = {
+    onError: handleError,
+    ref: checkLoadedImage,
+  } satisfies ComponentProps<'img'>
+
   return (
     <Image
+      {...imageHandlers}
       alt={alt}
       breakpoints={breakpoints}
       className={imageClassName}
@@ -74,10 +93,10 @@ export function ItemImage({
       height={framed ? height : undefined}
       layout='fullWidth'
       loading={priority ? 'eager' : 'lazy'}
-      onError={handleError}
       options={{ domain }}
       sizes={sizes}
       src={src}
+      title={title}
       transformer={transform}
       unstyled
     />

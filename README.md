@@ -61,6 +61,7 @@ coverAlt: 胶片横排的四张人像，底部标题为「AI 捏脸指南：20 �
 - 上传前导出压缩后的 WebP；上传时设置 `Content-Type: image/webp` 和 `Cache-Control: public, max-age=31536000, immutable`。本地上传使用 `.env` 中的 `R2_*` 配置。
 - 先验证公开地址可访问且内容正确，再修改 MDX。原图和候选封面保存在已忽略的 `outputs/`，不随应用发布。
 - 封面组件会按展示尺寸请求 Cloudflare 图片变换，失败时回退原图；文章的 `og:image` 同样使用 `cover` 地址，因此不要填写临时签名链接或带变换参数的地址。
+- 正文使用 Markdown 图片语法 `![图片说明](原图地址)`，页面会按栏宽和屏幕像素密度加载转换图。自定义 MDX 卡片从 `@/components/blog/blog-image` 导入 `BlogImage`，用 `card="portrait"` 或 `card="landscape"` 指定竖图或横图。两种写法都支持懒加载和转换失败时回退原图。
 
 ## 色彩分析
 

@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from 'lucide-react'
 import type { MDXContent } from 'mdx/types'
 import { lazy, Suspense } from 'react'
 import { BlogCover } from '@/components/blog/blog-cover'
+import { BlogImage } from '@/components/blog/blog-image'
 import { BlogPrevNext } from '@/components/blog/blog-prev-next'
 import { BlogDesktopToc } from '@/components/blog/blog-toc'
 import { BlogRelatedTools } from '@/components/blog/blog-tools'
@@ -31,6 +32,8 @@ interface ArticleBodyProps {
   older: BlogPost | null
   post: BlogPost
 }
+
+const blogMdxComponents = { ...mdxComponents, img: BlogImage }
 
 const modules = import.meta.glob<{ default: MDXContent; toc: TableOfContents }>(
   '../../../content/blog/*.mdx'
@@ -56,7 +59,7 @@ const articles = Object.fromEntries(
                     className='prose max-w-none [&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20'
                     lang={LANGUAGE_TAG[post.locale]}
                   >
-                    <Content components={mdxComponents} />
+                    <Content components={blogMdxComponents} />
                   </div>
                   <BlogRelatedTools tools={post.tools} />
                   <BlogPrevNext newer={newer} older={older} />

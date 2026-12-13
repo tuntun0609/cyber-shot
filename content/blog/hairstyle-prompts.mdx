@@ -11,11 +11,13 @@ tools:
   - prompt
 ---
 
+import { BlogImage } from '@/components/blog/blog-image'
+
 export function HairstyleCard({ image, alt, landscape = false, children }) {
   return (
     <div className="not-prose grid gap-4 sm:grid-cols-[2fr_3fr]">
       {image ? (
-        <img alt={alt} className={`w-full rounded-xl object-cover ${landscape ? 'aspect-3/2 self-start' : 'aspect-4/5'}`} loading="lazy" src={image} />
+        <BlogImage alt={alt} card={landscape ? 'landscape' : 'portrait'} src={image} />
       ) : (
         <div className="border-border text-muted-foreground grid aspect-4/5 place-items-center rounded-xl border border-dashed text-sm">
           参考图待补充
