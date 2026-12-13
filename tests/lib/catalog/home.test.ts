@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { matchesItemQuery } from '@/lib/catalog/browse/search'
 import {
+  buildHomeData,
   homeSearchTerms,
   homeSection,
   homeTitlePhotos,
@@ -33,24 +34,45 @@ function resource(
 test('精选按预定顺序展示，过滤下架和非公开分类，并从同类补位', () => {
   const items = [
     resource(1),
+    resource(145),
+    resource(118),
+    resource(147, { deprecated: true }),
+    resource(113),
     resource(2),
-    resource(3),
-    resource(22, { deprecated: true }),
-    resource(30),
     resource(36, { category: 'pose' }),
     resource(39, { category: 'pose' }),
     resource(50, { category: 'body' }),
   ]
   expect(items.filter(isHomeItem).map((item) => item.id)).toEqual([
-    1, 2, 3, 30, 36, 39,
+    1, 145, 118, 113, 2, 36, 39,
   ])
   const hair = homeSection('hair', items)
-  expect(hair.count).toBe(4)
-  expect(hair.items.map((item) => item.id)).toEqual([2, 30, 1])
+  expect(hair.count).toBe(5)
+  expect(hair.items.map((item) => item.id)).toEqual([113, 118, 145, 1])
   expect(homeSection('pose', items).items.map((item) => item.id)).toEqual([
     39, 36,
   ])
   expect(homeSection('pose', [])).toEqual({ items: [], count: 0 })
+})
+
+test('首页按指定顺序各展示四款发型和姿势，快捷词预览不占用精选位置', () => {
+  const { hair, pose, previews } = homeData([22])
+  expect(hair.count).toBe(5)
+  expect(hair.items.map((item) => item.id)).toEqual([113, 118, 147, 145])
+  expect(pose.count).toBe(6)
+  expect(pose.items.map((item) => item.id)).toEqual([49, 39, 55, 136])
+  expect(previews.map((item) => item.id)).toEqual([36, 46])
+})
+
+test('本地同一姿势编号不同时仍展示该图，线上编号优先', () => {
+  const local = resource(115, { category: 'pose', name: '俯拍仰面扶头近景' })
+  const items = [36, 39, 49, 55].map((id) => resource(id, { category: 'pose' }))
+  const poseIds = (...extra: BrowseItemView[]) =>
+    homeSection('pose', [...items, local, ...extra]).items.map(
+      (item) => item.id
+    )
+  expect(poseIds()).toEqual([49, 39, 55, 115])
+  expect(poseIds({ ...local, id: 136 })).toEqual([49, 39, 55, 136])
 })
 
 test('画廊顺序不受返回顺序影响，缺少案例时跳过，不混入其他图片或重复素材', () => {
@@ -90,19 +112,20 @@ test('翻译缺失时，也能通过其他语言的快捷词找到原版素材',
 })
 
 function homeData(ids: number[]) {
-  return {
-    gallery: ids.map((id) => ({
-      imageSrc: `/portrait-${id}.webp`,
-      item: resource(id, id === 80 ? { name: '短发半扎小马尾' } : {}),
-    })),
-    hair: homeSection('hair', [resource(22, { thumbSrc: '/curls.webp' })]),
-    pose: homeSection(
-      'pose',
-      [36, 39, 46].map((id) =>
+  const gallery = ids.map((id) => ({
+    imageSrc: `/portrait-${id}.webp`,
+    item: resource(id, id === 80 ? { name: '短发半扎小马尾' } : {}),
+  }))
+  return buildHomeData(
+    [
+      resource(22, { thumbSrc: '/curls.webp' }),
+      ...[113, 118, 145, 147].map((id) => resource(id)),
+      ...[36, 39, 46, 49, 55, 136].map((id) =>
         resource(id, { category: 'pose', thumbSrc: `/pose-${id}.webp` })
-      )
-    ),
-  }
+      ),
+    ],
+    gallery
+  )
 }
 
 test('标题按指定顺序叠放成图，三种语言的快捷词都能切换到对应素材', () => {

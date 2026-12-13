@@ -18,11 +18,12 @@ export interface HomeData {
   gallery: HomePortrait[]
   hair: HomeSection
   pose: HomeSection
+  previews: BrowseItemView[]
 }
 
 const FEATURED_IDS = {
-  hair: [2, 22, 30],
-  pose: [39, 46, 36],
+  hair: [113, 118, 147, 145],
+  pose: [49, 39, 55, 136],
 }
 
 export function isHomeItem(item: ItemView) {
@@ -37,8 +38,20 @@ export function homeSection(
     (item) => !item.deprecated && item.category === category
   )
   const preferred = FEATURED_IDS[category]
-  const picks = preferred.flatMap((id) => live.filter((item) => item.id === id))
-  const rest = live.filter((item) => !preferred.includes(item.id))
+  const byId = new Map(live.map((item) => [item.id, item]))
+  // 本地 D1 单独导入了这张图，编号与线上不同。线上编号存在时始终以它为准。
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    category === 'pose' &&
+    !items.some((item) => item.id === 136)
+  ) {
+    const closeUp = live.find((item) => item.name === '俯拍仰面扶头近景')
+    if (closeUp) {
+      byId.set(136, closeUp)
+    }
+  }
+  const picks = preferred.flatMap((id) => byId.get(id) ?? [])
+  const rest = live.filter((item) => !picks.includes(item))
   return {
     count: live.length,
     items: [...picks, ...rest].slice(0, preferred.length),
@@ -75,6 +88,29 @@ const suggestions = [
   { label: m.home_page_chin, photos: [36, 46, 39], pose: true },
 ]
 
+// 姿势用三张缩略图，发型只在中间的成图缺失时需要缩略图。
+const previewIds = new Set(
+  suggestions.flatMap(({ photos, pose }) => (pose ? photos : [photos[1]]))
+)
+
+export function buildHomeData(
+  items: BrowseItemView[],
+  gallery: HomePortrait[]
+): HomeData {
+  const hair = homeSection('hair', items)
+  const pose = homeSection('pose', items)
+  const available = new Set([
+    ...hair.items.map((item) => item.id),
+    ...pose.items.map((item) => item.id),
+    ...gallery.map(({ item }) => item.id),
+  ])
+  const previews = items.filter(
+    (item) =>
+      previewIds.has(item.id) && isHomeItem(item) && !available.has(item.id)
+  )
+  return { gallery, hair, pose, previews }
+}
+
 export function homeSuggestions(locale: Locale) {
   return suggestions.map(({ label }) => label({}, { locale }))
 }
@@ -94,7 +130,10 @@ export function homeTitlePhotos(data: HomeData, query: string, locale: Locale) {
   const suggestion = findSuggestion(query, locale)
   const ids = suggestion?.photos ?? TITLE_PHOTOS
   const source = suggestion?.pose
-    ? data.pose.items.map(thumbnail)
+    ? [
+        ...data.pose.items,
+        ...data.previews.filter((item) => item.category === 'pose'),
+      ].map(thumbnail)
     : data.gallery
   const picks = ids.map((id) => source.find(({ item }) => item.id === id))
 
@@ -109,7 +148,9 @@ export function homeTitlePhotos(data: HomeData, query: string, locale: Locale) {
       }
       picks[1] = match
     } else if (!suggestion.pose) {
-      const item = data.hair.items.find((row) => row.id === ids[1])
+      const item = [...data.hair.items, ...data.previews].find(
+        (row) => row.id === ids[1]
+      )
       if (item) {
         picks[1] = thumbnail(item)
       }

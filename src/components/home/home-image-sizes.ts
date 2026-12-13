@@ -6,5 +6,6 @@ export const galleryImageSizes = {
 
 export const libraryImageSizes = {
   breakpoints: [180, 360, 540],
-  sizes: '(max-width: 767px) 36vw, (max-width: 1200px) 16vw, 176px',
+  sizes:
+    '(max-width: 479px) 46vw, (max-width: 971px) 24vw, (max-width: 1200px) 16vw, 176px',
 }

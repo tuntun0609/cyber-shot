@@ -62,7 +62,10 @@ function ResourceTile({
             {...libraryImageSizes}
             alt=''
             aspectRatio={item.thumbAspectRatio ?? 4 / 5}
-            className='can-hover:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300'
+            className={cn(
+              'can-hover:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300',
+              !pose && 'object-top'
+            )}
             fit={pose ? 'contain' : 'cover'}
             src={item.thumbSrc}
           />
@@ -72,7 +75,9 @@ function ResourceTile({
           lang={contentLanguage(item.names, locale)}
           title={name}
         >
-          <span className='line-clamp-2 wrap-anywhere'>{name}</span>
+          <span className='line-clamp-2 text-balance wrap-anywhere'>
+            {name}
+          </span>
         </span>
       </button>
       <Button
@@ -153,7 +158,10 @@ export function HomeLibraries({
       </div>
       {BROWSE_CATEGORY_ORDER.map((category) => (
         <section
-          className={cn('min-w-0', active !== category && 'max-md:hidden')}
+          className={cn(
+            '@container min-w-0',
+            active !== category && 'max-md:hidden'
+          )}
           key={category}
         >
           <div className='mb-9 hidden items-center justify-between md:flex'>
@@ -162,7 +170,7 @@ export function HomeLibraries({
             </h2>
             <AllLink category={category} />
           </div>
-          <ul className='grid grid-cols-3 gap-2.5 lg:gap-4'>
+          <ul className='grid grid-cols-2 gap-2.5 lg:gap-4 @md:grid-cols-4'>
             {data[category].items.map((item) => (
               <ResourceTile item={item} key={item.id} onPreview={onPreview} />
             ))}
