@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_catalog')({
   component: CatalogLayout,
   loader: () => loadBrowseCatalog(),
   pendingComponent: CatalogPending,
-  staleTime: 30_000,
+  staleTime: 5 * 60_000,
   validateSearch: validateCatalogSearch,
 })
 

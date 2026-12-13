@@ -7,12 +7,13 @@ import {
 } from '@/db/schema'
 import { getCatalogViews, imageUrl } from '@/lib/catalog'
 import type { Translations } from '@/lib/catalog/translations'
+import type { ItemView } from '@/lib/catalog/view'
 
-export async function getBrowseViews(db: Db) {
-  const [views, counts] = await Promise.all([
-    getCatalogViews(db),
-    getLikeCounts(db),
-  ])
+export async function getBrowseViews(
+  db: Db,
+  catalog: Promise<ItemView[]> = getCatalogViews(db)
+) {
+  const [views, counts] = await Promise.all([catalog, getLikeCounts(db)])
   return views.map((item) => ({ ...item, likeCount: counts.get(item.id) ?? 0 }))
 }
 

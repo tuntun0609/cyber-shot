@@ -2,19 +2,24 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getBrowseViews, getLikeCount } from '@/lib/catalog/likes/likes.server'
+import type { Db } from '../../db'
 import { getDb } from '../../db/client'
 import { getCatalogViews, getItem, toView } from '.'
 import { getItemCases } from './cases.server'
+import { getCachedCatalogViews } from './catalog-cache.server'
 import { readItemTranslations } from './translations.server'
 import { isBrowseCategory, isCategory } from './view'
 
+const cachedViews = (db: Db) => getCachedCatalogViews(() => getCatalogViews(db))
+
 export const loadCatalog = createServerFn().handler(() =>
-  getDb().then(getCatalogViews)
+  getDb().then(cachedViews)
 )
 
-export const loadBrowseCatalog = createServerFn().handler(() =>
-  getDb().then(getBrowseViews)
-)
+export const loadBrowseCatalog = createServerFn().handler(async () => {
+  const db = await getDb()
+  return getBrowseViews(db, cachedViews(db))
+})
 
 const itemParams = z.object({
   category: z.string(),
