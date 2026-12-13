@@ -258,7 +258,7 @@ bun x shadcn add button
 
 本地用 `bun run start` 验证 Worker；只检查发布打包、不上传时，可在构建后执行 `bun x wrangler deploy --dry-run`。
 
-切换到 `portraitbase.cc` 时，沿用现有的 `cyber-shot` Worker、D1 数据库和 R2 存储桶 `oss`。保留图片对象的 `cyber-shot/` 前缀。
+生产域名 `portraitbase.cc` 绑定到 Worker `portraitbase`。该 Worker 由 `cyber-shot` 原地更名，沿用 D1 数据库 `cyber-shot`、R2 存储桶 `oss` 和图片对象前缀 `cyber-shot/`。
 
 Clerk 应用已从 `cyber-shot` 更名为 `PortraitBase`，沿用原生产实例。主域名为 `portraitbase.cc`，站内登录地址为 `https://portraitbase.cc/sign-in`，隐私政策地址为 `https://portraitbase.cc/privacy`。生产实例的用户与开发实例独立，首次设置管理员时需在生产实例注册账号并设置 Public metadata 中的 `role`。
 

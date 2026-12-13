@@ -13,6 +13,7 @@
 - [x] 更新测试，运行 `bun run check`、`bun run typecheck`、`bun test` 和 `bun run build`。
 - [x] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。
 - [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。保留旧域名绑定以支持永久重定向。
+- [x] 在 Cloudflare 将原 Worker 从 `cyber-shot` 更名为 `portraitbase`，同步更新 `wrangler.jsonc` 的 `name`。D1 数据库仍为 `cyber-shot`，R2 存储桶仍为 `oss`。
 - [x] 在 Cloudflare 配置 `www.portraitbase.cc` 到 `https://portraitbase.cc` 的 301，保留路径和查询参数。
 - [x] 记下原 Clerk 生产实例的域名和登录地址，切换到新域名并更新登录地址。验证 DNS 和证书，更新公钥后运行 `bun run deploy`。
 
