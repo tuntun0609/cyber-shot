@@ -9,6 +9,7 @@ export interface PostMetadata {
   category?: string
   cover?: string
   coverAlt?: string
+  coverAspectRatio?: number
   date: string
   description: string
   title: string

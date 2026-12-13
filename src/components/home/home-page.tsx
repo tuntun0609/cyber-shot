@@ -81,11 +81,14 @@ function HomeExtras({ hairCover }: { hairCover?: string }) {
                   params={{ slug: post.slug }}
                   to='/blog/$slug'
                 >
-                  <span className='bg-muted relative grid aspect-4/3 w-25 shrink-0 place-items-center overflow-hidden rounded-2xl lg:w-36'>
+                  <span
+                    className='bg-muted relative grid aspect-4/3 w-25 shrink-0 place-items-center overflow-hidden rounded-2xl lg:w-36'
+                    style={{ aspectRatio: post.coverAspectRatio }}
+                  >
                     {cover ? (
                       <ItemImage
                         alt=''
-                        aspectRatio={4 / 3}
+                        aspectRatio={post.coverAspectRatio ?? 4 / 3}
                         breakpoints={[160, 320, 480]}
                         className='can-hover:group-hover:scale-105 object-[50%_18%] motion-safe:transition-transform'
                         sizes='144px'

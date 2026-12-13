@@ -40,6 +40,7 @@ function FeaturedPostCard({ post }: { post: BlogPost }) {
         className='aspect-16/10 rounded-2xl ring-0'
         cover={post.cover}
         coverAlt={post.coverAlt}
+        coverAspectRatio={post.coverAspectRatio}
         priority
         sizes='(min-width: 1024px) 580px, 100vw'
         title={post.title}
@@ -99,6 +100,7 @@ function PostGridCard({ post }: { post: BlogPost }) {
         className='aspect-16/10 rounded-2xl'
         cover={post.cover}
         coverAlt={post.coverAlt}
+        coverAspectRatio={post.coverAspectRatio}
         sizes='(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw'
         title={post.title}
       />

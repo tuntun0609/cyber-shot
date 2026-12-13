@@ -188,6 +188,7 @@ function BlogArticle() {
           className='mt-8 aspect-16/9 rounded-3xl sm:aspect-21/9'
           cover={post.cover}
           coverAlt={post.coverAlt}
+          coverAspectRatio={post.coverAspectRatio}
           priority
           sizes='(min-width: 1024px) 1024px, 100vw'
           title={post.title}

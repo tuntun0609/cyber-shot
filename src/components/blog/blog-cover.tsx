@@ -8,6 +8,7 @@ export function BlogCover({
   className,
   cover,
   coverAlt,
+  coverAspectRatio,
   priority,
   sizes,
   title,
@@ -17,6 +18,7 @@ export function BlogCover({
   className?: string
   cover?: string
   coverAlt?: string
+  coverAspectRatio?: number
   priority?: boolean
   sizes?: string
   title: string
@@ -25,13 +27,15 @@ export function BlogCover({
     <div
       className={cn(
         'bg-muted ring-foreground/10 relative overflow-hidden ring-1',
+        coverAspectRatio && 'w-full self-center',
         className
       )}
+      style={{ aspectRatio: coverAspectRatio }}
     >
       {cover ? (
         <ItemImage
           alt={coverAlt ?? title}
-          aspectRatio={aspectRatio}
+          aspectRatio={coverAspectRatio ?? aspectRatio}
           className='bg-white transition-transform duration-300 group-hover:scale-[1.02]'
           priority={priority}
           sizes={sizes}
