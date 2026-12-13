@@ -85,6 +85,13 @@
       "when": 1797162025120,
       "tag": "0011_live_catalog_items",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797170603034,
+      "tag": "0012_item_like_count",
+      "breakpoints": true
     }
   ]
 }

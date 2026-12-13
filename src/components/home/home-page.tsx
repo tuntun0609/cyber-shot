@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/site/site-header'
 import { TOOL_LINKS } from '@/components/site/tool-links'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { blogCategory, localizedPosts } from '@/lib/blog'
-import { loadBrowseCatalog } from '@/lib/catalog/catalog.functions'
+import { loadCatalog } from '@/lib/catalog/catalog.functions'
 import { isHomeItem } from '@/lib/catalog/home'
 import { loadHomePreview } from '@/lib/catalog/home.functions'
 import type { HomeItem } from '@/lib/catalog/home-data'
@@ -218,7 +218,7 @@ export function HomePage() {
       setQuery(value)
       if (value.trim() && !catalog && status !== 'loading') {
         setStatus('loading')
-        loadBrowseCatalog()
+        loadCatalog()
           .then((items) => {
             setCatalog(items.filter(isHomeItem))
             setStatus('idle')

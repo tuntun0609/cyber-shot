@@ -5,7 +5,7 @@ import type { CatalogRow } from '../../db/schema'
 import { catalogItems } from '../../db/schema'
 import { getEnv } from '../env'
 import { readCatalogWithTranslations } from './translation-snapshots.server'
-import type { Category, ItemView } from './view'
+import type { BrowseItemView, Category, ItemView } from './view'
 import { CATEGORIES } from './view'
 
 const TRAILING_SLASH = /\/$/u
@@ -58,12 +58,16 @@ export function toView(item: CatalogRow): ItemView {
 export async function getCatalogViews(
   db: Db,
   scope: 'live' | 'all' = 'live'
-): Promise<ItemView[]> {
+): Promise<BrowseItemView[]> {
   const { rows, translate } = await readCatalogWithTranslations(db, scope)
   // 稳定排序保留同一类别内的 id 升序。
   return rows
     .sort(
       (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)
     )
-    .map((row) => ({ ...toView(row), ...translate(row) }))
+    .map((row) => ({
+      ...toView(row),
+      ...translate(row),
+      likeCount: row.likeCount,
+    }))
 }

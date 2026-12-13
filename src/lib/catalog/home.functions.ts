@@ -2,7 +2,6 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getDb } from '@/db/client'
 import { getItem, toView } from './index'
-import { getLikeCount } from './likes/likes.server'
 import { readItemTranslations } from './translations.server'
 
 const previewParams = z.object({
@@ -31,10 +30,6 @@ export const loadHomePreview = createServerFn()
     if (!item || item.deprecated) {
       return null
     }
-    const db = await getDb()
-    const [translations, likeCount] = await Promise.all([
-      readItemTranslations(db, item.id),
-      getLikeCount(db, item.id),
-    ])
-    return { ...toView(item), ...translations, likeCount }
+    const translations = await readItemTranslations(await getDb(), item.id)
+    return { ...toView(item), ...translations, likeCount: item.likeCount }
   })

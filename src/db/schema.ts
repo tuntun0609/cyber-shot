@@ -32,6 +32,8 @@ export const catalogItems = sqliteTable(
     deprecated: integer('deprecated', { mode: 'boolean' })
       .notNull()
       .default(false),
+    // 由 catalog_item_likes 的触发器维护，列表无需聚合点赞表
+    likeCount: integer('like_count').notNull().default(0),
     // 毫秒时间戳；默认值 0 仅用于迁移已有行，写入时由服务端显式设置
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

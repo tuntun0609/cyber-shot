@@ -3,11 +3,9 @@ import { eq } from 'drizzle-orm'
 import type { Db } from '@/db'
 import { createDb } from '@/db'
 import { catalogItems } from '@/db/schema'
+import { getCatalogViews } from '@/lib/catalog'
 import {
-  getBrowseViews,
   getItemLike,
-  getLikeCount,
-  getLikeCounts,
   getMyLikes,
   setItemLike,
 } from '@/lib/catalog/likes/likes.server'
@@ -38,6 +36,14 @@ beforeAll(async () => {
   ])
 })
 
+const storedCounts = async () =>
+  (
+    await db
+      .select({ id: catalogItems.id, likeCount: catalogItems.likeCount })
+      .from(catalogItems)
+      .orderBy(catalogItems.id)
+  ).map(({ id, likeCount }) => [id, likeCount])
+
 afterAll(async () => {
   await proxy?.dispose()
 })
@@ -59,9 +65,13 @@ test('并发喜欢、重复提交和反复取消均按当前账号去重，列�
     liked: false,
     likeCount: 1,
   })
-  expect(await getLikeCount(db, 1)).toBe(1)
-  expect((await getLikeCounts(db)).get(1)).toBe(1)
-  const items = await getBrowseViews(db)
+  expect(await storedCounts()).toEqual([
+    [1, 1],
+    [2, 0],
+    [3, 0],
+    [4, 0],
+  ])
+  const items = await getCatalogViews(db)
   expect(items.map(({ id, likeCount }) => [id, likeCount])).toEqual([
     [1, 1],
     [4, 0],
@@ -80,12 +90,12 @@ test('下架后只返回无内容的占位，允许本人移除；上架恢复�
   await setItemLike(db, 'reader', 2, true)
   expect((await getMyLikes(db, 'reader')).map(({ id }) => id)).toEqual([3, 2])
   await setDeprecated(true)
-  expect((await getBrowseViews(db)).map(({ id }) => id)).toEqual([1, 4, 3])
+  expect((await getCatalogViews(db)).map(({ id }) => id)).toEqual([1, 4, 3])
   expect((await getMyLikes(db, 'reader'))[1]).toEqual({ id: 2, item: null })
   await expect(setItemLike(db, 'new', 2, true)).rejects.toThrow('下架')
   await setItemLike(db, 'other', 2, false)
   await setDeprecated(false)
-  expect((await getBrowseViews(db)).map(({ id }) => id)).toEqual([1, 4, 2, 3])
+  expect((await getCatalogViews(db)).map(({ id }) => id)).toEqual([1, 4, 2, 3])
   expect(await getMyLikes(db, 'other')).toEqual([])
   expect((await getMyLikes(db, 'reader'))[1].item).toMatchObject({
     category: 'body',
@@ -93,6 +103,10 @@ test('下架后只返回无内容的占位，允许本人移除；上架恢复�
   })
   await db.delete(catalogItems).where(eq(catalogItems.id, 2))
   expect((await getMyLikes(db, 'reader')).map(({ id }) => id)).toEqual([3])
-  expect(await getLikeCount(db, 2)).toBe(0)
+  expect(await storedCounts()).toEqual([
+    [1, 1],
+    [3, 1],
+    [4, 0],
+  ])
   await expect(setItemLike(db, 'reader', 2, true)).rejects.toThrow('不存在')
 })

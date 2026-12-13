@@ -5,29 +5,8 @@ import {
   itemTranslations,
   catalogItemLikes as likes,
 } from '@/db/schema'
-import { getCatalogViews, imageUrl } from '@/lib/catalog'
+import { imageUrl } from '@/lib/catalog'
 import type { Translations } from '@/lib/catalog/translations'
-import type { ItemView } from '@/lib/catalog/view'
-
-export async function getBrowseViews(
-  db: Db,
-  catalog: Promise<ItemView[]> = getCatalogViews(db)
-) {
-  const [views, counts] = await Promise.all([catalog, getLikeCounts(db)])
-  return views.map((item) => ({ ...item, likeCount: counts.get(item.id) ?? 0 }))
-}
-
-export async function getLikeCounts(db: Db) {
-  const rows = await db
-    .select({ itemId: likes.itemId, total: count() })
-    .from(likes)
-    .groupBy(likes.itemId)
-  return new Map(rows.map(({ itemId, total }) => [itemId, total]))
-}
-
-export function getLikeCount(db: Db, itemId: number) {
-  return db.$count(likes, eq(likes.itemId, itemId))
-}
 
 function likeState(db: Db, userId: string, itemId: number) {
   return db
