@@ -284,6 +284,7 @@ export function ItemDetail({
                     lang={lang}
                     render={
                       <Link
+                        rel='nofollow'
                         search={{ t: entry ? `id:${entry.id}` : tag }}
                         to={item.category === 'pose' ? '/pose' : '/hair'}
                       />

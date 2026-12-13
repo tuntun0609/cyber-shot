@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import { validateCatalogSearch } from '@/lib/catalog/browse/search'
+import { BROWSE_CATEGORY_ORDER } from '@/lib/catalog/view'
 import { blockCrawler } from '@/lib/crawlers'
+import { LOCALES } from '@/lib/i18n/routing'
 
 function visit(userAgent: string, path = '/zh/hair') {
   return blockCrawler(
@@ -43,20 +46,32 @@ test('放行普通用户、搜索引擎及用户主动触发的 AI 请求', () =
     'ClaudeBot-User/1.0',
   ]) {
     expect(visit(agent)).toBeUndefined()
+    expect(visit(agent, '/en/pose?t=id%3A1&g=female')).toBeUndefined()
   }
 })
 
-test('robots.txt 只禁止指定的三个自动爬虫', () => {
+test('robots.txt 全站拒绝三个自动爬虫，其余只限制三语列表的筛选参数', () => {
   const robots = readFileSync(
     new URL('../../public/robots.txt', import.meta.url),
     'utf8'
   )
-  expect(robots.match(/^(?:User-agent|Disallow|Allow):.*$/gimu)).toEqual([
+  const directives =
+    robots.match(/^(?:User-agent|Disallow|Allow):.*$/gimu) ?? []
+  expect(directives.slice(0, 5)).toEqual([
     'User-agent: GPTBot',
     'User-agent: ClaudeBot',
     'User-agent: meta-externalagent',
     'Disallow: /',
     'User-agent: *',
-    'Allow: /',
   ])
+  const filters = Object.keys(validateCatalogSearch({}))
+  const expected = LOCALES.flatMap((locale) =>
+    BROWSE_CATEGORY_ORDER.flatMap((category) =>
+      filters.flatMap((key) => [
+        `Disallow: /${locale}/${category}?${key}=`,
+        `Disallow: /${locale}/${category}?*&${key}=`,
+      ])
+    )
+  )
+  expect(directives.slice(5).sort()).toEqual(expected.sort())
 })
