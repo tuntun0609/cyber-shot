@@ -4,7 +4,7 @@ import { HomePage } from '@/components/home/home-page'
 import { Button } from '@/components/ui/button'
 import { canonicalLinks, canonicalUrl } from '@/lib/canonical'
 import { loadHome } from '@/lib/catalog/home.functions'
-import { SITE_NAME, shareImageMeta } from '@/lib/site'
+import { SITE_NAME, shareImageMeta, WEBSITE_SCRIPT } from '@/lib/site'
 import * as m from '@/paraglide/messages'
 
 const HOME_TITLE = () => m.index_({ v0: String(SITE_NAME) })
@@ -19,6 +19,7 @@ export const Route = createFileRoute('/')({
     const description = HOME_DESCRIPTION()
     return {
       links: canonicalLinks(),
+      scripts: [WEBSITE_SCRIPT],
       meta: [
         { title },
         { content: description, name: 'description' },

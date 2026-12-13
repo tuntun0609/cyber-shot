@@ -1,9 +1,19 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { canonicalUrl, SITE_DOMAIN } from '@/lib/canonical'
-import { SITE_NAME } from '@/lib/site'
+import { SITE_NAME, WEBSITE_SCRIPT } from '@/lib/site'
 import * as m from '@/paraglide/messages'
 import { locales } from '@/paraglide/runtime'
+
+test('localized homepages identify one website at the canonical root', () => {
+  expect(WEBSITE_SCRIPT.type).toBe('application/ld+json')
+  expect(JSON.parse(WEBSITE_SCRIPT.children)).toEqual({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'PortraitBase',
+    url: 'https://portraitbase.cc/',
+  })
+})
 
 test('robots.txt advertises only the canonical PortraitBase sitemap', () => {
   const robots = readFileSync(

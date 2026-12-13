@@ -12,7 +12,7 @@
 - [x] 将站名从 Cyber Shot 改为 PortraitBase，同步更新主域名、三语文案、SEO 元数据、站内链接和文档。
 - [x] 更新测试，运行 `bun run check`、`bun run typecheck`、`bun test` 和 `bun run build`。
 - [x] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。
-- [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。验收前保留旧域名绑定。
+- [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。保留旧域名绑定以支持永久重定向。
 - [x] 在 Cloudflare 配置 `www.portraitbase.cc` 到 `https://portraitbase.cc` 的 301，保留路径和查询参数。
 - [x] 记下原 Clerk 生产实例的域名和登录地址，切换到新域名并更新登录地址。验证 DNS 和证书，更新公钥后运行 `bun run deploy`。
 
@@ -26,13 +26,20 @@
 
 - [ ] 抽查三语首页和素材详情页，检查图片、复制、下载、草稿保存和存档恢复。
 - [ ] 用管理员账号验证 Google 登录、回跳、后台访问、收藏和退出。
-- [ ] 确认 canonical、robots.txt 和 sitemap 使用新域名。
+- [x] 确认 canonical、robots.txt 和 sitemap 使用新域名。线上站点地图的 400 个网址均指向 `portraitbase.cc`。
+- [x] 在中、英、日首页添加 `WebSite` 结构化数据，站名为 PortraitBase，网址为 `https://portraitbase.cc/`。已部署并检查三个首页的 HTML。
 - [x] 验证主域名和 `www` 的 HTTPS，确认 `www` 跳转后路径和查询参数不变。
-- [ ] 新站验收通过后，从 `wrangler.jsonc` 的 `routes` 移除 `cyber-shot.tuntun.site`，并确认 Cloudflare 已解绑该域名。
+- [x] 在 Cloudflare 的 `tuntun.site` 区域启用单一重定向规则 `Cyber Shot to PortraitBase (301)`，仅匹配 `cyber-shot.tuntun.site`。HTTP 和 HTTPS 均跳转到 `https://portraitbase.cc`，保留原路径和查询参数。
+- [ ] 2027-12-13 之后根据旧链接流量评估是否继续保留跳转。停用前保留旧域名的 DNS、证书和 Worker 绑定。
 
 ## 上线后
 
-- [ ] 在 Search Console 验证新站并提交 sitemap。
-- [ ] 更新 GA4 数据流网址，沿用原衡量 ID，确认访问和复制事件无重复上报。
+- [x] 在 Search Console 验证新旧站，提交从 `cyber-shot.tuntun.site` 到 `portraitbase.cc` 的地址更改。Google 已通过验证并显示正在迁移。
+- [x] 将 GA4 媒体资源及网站数据流改名为 PortraitBase，网址更新为 `https://portraitbase.cc`。保留衡量 ID `G-6ZRZ2F7JEC`，关联新站 Search Console 网域资源。
+- [x] 将 Google Cloud 项目显示名称改为 PortraitBase，保留项目 ID 和 OAuth 客户端。
+- [x] 用 Google 账号登录 Bing Webmaster Tools，手动添加 `https://portraitbase.cc/`。通过 Cloudflare 中指向 `verify.bing.com` 的仅 DNS CNAME 记录验证所有权，保留该记录。
+- [ ] 确认 GA4 访问和复制事件无重复上报。
 - [ ] 首周跟踪报错、登录、404、索引和流量，稳定后移除旧 OAuth 来源和回调。
-- [ ] 如持续出现 5xx、登录失败或收藏异常，恢复旧版 Worker、域名绑定和登录配置并复测。
+- [ ] 如需回退到旧域名，先停用上述 Cloudflare 重定向并取消 Search Console 地址迁移，再恢复旧版 Worker、域名绑定和登录配置并复测。
+
+本次未向搜索平台提交 sitemap，保留 `robots.txt` 中的站点地图链接。

@@ -1,6 +1,16 @@
-import { absoluteUrl } from './canonical'
+import { absoluteUrl, canonicalUrl } from './canonical'
 
 export const SITE_NAME = 'PortraitBase'
+
+export const WEBSITE_SCRIPT = {
+  type: 'application/ld+json',
+  children: JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: canonicalUrl(),
+  }),
+}
 
 const IMAGE_MIME_TYPES: Record<string, string> = {
   jpeg: 'image/jpeg',
