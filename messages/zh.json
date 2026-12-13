@@ -344,6 +344,7 @@
   "route_error_back_to_home": "返回首页",
   "site_footer_portrait_resource_library": "· 人物写真素材库",
   "site_footer_footer_navigation": "页脚导航",
+  "site_footer_product_hunt": "在 Product Hunt 上查看 {name}",
   "site_footer_privacy_policy": "隐私政策",
   "site_header_sign_in": "登录",
   "site_header_home": "{v0} 首页",

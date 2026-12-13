@@ -3,11 +3,14 @@ import { useLocale } from '@/lib/i18n/use-locale'
 import { SITE_NAME } from '@/lib/site'
 import * as m from '@/paraglide/messages'
 
+const PRODUCT_HUNT_BADGE =
+  'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1358406'
+
 export function SiteFooter() {
   useLocale()
   return (
     <footer className='border-t'>
-      <div className='text-muted-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm sm:px-6'>
+      <div className='text-muted-foreground mx-auto grid max-w-6xl gap-x-6 gap-y-3 px-4 py-8 text-sm sm:px-6 md:grid-cols-[1fr_auto]'>
         <span>
           {SITE_NAME} {m.site_footer_portrait_resource_library()}
         </span>
@@ -59,6 +62,27 @@ export function SiteFooter() {
             {m.site_footer_privacy_policy()}
           </Link>
         </nav>
+        <a
+          className='focus-visible:ring-ring w-52 max-w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center'
+          href='https://www.producthunt.com/products/portraitbase?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-portraitbase'
+          rel='noopener noreferrer'
+          target='_blank'
+        >
+          {['light', 'dark'].map((theme) => (
+            <img
+              alt={m.site_footer_product_hunt({ name: SITE_NAME })}
+              className={
+                theme === 'light' ? 'dark:hidden' : 'hidden dark:block'
+              }
+              height={54}
+              key={theme}
+              loading='lazy'
+              referrerPolicy='no-referrer'
+              src={`${PRODUCT_HUNT_BADGE}&theme=${theme}`}
+              width={250}
+            />
+          ))}
+        </a>
       </div>
     </footer>
   )

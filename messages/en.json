@@ -344,6 +344,7 @@
   "route_error_back_to_home": "Back to home",
   "site_footer_portrait_resource_library": " · Portrait resource library",
   "site_footer_footer_navigation": "Footer navigation",
+  "site_footer_product_hunt": "View {name} on Product Hunt",
   "site_footer_privacy_policy": "Privacy policy",
   "site_header_sign_in": "Sign in",
   "site_header_home": "{v0} home",

@@ -344,6 +344,7 @@
   "route_error_back_to_home": "ホームへ戻る",
   "site_footer_portrait_resource_library": "・ポートレート素材集",
   "site_footer_footer_navigation": "フッターナビ",
+  "site_footer_product_hunt": "Product Hunt で {name} を見る",
   "site_footer_privacy_policy": "プライバシーポリシー",
   "site_header_sign_in": "ログイン",
   "site_header_home": "{v0} ホーム",
