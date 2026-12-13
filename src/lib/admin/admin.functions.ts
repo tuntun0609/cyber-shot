@@ -4,7 +4,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { adminMiddleware } from '@/lib/admin/auth/middleware'
 import { getBucket, getDb } from '../../db/client'
 import { catalogCases, catalogItems } from '../../db/schema'
-import { getAllViews, toView } from '../catalog'
+import { getCatalogViews, toView } from '../catalog'
 import { getAdminItemCases } from '../catalog/cases.server'
 import { readItemTranslations } from '../catalog/translations.server'
 import { isBrowseCategory } from '../catalog/view'
@@ -67,7 +67,7 @@ async function deleteObjects(
 
 export const loadAdminItems = createServerFn()
   .middleware([adminMiddleware])
-  .handler(() => getDb().then(getAllViews))
+  .handler(async () => getCatalogViews(await getDb(), 'all'))
 
 export const loadAdminItem = createServerFn()
   .middleware([adminMiddleware])

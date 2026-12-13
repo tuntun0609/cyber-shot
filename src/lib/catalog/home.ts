@@ -5,7 +5,7 @@ import type { ItemView } from './view'
 import { isBrowseCategory } from './view'
 
 export function isHomeItem(item: ItemView) {
-  return !item.deprecated && isBrowseCategory(item.category)
+  return isBrowseCategory(item.category)
 }
 
 // 标题里从左到右的素材 ID。中间一张在最前面。

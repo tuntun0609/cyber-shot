@@ -357,14 +357,10 @@ function genderFilter(state: PromptState): GenderFilter {
 
 export function PromptTool({ items }: { items: ItemView[] }) {
   useLocale()
-  const catalogItems = useMemo(
-    () => items.filter((item) => !item.deprecated),
-    [items]
-  )
   const resolveItem = useCallback(
     (category: Category, id: number) =>
-      catalogItems.find((item) => item.category === category && item.id === id),
-    [catalogItems]
+      items.find((item) => item.category === category && item.id === id),
+    [items]
   )
   const [config, setConfig] = useState<PromptConfig>(() => ({
     format: 'text',
@@ -494,7 +490,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         <PromptWorkspace
           form={SECTIONS.map((section, index) => (
             <SectionCard
-              catalogItems={catalogItems}
+              catalogItems={items}
               index={index}
               key={section.key}
               lang={lang}
@@ -574,7 +570,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
         <CatalogPicker
           category={picking}
           defaultGender={genderFilter(state)}
-          items={catalogItems.filter((item) => item.category === picking)}
+          items={items.filter((item) => item.category === picking)}
           onClose={handleClosePicker}
           onSelect={handleSelect}
           selectedId={state[pickingSection.key].itemId}

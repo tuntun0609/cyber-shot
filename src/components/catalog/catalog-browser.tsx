@@ -94,7 +94,7 @@ export function CatalogBrowser({
   const categoryLive = useMemo(
     () =>
       items
-        .filter((item) => !item.deprecated && item.category === category)
+        .filter((item) => item.category === category)
         .map((item) => ({
           ...item,
           facetTags: itemFacetTags(item),

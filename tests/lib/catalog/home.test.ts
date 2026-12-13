@@ -55,10 +55,9 @@ test('首页精选与画廊按固定顺序展示，静态配置不包含提示�
   }
 })
 
-test('搜索只展示在架的发型和姿势', () => {
+test('首页搜索只展示发型和姿势类别', () => {
   const items = [
     resource(1),
-    resource(2, { deprecated: true }),
     resource(3, { category: 'body' }),
     resource(4, { category: 'pose' }),
   ]

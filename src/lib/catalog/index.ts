@@ -55,8 +55,11 @@ export function toView(item: CatalogRow): ItemView {
   }
 }
 
-export async function getAllViews(db: Db): Promise<ItemView[]> {
-  const { rows, translate } = await readCatalogWithTranslations(db)
+export async function getCatalogViews(
+  db: Db,
+  scope: 'live' | 'all' = 'live'
+): Promise<ItemView[]> {
+  const { rows, translate } = await readCatalogWithTranslations(db, scope)
   // 稳定排序保留同一类别内的 id 升序。
   return rows
     .sort(

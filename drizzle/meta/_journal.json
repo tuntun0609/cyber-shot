@@ -78,6 +78,13 @@
       "when": 1797159769165,
       "tag": "0010_translation_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797162025120,
+      "tag": "0011_live_catalog_items",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { asc, sql } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import type { Db } from '@/db'
 import type { CatalogRow } from '@/db/schema'
 import { catalogItems, translationSnapshots } from '@/db/schema'
@@ -7,8 +7,15 @@ import type { CatalogTag, Translations } from './translations'
 const ITEM_NAMES = 1
 const TAGS = 2
 
-export async function readCatalogWithTranslations(db: Db) {
-  const items = db.select().from(catalogItems).orderBy(asc(catalogItems.id))
+export async function readCatalogWithTranslations(
+  db: Db,
+  scope: 'live' | 'all'
+) {
+  const items = db
+    .select()
+    .from(catalogItems)
+    .where(scope === 'live' ? eq(catalogItems.deprecated, false) : undefined)
+    .orderBy(asc(catalogItems.id))
   const snapshots = db
     .select({
       id: translationSnapshots.id,

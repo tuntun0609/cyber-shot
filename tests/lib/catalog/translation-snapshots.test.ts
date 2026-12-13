@@ -8,7 +8,7 @@ import {
   tagTranslations,
   translationSnapshots,
 } from '@/db/schema'
-import { getAllViews } from '@/lib/catalog'
+import { getCatalogViews } from '@/lib/catalog'
 import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
 
 const item = {
@@ -23,7 +23,7 @@ const item = {
   thumb: '/thumb',
 } as const
 
-test('升级时聚合已有翻译，命中快照时只读素材和两行词典', async () => {
+test('升级时聚合已有翻译，命中快照时只读在架素材和两行词典', async () => {
   const proxy = await createTestPlatform()
   try {
     const { DB } = proxy.env
@@ -32,6 +32,9 @@ test('升级时聚合已有翻译，命中快照时只读素材和两行词典',
     await migrate(DB, migrationFiles.slice(0, index))
     const db = createDb(DB)
     await db.insert(catalogItems).values({ ...item, tags: [...item.tags] })
+    await db
+      .insert(catalogItems)
+      .values({ ...item, id: 2, tags: [], deprecated: true })
     await db.insert(itemTranslations).values([
       { itemId: 1, locale: 'en', name: 'Hair' },
       { itemId: 1, locale: 'ja', name: '髪型' },
@@ -51,7 +54,9 @@ test('升级时聚合已有翻译，命中快照时只读素材和两行词典',
         return results
       },
     } as D1Database)
-    const [view] = await getAllViews(measured)
+    const views = await getCatalogViews(measured)
+    expect(views.map(({ id }) => id)).toEqual([1])
+    const [view] = views
     expect(view.names).toEqual({ en: 'Hair', ja: '髪型' })
     expect(view.tagEntries).toEqual([
       { id: 1, zh: '短发', en: 'Short "hair"' },
@@ -72,28 +77,28 @@ test('译名增删改和素材级联删除仅清除名称快照，并发读取�
     const remaining = () =>
       db.select({ id: translationSnapshots.id }).from(translationSnapshots)
     await db.insert(catalogItems).values({ ...item, tags: [] })
-    expect((await getAllViews(db))[0].names).toEqual({})
+    expect((await getCatalogViews(db))[0].names).toEqual({})
     await db
       .insert(itemTranslations)
       .values({ itemId: 1, locale: 'en', name: 'Hair' })
     expect(await remaining()).toEqual([{ id: 2 }])
-    const lists = await Promise.all([getAllViews(db), getAllViews(db)])
+    const lists = await Promise.all([getCatalogViews(db), getCatalogViews(db)])
     for (const [view] of lists) {
       expect(view.names).toEqual({ en: 'Hair' })
     }
     await db.update(itemTranslations).set({ name: 'Updated' })
     expect(await remaining()).toEqual([{ id: 2 }])
-    expect((await getAllViews(db))[0].names).toEqual({ en: 'Updated' })
+    expect((await getCatalogViews(db))[0].names).toEqual({ en: 'Updated' })
     await db.delete(itemTranslations)
     expect(await remaining()).toEqual([{ id: 2 }])
-    expect((await getAllViews(db))[0].names).toEqual({})
+    expect((await getCatalogViews(db))[0].names).toEqual({})
     await db
       .insert(itemTranslations)
       .values({ itemId: 1, locale: 'ja', name: '髪型' })
-    await getAllViews(db)
+    await getCatalogViews(db)
     await db.delete(catalogItems)
     expect(await remaining()).toEqual([{ id: 2 }])
-    expect(await getAllViews(db)).toEqual([])
+    expect(await getCatalogViews(db)).toEqual([])
   } finally {
     await proxy.dispose()
   }
@@ -109,7 +114,7 @@ test('标签和译文增删改仅清除标签快照，未翻译时保留中文',
         .select({ id: translationSnapshots.id })
         .from(translationSnapshots)
       expect(remaining).toEqual([{ id: 1 }])
-      return (await getAllViews(db))[0].tagEntries
+      return (await getCatalogViews(db))[0].tagEntries
     }
     await db.insert(catalogItems).values({ ...item, tags: ['短发'] })
     const tag = { id: 1, zh: '短发' }

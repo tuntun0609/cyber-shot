@@ -7,7 +7,7 @@ import {
   itemTranslations,
   tagTranslations,
 } from '@/db/schema'
-import { getAllViews } from '@/lib/catalog'
+import { getCatalogViews } from '@/lib/catalog'
 import {
   readItemTranslations,
   readTags,
@@ -52,7 +52,7 @@ test('列表按素材标签顺序复用词典，编辑前后均与单条详情�
     })
 
     const checkDetails = async () => {
-      const views = await getAllViews(db)
+      const views = await getCatalogViews(db, 'all')
       const details = await Promise.all(
         views.map(({ id }) => readItemTranslations(db, id))
       )

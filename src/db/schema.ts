@@ -42,6 +42,9 @@ export const catalogItems = sqliteTable(
   },
   (table) => [
     index('catalog_items_category_idx').on(table.category, table.deprecated),
+    index('catalog_items_live_id_idx')
+      .on(table.id)
+      .where(sql`${table.deprecated} = 0`),
     check(
       'catalog_items_category_check',
       sql`${table.category} IN ('hair','body','pose')`

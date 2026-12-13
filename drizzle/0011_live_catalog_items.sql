@@ -1,0 +1,1 @@
+CREATE INDEX `catalog_items_live_id_idx` ON `catalog_items` (`id`) WHERE "catalog_items"."deprecated" = 0;

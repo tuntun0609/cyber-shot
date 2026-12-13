@@ -80,10 +80,12 @@ test('下架后只返回无内容的占位，允许本人移除；上架恢复�
   await setItemLike(db, 'reader', 2, true)
   expect((await getMyLikes(db, 'reader')).map(({ id }) => id)).toEqual([3, 2])
   await setDeprecated(true)
+  expect((await getBrowseViews(db)).map(({ id }) => id)).toEqual([1, 4, 3])
   expect((await getMyLikes(db, 'reader'))[1]).toEqual({ id: 2, item: null })
   await expect(setItemLike(db, 'new', 2, true)).rejects.toThrow('下架')
   await setItemLike(db, 'other', 2, false)
   await setDeprecated(false)
+  expect((await getBrowseViews(db)).map(({ id }) => id)).toEqual([1, 4, 2, 3])
   expect(await getMyLikes(db, 'other')).toEqual([])
   expect((await getMyLikes(db, 'reader'))[1].item).toMatchObject({
     category: 'body',

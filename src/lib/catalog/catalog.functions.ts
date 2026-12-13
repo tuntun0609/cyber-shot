@@ -3,13 +3,13 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getBrowseViews, getLikeCount } from '@/lib/catalog/likes/likes.server'
 import { getDb } from '../../db/client'
-import { getAllViews, getItem, toView } from '.'
+import { getCatalogViews, getItem, toView } from '.'
 import { getItemCases } from './cases.server'
 import { readItemTranslations } from './translations.server'
 import { isBrowseCategory, isCategory } from './view'
 
 export const loadCatalog = createServerFn().handler(() =>
-  getDb().then(getAllViews)
+  getDb().then(getCatalogViews)
 )
 
 export const loadBrowseCatalog = createServerFn().handler(() =>
