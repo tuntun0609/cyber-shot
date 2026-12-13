@@ -85,10 +85,10 @@ export const loadAdminItem = createServerFn()
     const cases = isBrowseCategory(row.category)
       ? await getAdminItemCases(db, id)
       : []
-    const dictionary = await readItemTranslations(db, id)
+    const translations = await readItemTranslations(db, id)
     return {
       ...toView(row),
-      ...dictionary(id),
+      ...translations,
       cases,
       imageBaseUrl: getEnv().IMAGE_BASE_URL,
     }

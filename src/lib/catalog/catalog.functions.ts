@@ -38,10 +38,10 @@ export const loadCatalogItem = createServerFn()
       throw notFound()
     }
     const db = await getDb()
-    const [cases, likeCount, dictionary] = await Promise.all([
+    const [cases, likeCount, translations] = await Promise.all([
       isBrowseCategory(item.category) ? getItemCases(db, item.id) : [],
       getLikeCount(db, item.id),
       readItemTranslations(db, item.id),
     ])
-    return { ...toView(item), ...dictionary(item.id), cases, likeCount }
+    return { ...toView(item), ...translations, cases, likeCount }
   })

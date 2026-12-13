@@ -2,9 +2,15 @@ import { and, asc, eq } from 'drizzle-orm'
 import type { Db } from '@/db'
 import { getDb } from '../../db/client'
 import type { CatalogRow } from '../../db/schema'
-import { catalogItems } from '../../db/schema'
+import {
+  catalogItems,
+  catalogTags,
+  itemTranslations,
+  tagTranslations,
+} from '../../db/schema'
 import { getEnv } from '../env'
-import { readItemTranslations } from './translations.server'
+import type { Translations } from './translations'
+import { translateTags } from './translations.server'
 import type { Category, ItemView } from './view'
 import { CATEGORIES } from './view'
 
@@ -56,14 +62,28 @@ export function toView(item: CatalogRow): ItemView {
 }
 
 export async function getAllViews(db: Db): Promise<ItemView[]> {
-  const [dictionary, rows] = await Promise.all([
-    readItemTranslations(db),
+  // 0007 的触发器从 tags 生成关联。列表已读到有序标签，按中文名复用词典即可。
+  const [rows, names, tags, labels] = await db.batch([
     db.select().from(catalogItems).orderBy(asc(catalogItems.id)),
+    db.select().from(itemTranslations),
+    db.select().from(catalogTags),
+    db.select().from(tagTranslations),
   ])
+  const byName = new Map(
+    translateTags(tags, labels).map((tag) => [tag.zh, tag])
+  )
+  const byItem = new Map<number, Translations>()
+  for (const { itemId, locale, name } of names) {
+    byItem.set(itemId, { ...byItem.get(itemId), [locale]: name })
+  }
   // 稳定排序保留同一类别内的 id 升序。
   return rows
     .sort(
       (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)
     )
-    .map((row) => ({ ...toView(row), ...dictionary(row.id) }))
+    .map((row) => ({
+      ...toView(row),
+      names: byItem.get(row.id) ?? {},
+      tagEntries: [...new Set(row.tags)].flatMap((zh) => byName.get(zh) ?? []),
+    }))
 }
