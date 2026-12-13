@@ -97,6 +97,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   expect(window[`ga-disable-${id}`]).toBe(true)
   await navigate('/privacy')
   click('关闭统计')
+  expect(localStorage.getItem('portraitbase:analytics-consent')).toBe('deny')
   await navigate('/hair')
   act(() => root.render(null))
   renderAnalytics()
@@ -104,6 +105,7 @@ test('public pages are measured by default, without a prompt or search terms, un
   getActionTracker()('copy_reference_image')
   await navigate('/privacy')
   click('开启统计')
+  expect(localStorage.getItem('portraitbase:analytics-consent')).toBe('allow')
   expect(window[`ga-disable-${id}`]).toBe(false)
   expect(document.scripts).toHaveLength(1)
   expect(
@@ -127,6 +129,37 @@ test('public pages are measured by default, without a prompt or search terms, un
       page_title: '',
     },
   ])
+})
+
+test('旧版选择关闭统计的用户在升级后不会上报访问', async () => {
+  act(() => root.render(null))
+  localStorage.clear()
+  localStorage.setItem('cyber-shot:analytics-consent', 'deny')
+  const gtag = mock((...args: unknown[]) => args)
+  window.gtag = gtag
+  const base = createRootRoute()
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ['/privacy'] }),
+    isServer: false,
+    routeTree: base.addChildren([
+      createRoute({ getParentRoute: () => base, path: '/privacy' }),
+    ]),
+  })
+  await router.load()
+  act(() =>
+    root.render(
+      <RouterContextProvider router={router}>
+        <GoogleAnalytics measurementId='G-TEST'>
+          <AnalyticsPreferences />
+        </GoogleAnalytics>
+      </RouterContextProvider>
+    )
+  )
+  expect(window['ga-disable-G-TEST']).toBe(true)
+  expect(gtag).not.toHaveBeenCalled()
+  expect(localStorage.getItem('portraitbase:analytics-consent')).toBe('deny')
+  expect(localStorage.getItem('cyber-shot:analytics-consent')).toBe('deny')
+  localStorage.clear()
 })
 
 test('only a successful prompt copy on the same measured visit sends an event', async () => {

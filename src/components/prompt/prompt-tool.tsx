@@ -38,7 +38,7 @@ import type {
 } from '@/lib/prompt/fields'
 import { readFieldNumber, SECTIONS } from '@/lib/prompt/fields'
 import { fieldLabel } from '@/lib/prompt/ui-label'
-import { PROMPT_DRAFT_KEY } from '@/lib/prompt/versions'
+import { PROMPT_DRAFT_KEY, readPromptDraft } from '@/lib/prompt/versions'
 import * as m from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 import { CatalogPicker } from './catalog-picker'
@@ -387,7 +387,7 @@ export function PromptTool({ items }: { items: ItemView[] }) {
   // 服务端渲染默认状态，挂载后再读取本地保存的表单，避免水合不一致
   useEffect(() => {
     try {
-      const draft = localStorage.getItem(PROMPT_DRAFT_KEY)
+      const draft = readPromptDraft(localStorage)
       if (draft) {
         restoreConfig(JSON.parse(draft))
       }

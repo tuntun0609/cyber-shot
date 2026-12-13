@@ -1,8 +1,14 @@
+import { LEGACY_PROMPT_KEY, readMigratedItem } from '@/lib/legacy-storage'
 import type { PromptConfig } from './build'
 
-export const PROMPT_DRAFT_KEY = 'cyber-shot:prompt-builder'
+export const PROMPT_DRAFT_KEY = 'portraitbase:prompt-builder'
 // 每个版本单独存储，多个标签页存档时不会互相覆盖。
 const VERSION_PREFIX = `${PROMPT_DRAFT_KEY}:version:`
+const LEGACY_VERSION_PREFIX = `${LEGACY_PROMPT_KEY}:version:`
+
+export function readPromptDraft(storage: Storage) {
+  return readMigratedItem(storage, PROMPT_DRAFT_KEY, LEGACY_PROMPT_KEY)
+}
 
 export interface PromptVersion {
   config: unknown
@@ -50,15 +56,24 @@ function parseVersion(id: string, value: string): PromptVersion | undefined {
 }
 
 export function listPromptVersions(storage: Storage): PromptVersion[] {
-  const versions: PromptVersion[] = []
+  // 先收集 ID，再迁移，避免增删键改变遍历顺序或重复列出同一存档。
+  const ids = new Set<string>()
   for (let i = 0; i < storage.length; i += 1) {
     const key = storage.key(i)
-    if (!key?.startsWith(VERSION_PREFIX)) {
-      continue
+    if (key?.startsWith(VERSION_PREFIX)) {
+      ids.add(key.slice(VERSION_PREFIX.length))
+    } else if (key?.startsWith(LEGACY_VERSION_PREFIX)) {
+      ids.add(key.slice(LEGACY_VERSION_PREFIX.length))
     }
-    const value = storage.getItem(key)
-    const version =
-      value && parseVersion(key.slice(VERSION_PREFIX.length), value)
+  }
+  const versions: PromptVersion[] = []
+  for (const id of ids) {
+    const value = readMigratedItem(
+      storage,
+      `${VERSION_PREFIX}${id}`,
+      `${LEGACY_VERSION_PREFIX}${id}`
+    )
+    const version = value && parseVersion(id, value)
     if (version) {
       versions.push(version)
     }
@@ -69,5 +84,6 @@ export function listPromptVersions(storage: Storage): PromptVersion[] {
 }
 
 export function deletePromptVersion(storage: Storage, id: string) {
+  storage.removeItem(`${LEGACY_VERSION_PREFIX}${id}`)
   storage.removeItem(`${VERSION_PREFIX}${id}`)
 }

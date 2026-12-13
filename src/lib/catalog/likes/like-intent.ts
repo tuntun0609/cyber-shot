@@ -2,9 +2,10 @@ import type { CatalogSearch } from '@/lib/catalog/browse/search'
 import { validateCatalogSearch } from '@/lib/catalog/browse/search'
 import type { ItemView } from '@/lib/catalog/view'
 import { localizedPath } from '@/lib/i18n/routing'
+import { LEGACY_LIKE_KEY, readMigratedItem } from '@/lib/legacy-storage'
 import { getLocale } from '@/paraglide/runtime'
 
-const STORAGE_KEY = 'cyber-shot:like-intent'
+const STORAGE_KEY = 'portraitbase:like-intent'
 
 export function beginLikeIntent(
   item: Pick<ItemView, 'category' | 'id'>,
@@ -24,7 +25,9 @@ export function readLikeIntent(hash: string, id: number) {
     return null
   }
   try {
-    const entry = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
+    const entry = JSON.parse(
+      readMigratedItem(sessionStorage, STORAGE_KEY, LEGACY_LIKE_KEY) ?? 'null'
+    )
     if (entry?.hash === hash && entry.id === id) {
       return {
         previewSearch: entry.previewSearch
@@ -39,5 +42,6 @@ export function readLikeIntent(hash: string, id: number) {
 }
 
 export function clearLikeIntent() {
+  sessionStorage.removeItem(LEGACY_LIKE_KEY)
   sessionStorage.removeItem(STORAGE_KEY)
 }

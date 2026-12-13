@@ -34,6 +34,7 @@
 - [x] 在中、英、日首页添加 `WebSite` 结构化数据，站名为 PortraitBase，网址为 `https://portraitbase.cc/`。已部署并检查三个首页的 HTML。
 - [x] 验证主域名和 `www` 的 HTTPS，确认 `www` 跳转后路径和查询参数不变。
 - [x] 在 Cloudflare 的 `tuntun.site` 区域启用单一重定向规则 `Cyber Shot to PortraitBase (301)`，仅匹配 `cyber-shot.tuntun.site`。HTTP 和 HTTPS 均跳转到 `https://portraitbase.cc`，保留原路径和查询参数。
+- [x] 在同一区域启用 `PortraitBase legacy image links (301)`。仅将 `oss.tuntun.site/cyber-shot/*` 的 GET 和 HEAD 请求跳转到 `https://img.portraitbase.cc/portraitbase/*`，保留子路径和查询参数。抽查 3 张旧图片直链，均经一次跳转返回 200。
 - [ ] 2027-12-13 之后根据旧链接流量评估是否继续保留跳转。停用前保留旧域名的 DNS、证书和 Worker 绑定。
 
 ## 上线后

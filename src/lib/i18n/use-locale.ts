@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { getLocale } from '@/paraglide/runtime'
 
-export const LOCALE_EVENT = 'cyber-shot:locale'
+export const LOCALE_EVENT = 'portraitbase:locale'
 function subscribe(notify: () => void) {
   window.addEventListener(LOCALE_EVENT, notify)
   window.addEventListener('popstate', notify)

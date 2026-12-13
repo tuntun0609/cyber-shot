@@ -1,8 +1,10 @@
+import { LEGACY_LOCALE_COOKIE } from '@/lib/legacy-storage'
+
 export const LOCALES = ['zh', 'ja', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
 export const LANGUAGE_TAG = { zh: 'zh-CN', ja: 'ja', en: 'en' } as const
 export const LANGUAGE_NAME = { zh: '简体中文', ja: '日本語', en: 'English' }
-export const LOCALE_COOKIE = 'cyber_locale'
+export const LOCALE_COOKIE = 'portraitbase_locale'
 const PUBLIC_PATH =
   /^\/(?:hair|body|pose|catalog-modal|blog|likes|privacy|sign-in|tools)(?:\/|$)/u
 const SIGN_IN_PATH = /^\/sign-in(?:\/|$)/u
@@ -49,16 +51,17 @@ export function publicReturnTo(value: string | undefined, locale: Locale) {
 }
 
 export function entryLocale(headers: Headers): Locale {
-  const cookie = headers
+  const cookies = headers
     .get('cookie')
     ?.split(';')
     .map((part) => part.trim())
-    .find((part) => part.startsWith(`${LOCALE_COOKIE}=`))
-  const saved = LOCALES.find(
-    (locale) => cookie === `${LOCALE_COOKIE}=${locale}`
-  )
-  if (saved) {
-    return saved
+  for (const name of [LOCALE_COOKIE, LEGACY_LOCALE_COOKIE]) {
+    const saved = LOCALES.find((locale) =>
+      cookies?.includes(`${name}=${locale}`)
+    )
+    if (saved) {
+      return saved
+    }
   }
   const accepted = (headers.get('accept-language') ?? '')
     .split(',')

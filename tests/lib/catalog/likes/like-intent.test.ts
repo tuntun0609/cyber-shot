@@ -15,9 +15,23 @@ test('只续接当前标签页、当前素材最新一次登录点击，保留�
   const cancelled = start()
   expect(readLikeIntent('', item.id)).toBeNull()
   const latest = start()
+  expect(sessionStorage.getItem('portraitbase:like-intent')).toContain(latest)
   expect(readLikeIntent(cancelled, item.id)).toBeNull()
   expect(readLikeIntent(latest, item.id + 1)).toBeNull()
   expect(readLikeIntent(latest, item.id)?.previewSearch?.q).toBe('短发')
   clearLikeIntent()
   expect(readLikeIntent(latest, item.id)).toBeNull()
+})
+
+test('升级前发起的收藏可以续接一次，清除后不会再次触发', () => {
+  const hash = 'like-before-upgrade'
+  sessionStorage.setItem(
+    'cyber-shot:like-intent',
+    JSON.stringify({ hash, id: 7 })
+  )
+  expect(readLikeIntent(hash, 7)).toEqual({ previewSearch: null })
+  expect(sessionStorage.getItem('portraitbase:like-intent')).toContain(hash)
+  expect(sessionStorage.getItem('cyber-shot:like-intent')).toBeNull()
+  clearLikeIntent()
+  expect(readLikeIntent(hash, 7)).toBeNull()
 })

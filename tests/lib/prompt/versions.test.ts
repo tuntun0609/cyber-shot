@@ -14,6 +14,7 @@ import {
   deletePromptVersion,
   listPromptVersions,
   PROMPT_DRAFT_KEY,
+  readPromptDraft,
   savePromptVersion,
 } from '@/lib/prompt/versions'
 
@@ -26,6 +27,59 @@ beforeAll(() => GlobalRegistrator.register())
 beforeEach(() => localStorage.clear())
 afterEach(() => setSystemTime())
 afterAll(() => GlobalRegistrator.unregister())
+
+test('迁移旧草稿和多个存档，优先保留新值，删除后不再出现', () => {
+  const oldKey = 'cyber-shot:prompt-builder'
+  const draft = JSON.stringify({ state: createDefaultState() })
+  const archive = (name: string) =>
+    JSON.stringify({
+      config: JSON.parse(draft),
+      createdAt: '2026-12-01T10:00:00Z',
+      name,
+    })
+  localStorage.setItem(oldKey, draft)
+  for (const id of ['a', 'b', 'c']) {
+    localStorage.setItem(`${oldKey}:version:${id}`, archive(id))
+  }
+  localStorage.setItem('portraitbase:prompt-builder:version:b', archive('新版'))
+  expect(readPromptDraft(localStorage)).toBe(draft)
+  expect(localStorage.getItem('portraitbase:prompt-builder')).toBe(draft)
+  expect(localStorage.getItem(oldKey)).toBeNull()
+  localStorage.setItem(oldKey, '已过期的草稿')
+  expect(readPromptDraft(localStorage)).toBe(draft)
+  const versions = listPromptVersions(localStorage)
+  expect(versions.map(({ name }) => name).sort()).toEqual(['a', 'c', '新版'])
+  expect(localStorage.getItem(`${oldKey}:version:a`)).toBeNull()
+  expect(localStorage.getItem(`${PROMPT_DRAFT_KEY}:version:c`)).toBe(
+    archive('c')
+  )
+  deletePromptVersion(localStorage, 'b')
+  expect(
+    listPromptVersions(localStorage)
+      .map(({ id }) => id)
+      .sort()
+  ).toEqual(['a', 'c'])
+})
+
+test('写入失败时旧草稿仍可读取，之后可以重试迁移', () => {
+  const oldKey = 'cyber-shot:prompt-builder'
+  localStorage.setItem(oldKey, 'draft')
+  const fullStorage: Storage = {
+    clear: () => localStorage.clear(),
+    getItem: (key) => localStorage.getItem(key),
+    key: (index) => localStorage.key(index),
+    length: localStorage.length,
+    removeItem: (key) => localStorage.removeItem(key),
+    setItem() {
+      throw new Error('Quota exceeded')
+    },
+  }
+  expect(readPromptDraft(fullStorage)).toBe('draft')
+  expect(localStorage.getItem(oldKey)).toBe('draft')
+  expect(localStorage.getItem(PROMPT_DRAFT_KEY)).toBeNull()
+  expect(readPromptDraft(localStorage)).toBe('draft')
+  expect(localStorage.getItem(oldKey)).toBeNull()
+})
 
 test('archives independent configurations without overwriting the existing draft', () => {
   const config: PromptConfig = {

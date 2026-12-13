@@ -10,9 +10,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { measurePage } from '@/lib/analytics'
 import { unprefix } from '@/lib/i18n/routing'
+import { LEGACY_ANALYTICS_KEY, readMigratedItem } from '@/lib/legacy-storage'
 import * as m from '@/paraglide/messages'
 
-const STORAGE_KEY = 'cyber-shot:analytics-consent'
+const STORAGE_KEY = 'portraitbase:analytics-consent'
 const PRIVATE_PATH = /^\/(?:admin|likes|sign-in)(?:\/|$)/iu
 type Choice = 'allow' | 'deny'
 
@@ -23,7 +24,12 @@ const PreferencesContext = createContext<{
 
 function readChoice(): Choice {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'deny' ? 'deny' : 'allow'
+    const saved = readMigratedItem(
+      localStorage,
+      STORAGE_KEY,
+      LEGACY_ANALYTICS_KEY
+    )
+    return saved === 'deny' ? 'deny' : 'allow'
   } catch {
     return 'allow'
   }
