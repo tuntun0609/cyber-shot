@@ -41,5 +41,5 @@ export function sniffImageExtension(
 
 // 每次上传都生成新的 uuid key：同一个 key 会被 CDN 和图片变换缓存，覆盖写前台看不到变化
 export function createImageKey(extension: ImageExtension): string {
-  return `cyber-shot/${crypto.randomUUID()}.${extension}`
+  return `portraitbase/${crypto.randomUUID()}.${extension}`
 }

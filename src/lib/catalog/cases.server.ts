@@ -20,7 +20,7 @@ async function caseImageSrc(image: string) {
   // 开发时新上传的图片只在模拟 R2；导入的案例仍可能只在远程图床。
   if (
     process.env.NODE_ENV === 'development' &&
-    image.startsWith('cyber-shot/') &&
+    image.startsWith('portraitbase/') &&
     !imageSrc.startsWith('/') &&
     (await (await getBucket()).head(image))
   ) {

@@ -24,7 +24,7 @@ import { Route as AdminCategoryRouteRouteImport } from './routes/admin/$category
 import { Route as AdminTagsRouteImport } from './routes/admin/tags'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
-import { Route as CyberShotSplatRouteImport } from './routes/cyber-shot.$'
+import { Route as PortraitbaseSplatRouteImport } from './routes/portraitbase.$'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as ToolsColorRouteImport } from './routes/tools/color'
 import { Route as ToolsLensRouteImport } from './routes/tools/lens'
@@ -109,9 +109,9 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRouteRoute,
 } as any)
-const CyberShotSplatRoute = CyberShotSplatRouteImport.update({
-  id: '/cyber-shot/$',
-  path: '/cyber-shot/$',
+const PortraitbaseSplatRoute = PortraitbaseSplatRouteImport.update({
+  id: '/portraitbase/$',
+  path: '/portraitbase/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInSplatRoute = SignInSplatRouteImport.update({
@@ -174,7 +174,7 @@ export interface FileRoutesByFullPath {
   '/pose': typeof CatalogPoseRoute
   '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/cyber-shot/$': typeof CyberShotSplatRoute
+  '/portraitbase/$': typeof PortraitbaseSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
@@ -197,7 +197,7 @@ export interface FileRoutesByTo {
   '/pose': typeof CatalogPoseRoute
   '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/cyber-shot/$': typeof CyberShotSplatRoute
+  '/portraitbase/$': typeof PortraitbaseSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
@@ -225,7 +225,7 @@ export interface FileRoutesById {
   '/_catalog/pose': typeof CatalogPoseRoute
   '/admin/tags': typeof AdminTagsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/cyber-shot/$': typeof CyberShotSplatRoute
+  '/portraitbase/$': typeof PortraitbaseSplatRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/tools/color': typeof ToolsColorRoute
   '/tools/lens': typeof ToolsLensRoute
@@ -253,7 +253,7 @@ export interface FileRouteTypes {
     | '/pose'
     | '/admin/tags'
     | '/blog/$slug'
-    | '/cyber-shot/$'
+    | '/portraitbase/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
@@ -276,7 +276,7 @@ export interface FileRouteTypes {
     | '/pose'
     | '/admin/tags'
     | '/blog/$slug'
-    | '/cyber-shot/$'
+    | '/portraitbase/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
@@ -303,7 +303,7 @@ export interface FileRouteTypes {
     | '/_catalog/pose'
     | '/admin/tags'
     | '/blog/$slug'
-    | '/cyber-shot/$'
+    | '/portraitbase/$'
     | '/sign-in/$'
     | '/tools/color'
     | '/tools/lens'
@@ -326,7 +326,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CategoryIdRoute: typeof CategoryIdRoute
-  CyberShotSplatRoute: typeof CyberShotSplatRoute
+  PortraitbaseSplatRoute: typeof PortraitbaseSplatRoute
   SignInSplatRoute: typeof SignInSplatRoute
   ToolsColorRoute: typeof ToolsColorRoute
   ToolsLensRoute: typeof ToolsLensRoute
@@ -441,11 +441,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRouteRoute
     }
-    '/cyber-shot/$': {
-      id: '/cyber-shot/$'
-      path: '/cyber-shot/$'
-      fullPath: '/cyber-shot/$'
-      preLoaderRoute: typeof CyberShotSplatRouteImport
+    '/portraitbase/$': {
+      id: '/portraitbase/$'
+      path: '/portraitbase/$'
+      fullPath: '/portraitbase/$'
+      preLoaderRoute: typeof PortraitbaseSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in/$': {
@@ -584,7 +584,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CategoryIdRoute: CategoryIdRoute,
-  CyberShotSplatRoute: CyberShotSplatRoute,
+  PortraitbaseSplatRoute: PortraitbaseSplatRoute,
   SignInSplatRoute: SignInSplatRoute,
   ToolsColorRoute: ToolsColorRoute,
   ToolsLensRoute: ToolsLensRoute,

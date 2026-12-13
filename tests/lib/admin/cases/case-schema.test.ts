@@ -5,7 +5,7 @@ import {
   saveCaseSchema,
 } from '@/lib/admin/cases/case-schema'
 
-const host = 'https://oss.tuntun.site'
+const host = 'https://img.portraitbase.cc'
 
 describe('案例图片来源', () => {
   test('预览使用配置的图床目录和发布用的原图，不带变换参数', () => {
@@ -17,7 +17,7 @@ describe('案例图片来源', () => {
     expect(() => parseCaseImageUrl(src)).toThrow()
     expect(() =>
       parseCaseImageUrl(
-        'cyber-shot/123e4567-e89b-12d3-a456-426614174000.webp',
+        'portraitbase/123e4567-e89b-12d3-a456-426614174000.webp',
         base
       )
     ).toThrow()
@@ -27,15 +27,15 @@ describe('案例图片来源', () => {
     expect(
       resolveCaseImage(`${host}/photos/%E5%86%99%E7%9C%9F%201.jpg?v=1`, host)
     ).toBe('photos/写真 1.jpg')
-    const key = 'cyber-shot/123e4567-e89b-12d3-a456-426614174000.webp'
+    const key = 'portraitbase/123e4567-e89b-12d3-a456-426614174000.webp'
     expect(resolveCaseImage(key)).toBe(key)
   })
 
   test('不接受外站、非原图、其他目录和伪装成上传结果的字符串', () => {
     for (const input of [
-      'https://oss.tuntun.site.example.org/photo.jpg',
-      'https://oss.tuntun.site@other.example/photo.jpg',
-      'http://oss.tuntun.site/photo.jpg',
+      'https://img.portraitbase.cc.example.org/photo.jpg',
+      'https://img.portraitbase.cc@other.example/photo.jpg',
+      'http://img.portraitbase.cc/photo.jpg',
       `${host}/cdn-cgi/image/width=50/photo.jpg`,
       `${host}/photo.svg`,
       `${host}/photos%2fother.jpg`,

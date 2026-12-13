@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cyber-shot",
+      "name": "portraitbase",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@clerk/localizations": "^4.28.0",

@@ -90,7 +90,7 @@ export const LENS_DIMENSIONS = [
     options: [
       {
         id: '16mm',
-        image: 'cyber-shot/lens/focal-16mm-423df763.webp',
+        image: 'portraitbase/lens/focal-16mm-423df763.webp',
         label: '16mm',
         promptEn:
           '16mm ultra-wide lens, shot from very close, strong perspective distortion',
@@ -114,7 +114,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '24mm',
-        image: 'cyber-shot/lens/focal-24mm-b1aa98df.webp',
+        image: 'portraitbase/lens/focal-24mm-b1aa98df.webp',
         label: '24mm',
         promptEn: '24mm wide-angle lens, environmental portrait, shot up close',
         promptZh: '24mm 广角镜头，近距离拍摄环境人像',
@@ -132,7 +132,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '35mm',
-        image: 'cyber-shot/lens/focal-35mm-14535452.webp',
+        image: 'portraitbase/lens/focal-35mm-14535452.webp',
         label: '35mm',
         promptEn: '35mm lens, documentary style portrait',
         promptZh: '35mm 镜头，纪实风格人像',
@@ -149,7 +149,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '50mm',
-        image: 'cyber-shot/lens/focal-50mm-21a38aa8.webp',
+        image: 'portraitbase/lens/focal-50mm-21a38aa8.webp',
         label: '50mm',
         promptEn: '50mm lens, natural perspective',
         promptZh: '50mm 标准镜头，自然透视',
@@ -166,7 +166,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '85mm',
-        image: 'cyber-shot/lens/focal-85mm-7aff4f61.webp',
+        image: 'portraitbase/lens/focal-85mm-7aff4f61.webp',
         label: '85mm',
         promptEn: '85mm portrait lens, flattering perspective',
         promptZh: '85mm 人像镜头，五官比例自然',
@@ -184,7 +184,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '135mm',
-        image: 'cyber-shot/lens/focal-135mm-6f29d1c8.webp',
+        image: 'portraitbase/lens/focal-135mm-6f29d1c8.webp',
         label: '135mm',
         promptEn: '135mm telephoto lens, compressed background',
         promptZh: '135mm 长焦镜头，背景呈现空间压缩感',
@@ -202,7 +202,7 @@ export const LENS_DIMENSIONS = [
       },
       {
         id: '200mm',
-        image: 'cyber-shot/lens/focal-200mm-ae2c4e03.webp',
+        image: 'portraitbase/lens/focal-200mm-ae2c4e03.webp',
         label: '200mm',
         promptEn:
           '200mm telephoto lens, shot from far away, heavily compressed background',

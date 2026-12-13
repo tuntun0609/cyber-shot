@@ -10,22 +10,22 @@ function makeItem(overrides: Partial<ItemView> = {}): ItemView {
     deprecated: false,
     gender: 'female',
     id: 42,
-    imageSrc: 'https://oss.tuntun.site/cyber-shot/sample-hair.webp',
+    imageSrc: 'https://img.portraitbase.cc/portraitbase/sample-hair.webp',
     name: '高马尾',
     promptEn: 'high ponytail',
     promptZh: '高马尾',
     tags: ['长发', '清爽'],
-    thumbSrc: 'https://oss.tuntun.site/cyber-shot/sample-hair-thumb.jpg',
+    thumbSrc: 'https://img.portraitbase.cc/portraitbase/sample-hair-thumb.jpg',
     ...overrides,
   }
 }
 
 test('absoluteUrl keeps remote URLs intact and resolves relative paths against the site origin', () => {
-  expect(absoluteUrl('https://oss.tuntun.site/cyber-shot/a.webp')).toBe(
-    'https://oss.tuntun.site/cyber-shot/a.webp'
+  expect(absoluteUrl('https://img.portraitbase.cc/portraitbase/a.webp')).toBe(
+    'https://img.portraitbase.cc/portraitbase/a.webp'
   )
-  expect(absoluteUrl('/cyber-shot/a.png')).toBe(
-    'https://portraitbase.cc/cyber-shot/a.png'
+  expect(absoluteUrl('/portraitbase/a.png')).toBe(
+    'https://portraitbase.cc/portraitbase/a.png'
   )
   expect(absoluteUrl('studio-notes.png')).toBe(
     'https://portraitbase.cc/studio-notes.png'
@@ -102,7 +102,7 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
     rel: 'canonical',
   })
   expect(head.meta).toContainEqual({
-    content: 'https://oss.tuntun.site/cyber-shot/sample-hair.webp',
+    content: 'https://img.portraitbase.cc/portraitbase/sample-hair.webp',
     property: 'og:image',
   })
   expect(head.meta).toContainEqual({
@@ -114,7 +114,7 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
     name: 'twitter:card',
   })
   expect(head.meta).toContainEqual({
-    content: 'https://oss.tuntun.site/cyber-shot/sample-hair.webp',
+    content: 'https://img.portraitbase.cc/portraitbase/sample-hair.webp',
     name: 'twitter:image',
   })
 

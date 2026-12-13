@@ -13,7 +13,10 @@
 - [x] 更新测试，运行 `bun run check`、`bun run typecheck`、`bun test` 和 `bun run build`。
 - [x] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。
 - [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。保留旧域名绑定以支持永久重定向。
-- [x] 在 Cloudflare 将原 Worker 从 `cyber-shot` 更名为 `portraitbase`，同步更新 `wrangler.jsonc` 的 `name`。D1 数据库仍为 `cyber-shot`，R2 存储桶仍为 `oss`。
+- [x] 在 Cloudflare 将原 Worker 从 `cyber-shot` 更名为 `portraitbase`，同步更新 `wrangler.jsonc` 的 `name`。
+- [x] 将包名改为 `portraitbase`。将原生产和本地 D1 分别迁移到 `portraitbase`，应用 `0009_portraitbase_image_keys`，逐表核对数据和外键。
+- [x] 保留 R2 存储桶 `oss`，将 `cyber-shot/` 下 328 个对象复制到 `portraitbase/` 并核对大小和 ETag。将图床改为 `https://img.portraitbase.cc`，开启图片转换。
+- [x] 核对独立 SQL 备份及新旧库数据后，删除生产和本地的旧 D1、R2 中 328 个旧对象和本地模拟桶中 3 个旧对象。复查新库数据、图片接口和旧站 301 跳转。
 - [x] 在 Cloudflare 配置 `www.portraitbase.cc` 到 `https://portraitbase.cc` 的 301，保留路径和查询参数。
 - [x] 记下原 Clerk 生产实例的域名和登录地址，切换到新域名并更新登录地址。验证 DNS 和证书，更新公钥后运行 `bun run deploy`。
 
@@ -41,6 +44,6 @@
 - [x] 用 Google 账号登录 Bing Webmaster Tools，手动添加 `https://portraitbase.cc/`。通过 Cloudflare 中指向 `verify.bing.com` 的仅 DNS CNAME 记录验证所有权，保留该记录。
 - [ ] 确认 GA4 访问和复制事件无重复上报。
 - [ ] 首周跟踪报错、登录、404、索引和流量，稳定后移除旧 OAuth 来源和回调。
-- [ ] 如需回退到旧域名，先停用上述 Cloudflare 重定向并取消 Search Console 地址迁移，再恢复旧版 Worker、域名绑定和登录配置并复测。
+- [ ] 如需回退到旧域名，先停用上述 Cloudflare 重定向并取消 Search Console 地址迁移，再恢复域名绑定和登录配置并复测。保留现用的 `portraitbase` 数据库和图片路径。迁移前的 Worker 版本引用了已删除的资源，不能直接回滚。
 
 本次未向搜索平台提交 sitemap，保留 `robots.txt` 中的站点地图链接。

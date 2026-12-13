@@ -50,14 +50,14 @@ date: '2026-11-30'
 
 Rsbuild 在构建时编译 MDX。Fumadocs 根据标题生成目录和锚点，正文可直接使用 `<Callout>` 等组件。文章随应用一起发布，Worker 不在运行时读取源文件。
 
-封面和正文图片复用现有对象存储，通过 `https://oss.tuntun.site` 公开读取，不放入 `public/blog/`。在 frontmatter 中用 `cover` 保存完整、不过期的 HTTPS 原图地址，并用 `coverAlt` 描述图片内容；没有封面时可省略这两个字段。
+封面和正文图片复用现有对象存储，通过 `https://img.portraitbase.cc` 公开读取，不放入 `public/blog/`。在 frontmatter 中用 `cover` 保存完整、不过期的 HTTPS 原图地址，并用 `coverAlt` 描述图片内容；没有封面时可省略这两个字段。
 
 ```yaml
-cover: https://oss.tuntun.site/cyber-shot/blog/ai-face-design/cover-b7b648e8.webp
+cover: https://img.portraitbase.cc/portraitbase/blog/ai-face-design/cover-b7b648e8.webp
 coverAlt: 胶片横排的四张人像，底部标题为「AI 捏脸指南：20 套提示词与参考图」。
 ```
 
-- 对象 key 按 `cyber-shot/blog/<slug>/cover-<内容哈希>.webp` 组织，哈希取文件 SHA-256 前 8 位；换图时生成新 key，不覆盖旧文件。
+- 对象 key 按 `portraitbase/blog/<slug>/cover-<内容哈希>.webp` 组织，哈希取文件 SHA-256 前 8 位；换图时生成新 key，不覆盖旧文件。
 - 上传前导出压缩后的 WebP；上传时设置 `Content-Type: image/webp` 和 `Cache-Control: public, max-age=31536000, immutable`。本地上传使用 `.env` 中的 `R2_*` 配置。
 - 先验证公开地址可访问且内容正确，再修改 MDX。原图和候选封面保存在已忽略的 `outputs/`，不随应用发布。
 - 封面组件会按展示尺寸请求 Cloudflare 图片变换，失败时回退原图；文章的 `og:image` 同样使用 `cover` 地址，因此不要填写临时签名链接或带变换参数的地址。
@@ -181,7 +181,7 @@ bun test ./tests/lib/admin/auth
 | `promptJa`              | 可选日文提示词，未录入时为 `NULL`                                                                                                                      |
 | `tags`                  | 标签，JSON 数组文本，用于筛选                                                                                                                          |
 | `gender`                | `female`、`male` 或 `any`                                                                                                                              |
-| `image` / `thumb`       | 远程对象 key，如 `cyber-shot/xxx.webp`                                                                                                                 |
+| `image` / `thumb`       | 远程对象 key，如 `portraitbase/xxx.webp`                                                                                                               |
 | `imageAspectRatio`      | 可选，原图宽高比，如三视图为 `1.5`；不填则按 `4 / 5` 展示                                                                                              |
 | `thumbAspectRatio`      | 可选，缩略图有效画面的宽高比；列表据此裁掉原有侧边填充，将完整有效画面居中放入统一的 `4 / 5` 预览框，剩余空间用同图模糊背景铺满；不填则按 `4 / 5` 展示 |
 | `skeleton`              | 仅动作类，可选                                                                                                                                         |
@@ -258,7 +258,9 @@ bun x shadcn add button
 
 本地用 `bun run start` 验证 Worker；只检查发布打包、不上传时，可在构建后执行 `bun x wrangler deploy --dry-run`。
 
-生产域名 `portraitbase.cc` 绑定到 Worker `portraitbase`。该 Worker 由 `cyber-shot` 原地更名，沿用 D1 数据库 `cyber-shot`、R2 存储桶 `oss` 和图片对象前缀 `cyber-shot/`。
+生产域名 `portraitbase.cc` 绑定到 Worker `portraitbase`。D1 数据库为 `portraitbase`，R2 存储桶为 `oss`。图片对象统一使用 `portraitbase/` 前缀，通过 `https://img.portraitbase.cc` 读取。
+
+从旧环境导入数据时，先将对应图片复制到 R2 的 `portraitbase/` 目录，再应用 `0009_portraitbase_image_keys` 迁移。迁移只更新素材原图、缩略图、骨架图和案例图片的路径，不复制 R2 对象。本地模拟的 R2 与生产桶相互独立。
 
 Clerk 应用已从 `cyber-shot` 更名为 `PortraitBase`，沿用原生产实例。主域名为 `portraitbase.cc`，站内登录地址为 `https://portraitbase.cc/sign-in`，隐私政策地址为 `https://portraitbase.cc/privacy`。生产实例的用户与开发实例独立，首次设置管理员时需在生产实例注册账号并设置 Public metadata 中的 `role`。
 

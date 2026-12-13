@@ -79,8 +79,8 @@ describe('成图案例 · D1', () => {
   })
 
   test('配置远程图床时，前后台在开发环境仍能读取本地上传的案例', async () => {
-    const localKey = 'cyber-shot/本地 1.jpg'
-    const remoteKey = 'cyber-shot/remote.jpg'
+    const localKey = 'portraitbase/本地 1.jpg'
+    const remoteKey = 'portraitbase/remote.jpg'
     await bucket.put(localKey, 'fixture')
     const [{ id: itemId }] = await db
       .insert(catalogItems)
@@ -90,7 +90,7 @@ describe('成图案例 · D1', () => {
       { image: localKey, itemId, status: 'approved' },
       { image: remoteKey, itemId, status: 'approved' },
     ])
-    const localPath = `/cyber-shot/${encodeURIComponent('本地 1.jpg')}`
+    const localPath = `/portraitbase/${encodeURIComponent('本地 1.jpg')}`
     const remoteSrc = `https://images.example/${remoteKey}`
     const mode = process.env.NODE_ENV
     const getBucket = spyOn(storage, 'getBucket').mockResolvedValue(bucket)

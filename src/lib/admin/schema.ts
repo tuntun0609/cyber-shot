@@ -15,7 +15,7 @@ const TAGS_MAX = 10
 
 // 只接受上传接口生成的对象 key，避免请求里带任意 key 指向 bucket 里的其他文件
 const UPLOAD_KEY_PATTERN =
-  /^cyber-shot\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:png|jpg|webp)$/u
+  /^portraitbase\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:png|jpg|webp)$/u
 
 export const uploadKeySchema = z.string().regex(UPLOAD_KEY_PATTERN)
 

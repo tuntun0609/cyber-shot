@@ -30,6 +30,7 @@ describe('createImageKey', () => {
     expect(first).not.toBe(second)
     for (const extension of ['png', 'jpg', 'webp'] as const) {
       const key = createImageKey(extension)
+      expect(key.startsWith('portraitbase/')).toBe(true)
       const result = createItemSchema.safeParse({
         category: 'hair',
         gender: 'any',

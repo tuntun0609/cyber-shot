@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
 
-const IMAGE_KEY = 'cyber-shot/123e4567-e89b-12d3-a456-426614174000.png'
-const SKELETON_KEY = 'cyber-shot/123e4567-e89b-12d3-a456-426614174001.webp'
+const IMAGE_KEY = 'portraitbase/123e4567-e89b-12d3-a456-426614174000.png'
+const SKELETON_KEY = 'portraitbase/123e4567-e89b-12d3-a456-426614174001.webp'
 
 const base = {
   category: 'pose',
@@ -61,8 +61,8 @@ describe('createItemSchema', () => {
     for (const key of [
       '../secret.png',
       'other/123e4567-e89b-12d3-a456-426614174000.png',
-      'cyber-shot/abc.png',
-      'cyber-shot/123e4567-e89b-12d3-a456-426614174000.gif',
+      'portraitbase/abc.png',
+      'portraitbase/123e4567-e89b-12d3-a456-426614174000.gif',
     ]) {
       expect(ok({ ...base, image: { aspectRatio: 0.8, key } })).toBe(false)
     }

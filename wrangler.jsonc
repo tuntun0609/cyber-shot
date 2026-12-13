@@ -8,7 +8,7 @@
   "keep_names": false,
   "vars": {
     "GA_MEASUREMENT_ID": "G-6ZRZ2F7JEC",
-    "IMAGE_BASE_URL": "https://oss.tuntun.site",
+    "IMAGE_BASE_URL": "https://img.portraitbase.cc",
     "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsucG9ydHJhaXRiYXNlLmNjJA"
   },
   "routes": [
@@ -46,8 +46,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "cyber-shot",
-      "database_id": "3678e548-e967-4f77-bfa9-b4a3a3b214ab",
+      "database_name": "portraitbase",
+      "database_id": "086799b0-8c7f-4df9-ae85-bca75b1d13b1",
       "migrations_dir": "drizzle"
     }
   ]
