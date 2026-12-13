@@ -3,6 +3,7 @@ type AdminOperation =
   | 'case.delete'
   | 'image.upload'
   | 'item.create'
+  | 'item.delete'
   | 'item.update'
   | 'item.set_deprecated'
 

@@ -6,14 +6,17 @@ import {
   PencilIcon,
   PlusIcon,
   SearchIcon,
+  Trash2Icon,
 } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
+import { DeleteItemDialog } from '@/components/admin/delete-item-dialog'
 import { AdminPageHeader } from '@/components/admin/page-header'
 import { ItemImage } from '@/components/catalog/item-image'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { SearchInput } from '@/components/ui/search-input'
 import {
   Select,
@@ -50,9 +53,10 @@ export const Route = createFileRoute('/admin/$category/')({
 const GENDER_ITEMS = { all: '全部性别', ...GENDER_LABELS }
 const ACTION_BUTTON_CLASS = 'w-7 px-0 xl:w-auto xl:min-w-20 xl:px-3'
 const ACTION_LABEL_CLASS = 'hidden xl:inline'
-const STATUS_ACTION_BUTTON_CLASS = 'min-w-16 px-2 xl:min-w-20 xl:px-3'
+const STATUS_ACTION_BUTTON_CLASS =
+  'w-7 px-0 sm:w-auto sm:min-w-16 sm:px-2 xl:min-w-20 xl:px-3'
 const ACTION_COLUMN_CLASS =
-  'sticky right-0 z-10 w-32 bg-card shadow-[inset_1px_0_0_var(--border)] transition-colors group-hover/row:bg-muted/50 xl:w-48'
+  'sticky right-0 z-10 w-30 bg-card shadow-[inset_1px_0_0_var(--border)] transition-colors group-hover/row:bg-muted/50 sm:w-40 xl:w-72'
 
 function matches(
   item: ItemView,
@@ -95,9 +99,9 @@ function ToggleButton({
   const handleClick = useCallback(() => onToggle(item), [item, onToggle])
   const Icon = item.deprecated ? EyeIcon : EyeOffIcon
   const label = item.deprecated ? '上架' : '下架'
-  const actionToneClass = item.deprecated
-    ? 'border-success/30 bg-success/10 text-success hover:bg-success/15 hover:text-success'
-    : 'border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/40 dark:bg-destructive/10'
+  const actionToneClass =
+    item.deprecated &&
+    'border-success/30 bg-success/10 text-success hover:bg-success/15 hover:text-success'
   return (
     <Button
       aria-label={label}
@@ -108,7 +112,7 @@ function ToggleButton({
       variant='outline'
     >
       <Icon />
-      <span>{label}</span>
+      <span className='hidden sm:inline'>{label}</span>
     </Button>
   )
 }
@@ -165,7 +169,7 @@ function AdminCatalogList() {
   )
 
   const total = items.filter((item) => item.category === category).length
-  return (
+  const page = (
     <div className='grid gap-6'>
       <AdminPageHeader
         actions={
@@ -290,7 +294,7 @@ function AdminCatalogList() {
                 </TableCell>
                 <TableCell>
                   <Link
-                    className='font-medium hover:underline'
+                    className='font-medium hover:underline max-sm:block max-sm:w-[calc(100vw-15rem)] max-sm:wrap-anywhere max-sm:whitespace-normal'
                     params={{ category, id: String(item.id) }}
                     to='/admin/$category/$id'
                   >
@@ -338,6 +342,21 @@ function AdminCatalogList() {
                       <span className={ACTION_LABEL_CLASS}>编辑</span>
                     </Link>
                     <ToggleButton item={item} onToggle={toggle} />
+                    <DialogTrigger
+                      aria-label={`删除${item.name}（#${item.id}）`}
+                      payload={item}
+                      render={
+                        <Button
+                          className={ACTION_BUTTON_CLASS}
+                          size='sm'
+                          variant='destructive'
+                        />
+                      }
+                      title='删除'
+                    >
+                      <Trash2Icon />
+                      <span className={ACTION_LABEL_CLASS}>删除</span>
+                    </DialogTrigger>
                   </div>
                 </TableCell>
               </TableRow>
@@ -357,4 +376,5 @@ function AdminCatalogList() {
       </Card>
     </div>
   )
+  return <DeleteItemDialog>{page}</DeleteItemDialog>
 }

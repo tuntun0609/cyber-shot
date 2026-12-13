@@ -87,5 +87,10 @@ export const setDeprecatedSchema = z.object({
   id: z.number().int().positive(),
 })
 
+export const deleteItemSchema = z.object({
+  category: z.enum(CATEGORIES),
+  id: z.number().int().positive(),
+})
+
 export type CreateItemInput = z.input<typeof createItemSchema>
 export type UpdateItemInput = z.input<typeof updateItemSchema>

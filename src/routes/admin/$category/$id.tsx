@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
-import { ArrowRightIcon } from 'lucide-react'
+import { ArrowRightIcon, Trash2Icon } from 'lucide-react'
 import { CaseManager } from '@/components/admin/cases/case-manager'
+import { DeleteItemDialog } from '@/components/admin/delete-item-dialog'
 import { ItemForm } from '@/components/admin/item-form'
 import { AdminPageHeader } from '@/components/admin/page-header'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { DialogTrigger } from '@/components/ui/dialog'
 import { loadAdminItem } from '@/lib/admin/admin.functions'
 import { loadTags } from '@/lib/admin/translations.functions'
 import { CATEGORY_LABELS, isBrowseCategory } from '@/lib/catalog/view'
@@ -29,16 +31,27 @@ function EditItemPage() {
     <div className='grid gap-6'>
       <AdminPageHeader
         actions={
-          isBrowseCategory(item.category) && (
-            <Link
-              className={buttonVariants({ variant: 'outline' })}
-              params={{ category: item.category, id: String(item.id) }}
-              to='/$category/$id'
-            >
-              调转详情页
-              <ArrowRightIcon aria-hidden='true' data-icon='inline-end' />
-            </Link>
-          )
+          <>
+            {isBrowseCategory(item.category) && (
+              <Link
+                className={buttonVariants({ variant: 'outline' })}
+                params={{ category: item.category, id: String(item.id) }}
+                to='/$category/$id'
+              >
+                查看详情页
+                <ArrowRightIcon aria-hidden='true' data-icon='inline-end' />
+              </Link>
+            )}
+            <DeleteItemDialog returnToList>
+              <DialogTrigger
+                payload={item}
+                render={<Button variant='destructive' />}
+              >
+                <Trash2Icon aria-hidden='true' data-icon='inline-start' />
+                删除素材
+              </DialogTrigger>
+            </DeleteItemDialog>
+          </>
         }
         backTo={{
           category: item.category,

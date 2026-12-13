@@ -1,3 +1,4 @@
+import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { eq, inArray } from 'drizzle-orm'
 import { adminMiddleware } from '@/lib/admin/auth/middleware'
@@ -10,9 +11,11 @@ import { isBrowseCategory } from '../catalog/view'
 import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
 import { writeItemName } from './item-names.server'
+import { deleteCatalogItem } from './item-store.server'
 import { logAdminOperation, serializeError } from './logging.server'
 import {
   createItemSchema,
+  deleteItemSchema,
   MAX_IMAGE_BYTES,
   setDeprecatedSchema,
   updateItemSchema,
@@ -77,7 +80,7 @@ export const loadAdminItem = createServerFn()
       .where(eq(catalogItems.id, id))
       .limit(1)
     if (!row) {
-      throw new Error('素材不存在')
+      throw notFound()
     }
     const cases = isBrowseCategory(row.category)
       ? await getAdminItemCases(db, id)
@@ -227,4 +230,13 @@ export const setDeprecated = createServerFn({ method: 'POST' })
         .where(eq(catalogItems.id, data.id))
       return { id: data.id }
     })
+  )
+
+export const deleteItem = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .validator((input: unknown) => deleteItemSchema.parse(input))
+  .handler(({ data }) =>
+    logAdminOperation('item.delete', data, async () =>
+      deleteCatalogItem(await getDb(), data)
+    )
   )

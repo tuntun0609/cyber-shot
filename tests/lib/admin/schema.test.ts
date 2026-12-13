@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { createItemSchema, updateItemSchema } from '@/lib/admin/schema'
+import {
+  createItemSchema,
+  deleteItemSchema,
+  updateItemSchema,
+} from '@/lib/admin/schema'
 
 const IMAGE_KEY = 'portraitbase/123e4567-e89b-12d3-a456-426614174000.png'
 const SKELETON_KEY = 'portraitbase/123e4567-e89b-12d3-a456-426614174001.webp'
@@ -15,6 +19,22 @@ const base = {
 }
 
 const ok = (input: unknown) => createItemSchema.safeParse(input).success
+
+test('删除素材必须指定有效类别和正整数 id', () => {
+  expect(deleteItemSchema.parse({ category: 'body', id: 1 })).toEqual({
+    category: 'body',
+    id: 1,
+  })
+  for (const input of [
+    { id: 1 },
+    { category: 'other', id: 1 },
+    { category: 'pose', id: '1' },
+    { category: 'pose', id: 0 },
+    { category: 'pose', id: 1.5 },
+  ]) {
+    expect(deleteItemSchema.safeParse(input).success).toBe(false)
+  }
+})
 
 describe('createItemSchema', () => {
   test('接受合法输入，并去掉文本首尾空白', () => {
