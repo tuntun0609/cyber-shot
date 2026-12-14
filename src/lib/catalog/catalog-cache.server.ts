@@ -1,3 +1,6 @@
+import type { Db } from '@/db'
+import type { CatalogRow } from '@/db/schema'
+import { readItemTranslationSnapshots } from './translation-snapshots.server'
 import type { BrowseItemView } from './view'
 
 export const CATALOG_CACHE_TTL = 60_000
@@ -24,4 +27,26 @@ export function getCachedCatalogViews(
 
 export function clearCatalogCache() {
   cached = undefined
+}
+
+const sameTags = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((tag, index) => tag === b[index])
+
+// 列表缓存有效时复用其中的译文，不为单条请求触发全量加载；未命中或标签已变更时读取快照。
+export async function readCachedItemTranslations(
+  db: Db,
+  item: CatalogRow,
+  now = Date.now()
+) {
+  const view =
+    cached && cached.expires > now
+      ? await cached.views.then(
+          (views) => views.find((entry) => entry.id === item.id),
+          () => undefined
+        )
+      : undefined
+  if (view?.names && view.tagEntries && sameTags(view.tags, item.tags)) {
+    return { names: view.names, tagEntries: view.tagEntries }
+  }
+  return readItemTranslationSnapshots(db, item)
 }

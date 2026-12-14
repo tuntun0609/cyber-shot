@@ -88,6 +88,21 @@ test('public pages are measured by default, without a prompt or search terms, un
 
   expect(host.querySelector('aside')).toBeNull()
   expect(document.scripts).toHaveLength(1)
+  const init = gtag.mock.calls.findIndex(([command]) => command === 'js')
+  expect(init).toBeGreaterThan(0)
+  expect(gtag.mock.calls.slice(0, init)).toContainEqual([
+    'set',
+    'send_page_view',
+    false,
+  ])
+  expect(gtag.mock.calls).toContainEqual([
+    'config',
+    id,
+    expect.objectContaining({ send_page_view: false }),
+  ])
+  expect(
+    gtag.mock.calls.filter(([, name]) => name === 'page_view')
+  ).toHaveLength(1)
   await navigate('/hair?q=private#fragment')
   await navigate('/hair?q=changed')
   await navigate('/admin')

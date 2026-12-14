@@ -4,8 +4,10 @@ import { z } from 'zod'
 import { getDb } from '../../db/client'
 import { getCatalogViews, getItem, toView } from '.'
 import { getItemCases } from './cases.server'
-import { getCachedCatalogViews } from './catalog-cache.server'
-import { readItemTranslations } from './translations.server'
+import {
+  getCachedCatalogViews,
+  readCachedItemTranslations,
+} from './catalog-cache.server'
 import { isBrowseCategory, isCategory } from './view'
 
 export const loadCatalog = createServerFn().handler(() =>
@@ -36,7 +38,7 @@ export const loadCatalogItem = createServerFn()
     const db = await getDb()
     const [cases, translations] = await Promise.all([
       isBrowseCategory(item.category) ? getItemCases(db, item.id) : [],
-      readItemTranslations(db, item.id),
+      readCachedItemTranslations(db, item),
     ])
     return {
       ...toView(item),

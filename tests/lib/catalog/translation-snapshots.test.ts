@@ -9,6 +9,8 @@ import {
   translationSnapshots,
 } from '@/db/schema'
 import { getCatalogViews } from '@/lib/catalog'
+import { readItemTranslationSnapshots } from '@/lib/catalog/translation-snapshots.server'
+import { readItemTranslations } from '@/lib/catalog/translations.server'
 import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
 
 const item = {
@@ -84,6 +86,53 @@ test('升级时聚合已有翻译，命中快照时只读在架素材和两行�
     ])
     expect(metrics.map((meta) => meta.rows_read)).toEqual([1, 2])
     expect(metrics.map((meta) => meta.rows_written)).toEqual([0, 0])
+  } finally {
+    await proxy.dispose()
+  }
+})
+
+test('详情翻译与后台一致，命中时仅读两行，编辑后可独立重建快照', async () => {
+  const proxy = await createTestPlatform()
+  try {
+    const { DB } = proxy.env
+    await migrate(DB)
+    const db = createDb(DB)
+    await db.insert(catalogItems).values({
+      ...item,
+      tags: [...item.tags, '短发', '', '侧分'],
+    })
+    await db.insert(itemTranslations).values([
+      { itemId: 1, locale: 'en', name: 'Hair' },
+      { itemId: 1, locale: 'ja', name: '髪型' },
+    ])
+    await db.insert(tagTranslations).values([
+      { tagId: 1, locale: 'en', label: 'Short hair' },
+      { tagId: 1, locale: 'ja', label: 'ショート' },
+    ])
+    const [row] = await db.select().from(catalogItems)
+    const expected = await readItemTranslations(db, row.id)
+    expect(await readItemTranslationSnapshots(db, row)).toEqual(expected)
+
+    // 单条查询不返回 D1 元数据，记录并重放实际生成的 SQL。
+    const queries: string[] = []
+    const measured = createDb({
+      prepare(query: string) {
+        queries.push(query)
+        return DB.prepare(query)
+      },
+    } as D1Database)
+    expect(await readItemTranslationSnapshots(measured, row)).toEqual(expected)
+    expect(queries).toHaveLength(1)
+    const { meta } = await DB.prepare(queries[0]).all()
+    expect(meta.rows_read).toBe(2)
+    expect(meta.rows_written).toBe(0)
+
+    await db.delete(itemTranslations)
+    expect((await readItemTranslationSnapshots(db, row)).names).toEqual({})
+    await db.delete(tagTranslations)
+    expect(await readItemTranslationSnapshots(db, row)).toEqual(
+      await readItemTranslations(db, row.id)
+    )
   } finally {
     await proxy.dispose()
   }

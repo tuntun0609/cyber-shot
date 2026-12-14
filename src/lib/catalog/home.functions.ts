@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getDb } from '@/db/client'
+import { readCachedItemTranslations } from './catalog-cache.server'
 import { getItem, toView } from './index'
-import { readItemTranslations } from './translations.server'
 
 const previewParams = z.object({
   category: z.enum(['hair', 'pose']),
@@ -30,6 +30,6 @@ export const loadHomePreview = createServerFn()
     if (!item || item.deprecated) {
       return null
     }
-    const translations = await readItemTranslations(await getDb(), item.id)
+    const translations = await readCachedItemTranslations(await getDb(), item)
     return { ...toView(item), ...translations, likeCount: item.likeCount }
   })

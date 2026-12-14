@@ -73,6 +73,8 @@ export function measurePage(measurementId: string, pathname: string | null) {
   }
   gtag('set', fields)
   if (!initialized) {
+    // The Google tag can initialize before our per-destination config runs.
+    gtag('set', 'send_page_view', false)
     gtag('consent', 'default', {
       ad_personalization: 'denied',
       ad_storage: 'denied',
