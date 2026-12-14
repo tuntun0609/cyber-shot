@@ -12,7 +12,7 @@
 - [x] 将站名从 Cyber Shot 改为 PortraitBase，同步更新主域名、三语文案、SEO 元数据、站内链接和文档。
 - [x] 更新测试，运行 `bun run check`、`bun run typecheck`、`bun test` 和 `bun run build`。
 - [x] 在 Google OAuth 添加新站来源和 Clerk 回调，保留旧配置。
-- [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。保留旧域名绑定以支持永久重定向。
+- [x] 将 `portraitbase.cc` 绑定到现有 Worker，沿用 D1 和 R2。迁移初期同时绑定旧域名。
 - [x] 在 Cloudflare 将原 Worker 从 `cyber-shot` 更名为 `portraitbase`，同步更新 `wrangler.jsonc` 的 `name`。
 - [x] 将包名改为 `portraitbase`。将原生产和本地 D1 分别迁移到 `portraitbase`，应用 `0009_portraitbase_image_keys`，逐表核对数据和外键。
 - [x] 保留 R2 存储桶 `oss`，将 `cyber-shot/` 下 328 个对象复制到 `portraitbase/` 并核对大小和 ETag。将图床改为 `https://img.portraitbase.cc`，开启图片转换。
@@ -35,7 +35,8 @@
 - [x] 验证主域名和 `www` 的 HTTPS，确认 `www` 跳转后路径和查询参数不变。
 - [x] 在 Cloudflare 的 `tuntun.site` 区域启用单一重定向规则 `Cyber Shot to PortraitBase (301)`，仅匹配 `cyber-shot.tuntun.site`。HTTP 和 HTTPS 均跳转到 `https://portraitbase.cc`，保留原路径和查询参数。
 - [x] 在同一区域启用 `PortraitBase legacy image links (301)`。仅将 `oss.tuntun.site/cyber-shot/*` 的 GET 和 HEAD 请求跳转到 `https://img.portraitbase.cc/portraitbase/*`，保留子路径和查询参数。抽查 3 张旧图片直链，均经一次跳转返回 200。
-- [ ] 2027-12-13 之后根据旧链接流量评估是否继续保留跳转。停用前保留旧域名的 DNS、证书和 Worker 绑定。
+- [ ] 下次部署前，解除 `cyber-shot.tuntun.site` 的 Worker 自定义域绑定，立即为该主机名添加已代理的 A 记录 `192.0.2.0`，由现有重定向规则处理旧链接。复查 HTTP 和 HTTPS 的 301 以及 Worker 的“访问”链接。
+- [ ] 2027-12-13 之后根据旧链接流量评估是否继续保留跳转。停用前保留旧域名的代理 DNS、证书和重定向规则。
 
 ## 上线后
 
