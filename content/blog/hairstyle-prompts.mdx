@@ -11,25 +11,7 @@ tools:
   - prompt
 ---
 
-import { BlogImage } from '@/components/blog/blog-image'
-
-export function HairstyleCard({ image, alt, landscape = false, children }) {
-  return (
-    <div className="not-prose grid gap-4 sm:grid-cols-[2fr_3fr]">
-      {image ? (
-        <BlogImage alt={alt} card={landscape ? 'landscape' : 'portrait'} src={image} />
-      ) : (
-        <div className="border-border text-muted-foreground grid aspect-4/5 place-items-center rounded-xl border border-dashed text-sm">
-          参考图待补充
-        </div>
-      )}
-      <div className="bg-muted/50 space-y-3 rounded-xl p-5">
-        <p className="text-sm font-medium">发型提示词</p>
-        <div className="text-muted-foreground text-sm leading-relaxed">{children ?? '提示词待补充'}</div>
-      </div>
-    </div>
-  )
-}
+import { HairstyleCard } from '@/components/blog/hairstyle-card'
 
 你跟理发师说「想剪短一点」，对方多半会伸手比一下：「到下巴，还是留到锁骨？」就算选了锁骨发，也还有得挑：是想让发尾轻轻往里扣，还是想剪出层次，让长短不一的发梢散在肩头？
 
