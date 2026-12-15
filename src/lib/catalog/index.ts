@@ -2,13 +2,27 @@ import { and, eq } from 'drizzle-orm'
 import type { Db } from '@/db'
 import { getDb } from '../../db/client'
 import type { CatalogRow } from '../../db/schema'
-import { catalogItems } from '../../db/schema'
+import { catalogItems, catalogLibraryCounts } from '../../db/schema'
 import { getEnv } from '../env'
 import { readCatalogWithTranslations } from './translation-snapshots.server'
 import type { BrowseItemView, Category, ItemView } from './view'
 import { CATEGORIES } from './view'
 
 const TRAILING_SLASH = /\/$/u
+
+export async function getLibraryCounts(db: Db) {
+  const [counts] = await db
+    .select({
+      hair: catalogLibraryCounts.hair,
+      pose: catalogLibraryCounts.pose,
+    })
+    .from(catalogLibraryCounts)
+    .where(eq(catalogLibraryCounts.id, 1))
+  if (!counts) {
+    throw new Error('素材库统计记录缺失')
+  }
+  return counts
+}
 
 // category 与行不一致时视为不存在，详情页据此返回 404
 export async function getItem(

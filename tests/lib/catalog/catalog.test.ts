@@ -7,26 +7,177 @@ import {
   itemTranslations,
   tagTranslations,
 } from '@/db/schema'
-import { getCatalogViews } from '@/lib/catalog'
+import { getCatalogViews, getLibraryCounts } from '@/lib/catalog'
 import {
   readItemTranslations,
   readTags,
 } from '@/lib/catalog/translations.server'
-import { createTestPlatform, migrate } from '../../db/platform'
+import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
+
+const item = {
+  gender: 'any',
+  image: '/original.jpg',
+  name: '参考',
+  promptEn: 'reference',
+  promptZh: '参考',
+  thumb: '/thumb.jpg',
+} as const
+
+test('首页分别统计已上架的发型和姿势，空库返回零', async () => {
+  const proxy = await createTestPlatform()
+  try {
+    await migrate(proxy.env.DB)
+    const db = createDb(proxy.env.DB)
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 0 })
+
+    await db.insert(catalogItems).values([
+      { ...item, category: 'hair' },
+      { ...item, category: 'hair' },
+      { ...item, category: 'body' },
+      { ...item, category: 'pose' },
+      { ...item, category: 'pose', deprecated: true },
+    ])
+    expect(await getLibraryCounts(db)).toEqual({ hair: 2, pose: 1 })
+    await db
+      .update(catalogItems)
+      .set({ deprecated: true })
+      .where(eq(catalogItems.category, 'hair'))
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 1 })
+  } finally {
+    await proxy.dispose()
+  }
+})
+
+test('迁移回填在架数量，分类、上架状态和删除操作只影响对应的计数', async () => {
+  const proxy = await createTestPlatform()
+  try {
+    const { DB } = proxy.env
+    const index = migrationFiles.indexOf('0013_catalog_library_counts.sql')
+    expect(index).toBeGreaterThan(0)
+    await migrate(DB, migrationFiles.slice(0, index))
+    const db = createDb(DB)
+    await db.insert(catalogItems).values([
+      { ...item, id: 1, category: 'hair' },
+      { ...item, id: 2, category: 'pose' },
+      { ...item, id: 3, category: 'pose', deprecated: true },
+      { ...item, id: 4, category: 'body' },
+    ])
+    await migrate(DB, migrationFiles.slice(index))
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 1 })
+
+    const update = (
+      id: number,
+      category: 'hair' | 'pose' | 'body',
+      deprecated = false
+    ) =>
+      db
+        .update(catalogItems)
+        .set({ category, deprecated })
+        .where(eq(catalogItems.id, id))
+    await update(1, 'pose')
+    await update(1, 'pose')
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 2 })
+    await update(3, 'hair')
+    await update(4, 'pose')
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 3 })
+    await update(2, 'hair', true)
+    await update(4, 'body')
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 1 })
+    await db.delete(catalogItems)
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 0 })
+  } finally {
+    await proxy.dispose()
+  }
+})
+
+test('升级时修正旧计数，覆盖迁移前的最大 ID 后首页仍只读取一行', async () => {
+  const proxy = await createTestPlatform()
+  try {
+    const { DB } = proxy.env
+    const index = migrationFiles.indexOf('0014_repair_library_counts.sql')
+    expect(index).toBeGreaterThan(0)
+    await migrate(DB, migrationFiles.slice(0, index))
+    const db = createDb(DB)
+    await db.insert(catalogItems).values([
+      { ...item, id: 1, category: 'hair' },
+      { ...item, id: 9, category: 'pose' },
+    ])
+    await DB.prepare(
+      'UPDATE catalog_library_counts SET hair = 0, pose = 5'
+    ).run()
+    await migrate(DB, migrationFiles.slice(index))
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 1 })
+
+    await DB.prepare(`
+      INSERT OR REPLACE INTO catalog_items
+        (id, category, name, prompt_en, prompt_zh, gender, image, thumb)
+      SELECT 9, category, name, prompt_en, prompt_zh, gender, image, thumb
+      FROM catalog_items WHERE id = 1
+    `).run()
+    const result = await DB.prepare(
+      'SELECT hair, pose FROM catalog_library_counts WHERE id = 1'
+    ).all()
+    expect(result.results).toEqual([{ hair: 2, pose: 0 }])
+    expect(result.meta.rows_read).toBe(1)
+  } finally {
+    await proxy.dispose()
+  }
+})
+
+test('覆盖同一 ID、跨分类替换及忽略冲突后，首页数量与在架素材一致', async () => {
+  const proxy = await createTestPlatform()
+  try {
+    const { DB } = proxy.env
+    await migrate(DB)
+    const db = createDb(DB)
+    await db.insert(catalogItems).values([
+      { ...item, id: 1, category: 'hair' },
+      { ...item, id: 2, category: 'pose' },
+    ])
+    const replace = DB.prepare(`
+      INSERT OR REPLACE INTO catalog_items
+        (id, category, deprecated, name, prompt_en, prompt_zh, gender, image, thumb)
+      VALUES (?, ?, ?, '参考', 'reference', '参考', 'any', '/original.jpg', '/thumb.jpg')
+    `)
+    await replace.bind(2, 'pose', 0).run()
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 1 })
+    await replace.bind(1, 'pose', 0).run()
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 2 })
+    await replace.bind(1, 'body', 0).run()
+    await replace.bind(2, 'hair', 1).run()
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 0 })
+
+    await db.batch([
+      db
+        .insert(catalogItems)
+        .values({ ...item, id: 1, category: 'hair' })
+        .onConflictDoNothing(),
+      db
+        .insert(catalogItems)
+        .values({ ...item, id: 2, category: 'hair' })
+        .onConflictDoUpdate({
+          target: catalogItems.id,
+          set: { deprecated: false },
+        }),
+      db.insert(catalogItems).values({ ...item, category: 'pose' }),
+    ])
+    expect(await getLibraryCounts(db)).toEqual({ hair: 1, pose: 1 })
+    await DB.prepare(
+      'UPDATE OR REPLACE catalog_items SET id = 2 WHERE id = 3'
+    ).run()
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 1 })
+    await db.delete(catalogItems)
+    expect(await getLibraryCounts(db)).toEqual({ hair: 0, pose: 0 })
+  } finally {
+    await proxy.dispose()
+  }
+})
 
 test('列表按素材标签顺序复用词典，编辑前后均与单条详情一致', async () => {
   const proxy = await createTestPlatform()
   try {
     await migrate(proxy.env.DB)
     const db = createDb(proxy.env.DB)
-    const item = {
-      gender: 'any',
-      image: '/original.jpg',
-      name: '参考',
-      promptEn: 'reference',
-      promptZh: '参考',
-      thumb: '/thumb.jpg',
-    } as const
     await db.insert(catalogItems).values([
       { ...item, id: 1, category: 'pose', tags: ['日常'] },
       {

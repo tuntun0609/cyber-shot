@@ -170,6 +170,10 @@ bun test ./tests/lib/admin/auth
 
 发型、身材、动作三类素材存放在 Cloudflare D1（绑定名 `DB`）的 `catalog_items` 表中，用 `category`（`hair`、`body`、`pose`）区分类别，表结构定义在 `src/db/schema.ts`，迁移文件在 `drizzle/`。`content/` 下的 `faces.json` 和 `hairstyles-generation.json` 不是素材数据源：前者的面貌模块暂不启用，后者是生图用的模板数据，站点都不读取。
 
+首页只读取 `catalog_library_counts` 的 `id = 1` 记录，统计已上架的发型和姿势。部署前将 D1 迁移至 `0014_repair_library_counts`，迁移会根据现有素材重新校准计数。
+
+`catalog_items` 的触发器在正常自增插入、删除、变更分类或上下架时增减计数。`max_item_id` 记录素材 ID 的上界，删除时无需回退。插入不超过该上界的 ID 或修改主键时，触发器通过 `catalog_library_totals` 视图重新统计，避免 `REPLACE` 隐式删除旧行造成重复计数。批量导入已有素材建议使用 `ON CONFLICT(id) DO UPDATE`，避免逐行重新统计和级联删除关联数据。
+
 素材由 `/admin` 后台维护，后台写入经过权限与数据校验。也可以直接用 `wrangler d1 execute` 或 Cloudflare 控制台修改；直接写库会绕过应用层校验，仅由表上的 CHECK 和 NOT NULL 约束兜底。
 
 `catalog_items` 的主要字段：

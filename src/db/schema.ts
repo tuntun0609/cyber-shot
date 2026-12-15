@@ -78,6 +78,22 @@ export const catalogItems = sqliteTable(
 
 export type CatalogRow = typeof catalogItems.$inferSelect
 
+// 仅保留 id = 1，计数由 catalog_items 上的触发器维护。
+export const catalogLibraryCounts = sqliteTable(
+  'catalog_library_counts',
+  {
+    id: integer('id').primaryKey(),
+    hair: integer('hair').notNull(),
+    pose: integer('pose').notNull(),
+    // 超过此上界的 ID 一定是新增，删除时无需回退。
+    maxItemId: integer('max_item_id').notNull().default(0),
+  },
+  (t) => [
+    check('library_counts_id_check', sql`${t.id} = 1`),
+    check('library_counts_nonnegative', sql`${t.hair} >= 0 AND ${t.pose} >= 0`),
+  ]
+)
+
 export const catalogTags = sqliteTable('catalog_tags', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   zh: text('zh').notNull().unique(),

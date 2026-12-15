@@ -134,22 +134,30 @@ function LibraryTitle({
   count,
 }: {
   category: BrowseCategory
-  count: number
+  count: number | undefined
 }) {
   const hair = category === 'hair'
   return (
     <>
       {hair ? m.blog_tools_hair_library() : m.blog_tools_pose_library()}
-      <span className='text-muted-foreground ml-1.5 text-xs font-normal tabular-nums max-[390px]:hidden sm:ml-2.5 sm:text-sm'>
-        {hair
-          ? m.home_page_hair_count({ n: count })
-          : m.home_page_pose_count({ n: count })}
-      </span>
+      {count !== undefined && (
+        <span className='text-muted-foreground ml-1.5 text-xs font-normal tabular-nums max-[390px]:hidden sm:ml-2.5 sm:text-sm'>
+          {hair
+            ? m.home_page_hair_count({ n: count })
+            : m.home_page_pose_count({ n: count })}
+        </span>
+      )}
     </>
   )
 }
 
-export function HomeLibraries({ onPreview }: { onPreview: Preview }) {
+export function HomeLibraries({
+  counts,
+  onPreview,
+}: {
+  counts: Record<BrowseCategory, number> | null
+  onPreview: Preview
+}) {
   const [active, setActive] = useState<BrowseCategory>('hair')
   const selectLibrary = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     setActive(event.currentTarget.value === 'pose' ? 'pose' : 'hair')
@@ -166,10 +174,7 @@ export function HomeLibraries({ onPreview }: { onPreview: Preview }) {
             type='button'
             value={category}
           >
-            <LibraryTitle
-              category={category}
-              count={libraries[category].count}
-            />
+            <LibraryTitle category={category} count={counts?.[category]} />
           </button>
         ))}
         <div className='ml-auto'>
@@ -186,10 +191,7 @@ export function HomeLibraries({ onPreview }: { onPreview: Preview }) {
         >
           <div className='mb-9 hidden items-center justify-between md:flex'>
             <h2 className='text-2xl font-semibold tracking-tight'>
-              <LibraryTitle
-                category={category}
-                count={libraries[category].count}
-              />
+              <LibraryTitle category={category} count={counts?.[category]} />
             </h2>
             <AllLink category={category} />
           </div>

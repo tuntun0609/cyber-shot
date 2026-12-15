@@ -92,6 +92,20 @@
       "when": 1797170603034,
       "tag": "0012_item_like_count",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797351326496,
+      "tag": "0013_catalog_library_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797351969331,
+      "tag": "0014_repair_library_counts",
+      "breakpoints": true
     }
   ]
 }

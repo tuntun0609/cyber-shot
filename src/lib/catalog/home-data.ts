@@ -1,6 +1,6 @@
 import type { BrowseCategory, BrowseItemView } from './view'
 
-// 首页只保存展示信息。更换精选、撤下案例或修改数量时同步更新这里。
+// 首页只保存展示信息。更换精选或撤下案例时同步更新这里。
 export type HomeItem = Pick<
   BrowseItemView,
   'id' | 'name' | 'names' | 'category'
@@ -123,7 +123,6 @@ export const gallery = [
 
 export const libraries = {
   hair: {
-    count: 124,
     items: [
       card(
         'hair',
@@ -160,7 +159,6 @@ export const libraries = {
     ],
   },
   pose: {
-    count: 24,
     items: [
       card(
         'pose',

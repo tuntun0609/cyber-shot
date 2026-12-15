@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { HomePage } from '@/components/home/home-page'
 import { Button } from '@/components/ui/button'
 import { canonicalLinks, canonicalUrl } from '@/lib/canonical'
+import { loadLibraryCounts } from '@/lib/catalog/home.functions'
 import { SITE_NAME, shareImageMeta, WEBSITE_SCRIPT } from '@/lib/site'
 import * as m from '@/paraglide/messages'
 
@@ -42,6 +43,11 @@ export const Route = createFileRoute('/')({
       ],
     }
   },
+  loader: () =>
+    loadLibraryCounts().catch((error: unknown) => {
+      console.error('首页素材数量加载失败', error)
+      return null
+    }),
   validateSearch: (
     search: Record<string, unknown>
   ): { notice?: 'admin-forbidden' } => ({
@@ -66,7 +72,7 @@ function Home() {
           </SignOutButton>
         </div>
       )}
-      <HomePage />
+      <HomePage counts={Route.useLoaderData()} />
     </>
   )
 }

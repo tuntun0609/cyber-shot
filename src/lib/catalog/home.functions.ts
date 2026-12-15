@@ -2,7 +2,11 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getDb } from '@/db/client'
 import { readCachedItemTranslations } from './catalog-cache.server'
-import { getItem, toView } from './index'
+import { getItem, getLibraryCounts, toView } from './index'
+
+export const loadLibraryCounts = createServerFn().handler(async () =>
+  getLibraryCounts(await getDb())
+)
 
 const previewParams = z.object({
   category: z.enum(['hair', 'pose']),

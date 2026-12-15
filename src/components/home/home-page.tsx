@@ -15,7 +15,7 @@ import { loadHomePreview } from '@/lib/catalog/home.functions'
 import type { HomeItem } from '@/lib/catalog/home-data'
 import { gallery } from '@/lib/catalog/home-data'
 import { itemName } from '@/lib/catalog/translations'
-import type { BrowseItemView } from '@/lib/catalog/view'
+import type { BrowseCategory, BrowseItemView } from '@/lib/catalog/view'
 import { LANGUAGE_TAG } from '@/lib/i18n/routing'
 import { useLocale } from '@/lib/i18n/use-locale'
 import * as m from '@/paraglide/messages'
@@ -203,7 +203,11 @@ function HomePreview({
   )
 }
 
-export function HomePage() {
+export function HomePage({
+  counts,
+}: {
+  counts: Record<BrowseCategory, number> | null
+}) {
   const locale = useLocale()
   const [preview, setPreview] = useState<HomeItem | BrowseItemView | null>(null)
   const [query, setQuery] = useState('')
@@ -263,7 +267,7 @@ export function HomePage() {
           <HomeGallery gallery={gallery} onPreview={setPreview} />
         </section>
         <div className='scroll-mt-20 outline-none' ref={results} tabIndex={-1}>
-          {!term && <HomeLibraries onPreview={setPreview} />}
+          {!term && <HomeLibraries counts={counts} onPreview={setPreview} />}
           {!!term && !!catalog && (
             <HomeResults
               items={catalog}
