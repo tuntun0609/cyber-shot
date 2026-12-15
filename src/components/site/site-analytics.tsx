@@ -72,12 +72,12 @@ export function AnalyticsPreferences() {
   )
 }
 
-export function GoogleAnalytics({
+export function SiteAnalytics({
   children,
   measurementId,
 }: {
   children: ReactNode
-  measurementId: string
+  measurementId: string | null
 }) {
   const [choice, setChoice] = useState<Choice | null>(null)
   const pathname = useRouterState({

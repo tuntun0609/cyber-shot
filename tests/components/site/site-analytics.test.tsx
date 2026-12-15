@@ -12,8 +12,8 @@ import type { Root } from 'react-dom/client'
 import { CopyButton } from '@/components/catalog/copy-button'
 import {
   AnalyticsPreferences,
-  GoogleAnalytics,
-} from '@/components/site/google-analytics'
+  SiteAnalytics,
+} from '@/components/site/site-analytics'
 import { getActionTracker, measurePage } from '@/lib/analytics'
 
 let root: Root
@@ -45,8 +45,8 @@ test('public pages are measured by default, without a prompt or search terms, un
   window.gtag = gtag
   const history = createMemoryHistory({ initialEntries: ['/hair?q=private'] })
   const base = createRootRoute()
-  const routes = ['/hair', '/admin', '/likes', '/privacy'].map((path) =>
-    createRoute({ getParentRoute: () => base, path })
+  const routes = ['/hair', '/admin', '/likes', '/sign-in', '/privacy'].map(
+    (path) => createRoute({ getParentRoute: () => base, path })
   )
   const router = createRouter({
     history,
@@ -58,11 +58,11 @@ test('public pages are measured by default, without a prompt or search terms, un
     act(() =>
       root.render(
         <RouterContextProvider router={router}>
-          <GoogleAnalytics measurementId={id}>
+          <SiteAnalytics measurementId={id}>
             <section>
               <AnalyticsPreferences />
             </section>
-          </GoogleAnalytics>
+          </SiteAnalytics>
         </RouterContextProvider>
       )
     )
@@ -87,7 +87,23 @@ test('public pages are measured by default, without a prompt or search terms, un
   }
 
   expect(host.querySelector('aside')).toBeNull()
-  expect(document.scripts).toHaveLength(1)
+  const script = document.querySelector<HTMLScriptElement>(
+    'script[src="https://cloud.umami.is/script.js"]'
+  )
+  expect(script?.defer).toBe(true)
+  expect(script?.dataset.websiteId).toBe('4a08ecd8-c571-49c3-9aae-c0b328a1562b')
+  expect(script?.dataset.domains).toBe('portraitbase.cc')
+  expect(script?.dataset.autoTrack).toBe('false')
+  const views: object[] = []
+  window.umami = {
+    track: (build) => {
+      views.push(build({ url: '/hair?q=private', referrer: '/sign-in' }))
+    },
+  }
+  script?.dispatchEvent(new Event('load'))
+  expect(views).toEqual([
+    { url: 'https://example.test/hair', referrer: '', title: '' },
+  ])
   const init = gtag.mock.calls.findIndex(([command]) => command === 'js')
   expect(init).toBeGreaterThan(0)
   expect(gtag.mock.calls.slice(0, init)).toContainEqual([
@@ -110,6 +126,8 @@ test('public pages are measured by default, without a prompt or search terms, un
   getActionTracker()('copy_reference_image')
   await navigate('/likes')
   expect(window[`ga-disable-${id}`]).toBe(true)
+  await navigate('/sign-in')
+  expect(views).toHaveLength(1)
   await navigate('/privacy')
   click('关闭统计')
   expect(localStorage.getItem('portraitbase:analytics-consent')).toBe('deny')
@@ -119,10 +137,18 @@ test('public pages are measured by default, without a prompt or search terms, un
   expect(window[`ga-disable-${id}`]).toBe(true)
   getActionTracker()('copy_reference_image')
   await navigate('/privacy')
+  expect(views).toHaveLength(2)
   click('开启统计')
   expect(localStorage.getItem('portraitbase:analytics-consent')).toBe('allow')
   expect(window[`ga-disable-${id}`]).toBe(false)
-  expect(document.scripts).toHaveLength(1)
+  expect(document.scripts).toHaveLength(2)
+  expect(views).toHaveLength(3)
+  expect(views.at(-1)).toEqual({
+    url: 'https://example.test/privacy',
+    referrer: '',
+    title: '',
+  })
+  window.umami = undefined
   expect(
     gtag.mock.calls
       .filter(([command]) => command === 'event')
@@ -146,6 +172,29 @@ test('public pages are measured by default, without a prompt or search terms, un
   ])
 })
 
+test('Umami works without GA and respects opt-out during script loading', () => {
+  act(() => root.render(null))
+  const track = mock((build: (defaults: object) => object) => build({}))
+  measurePage(null, '/zh/hair')
+  measurePage(null, null)
+  window.umami = { track }
+  document
+    .querySelector('script[data-website-id]')
+    ?.dispatchEvent(new Event('load'))
+  expect(track).not.toHaveBeenCalled()
+  measurePage(null, '/zh/pose')
+  measurePage(null, '/zh/pose')
+  measurePage(null, '/zh/blog')
+  expect(track).toHaveBeenCalledTimes(2)
+  expect(track.mock.results.at(-1)?.value).toEqual({
+    url: 'https://example.test/zh/blog',
+    referrer: 'https://example.test/zh/pose',
+    title: '',
+  })
+  measurePage(null, null)
+  window.umami = undefined
+})
+
 test('旧版选择关闭统计的用户在升级后不会上报访问', async () => {
   act(() => root.render(null))
   localStorage.clear()
@@ -164,9 +213,9 @@ test('旧版选择关闭统计的用户在升级后不会上报访问', async ()
   act(() =>
     root.render(
       <RouterContextProvider router={router}>
-        <GoogleAnalytics measurementId='G-TEST'>
+        <SiteAnalytics measurementId='G-TEST'>
           <AnalyticsPreferences />
-        </GoogleAnalytics>
+        </SiteAnalytics>
       </RouterContextProvider>
     )
   )

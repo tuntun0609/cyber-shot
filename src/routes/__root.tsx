@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import type { ReactNode } from 'react'
-import { GoogleAnalytics } from '@/components/site/google-analytics'
+import { SiteAnalytics } from '@/components/site/site-analytics'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { getEnv } from '@/lib/env'
@@ -106,13 +106,9 @@ function RootLayout() {
         signInFallbackRedirectUrl={localizedPath('/', locale)}
         signInUrl={localizedPath('/sign-in', locale)}
       >
-        {measurementId ? (
-          <GoogleAnalytics measurementId={measurementId}>
-            <Outlet />
-          </GoogleAnalytics>
-        ) : (
+        <SiteAnalytics measurementId={measurementId}>
           <Outlet />
-        )}
+        </SiteAnalytics>
         <Toaster position='bottom-center' />
       </ClerkProvider>
     </ThemeProvider>

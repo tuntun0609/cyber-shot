@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AnalyticsPreferences } from '@/components/site/google-analytics'
+import { AnalyticsPreferences } from '@/components/site/site-analytics'
 import { SiteFooter } from '@/components/site/site-footer'
 import { SiteHeader } from '@/components/site/site-header'
 import { canonicalLinks, SITE_DOMAIN } from '@/lib/canonical'
@@ -33,7 +33,7 @@ function PrivacyPage() {
           </h1>
           <p className='text-muted-foreground text-sm'>
             {m.privacy_last_updated()}
-            <time dateTime='2026-12-06'>{m.privacy_december_6_2026()}</time>
+            <time dateTime='2026-12-15'>{m.privacy_revision_date()}</time>
           </p>
         </header>
         <article className='text-muted-foreground [&_h2]:text-foreground space-y-8 text-sm leading-7 sm:text-base [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:pl-1 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5'>
@@ -90,6 +90,13 @@ function PrivacyPage() {
                 {m.privacy_google_optional_sign_in_plus_google_fonts_()}{' '}
                 <a href='https://policies.google.com/privacy'>
                   {m.privacy_google_privacy_policy()}
+                </a>
+                。
+              </li>
+              <li>
+                {m.privacy_umami_cloud()}{' '}
+                <a href='https://umami.is/privacy'>
+                  {m.privacy_umami_policy()}
                 </a>
                 。
               </li>

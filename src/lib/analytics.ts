@@ -1,12 +1,24 @@
+import { SITE_DOMAIN } from './canonical'
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
+    umami?: {
+      track: (build: (defaults: object) => object) => void
+    }
     [key: `ga-disable-${string}`]: boolean
   }
 }
 
-let initialized = false
-let measuredPage: { page_location: string } | null = null
+interface PageView {
+  page_location: string
+  page_referrer: string
+  page_title: string
+}
+
+const UMAMI_SCRIPT = 'https://cloud.umami.is/script.js'
+let googleInitialized = false
+let measuredPage: PageView | null = null
 
 export type PromptCopySource =
   | 'catalog_card'
@@ -54,11 +66,47 @@ function referringOrigin() {
   return origin === window.location.origin ? '' : origin
 }
 
-// A null path pauses the tag, including GA's automatically collected events.
-export function measurePage(measurementId: string, pathname: string | null) {
+function sendUmamiPage() {
+  const page = measuredPage
+  if (page) {
+    window.umami?.track((defaults) => ({
+      ...defaults,
+      url: page.page_location,
+      referrer: page.page_referrer,
+      title: page.page_title,
+    }))
+  }
+}
+
+function measureUmamiPage() {
+  if (window.umami) {
+    sendUmamiPage()
+    return
+  }
+  if (document.querySelector(`script[src="${UMAMI_SCRIPT}"]`)) {
+    return
+  }
+  const script = document.createElement('script')
+  script.defer = true
+  script.src = UMAMI_SCRIPT
+  script.dataset.websiteId = '4a08ecd8-c571-49c3-9aae-c0b328a1562b'
+  script.dataset.domains = SITE_DOMAIN
+  // Use the same consent, public routes and sanitized URLs as GA.
+  script.dataset.autoTrack = 'false'
+  script.onload = sendUmamiPage
+  document.head.appendChild(script)
+}
+
+// A null path pauses both trackers, including GA's automatically collected events.
+export function measurePage(
+  measurementId: string | null,
+  pathname: string | null
+) {
   const { gtag, location } = window
-  window[`ga-disable-${measurementId}`] = !pathname
-  if (!(pathname && gtag)) {
+  if (measurementId) {
+    window[`ga-disable-${measurementId}`] = !pathname
+  }
+  if (!pathname) {
     measuredPage = null
     return
   }
@@ -71,8 +119,13 @@ export function measurePage(measurementId: string, pathname: string | null) {
     page_referrer: measuredPage?.page_location ?? referringOrigin(),
     page_title: document.title,
   }
+  measuredPage = fields
+  measureUmamiPage()
+  if (!(measurementId && gtag)) {
+    return
+  }
   gtag('set', fields)
-  if (!initialized) {
+  if (!googleInitialized) {
     // The Google tag can initialize before our per-destination config runs.
     gtag('set', 'send_page_view', false)
     gtag('consent', 'default', {
@@ -92,8 +145,7 @@ export function measurePage(measurementId: string, pathname: string | null) {
     script.async = true
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
     document.head.appendChild(script)
-    initialized = true
+    googleInitialized = true
   }
   gtag('event', 'page_view', fields)
-  measuredPage = fields
 }
