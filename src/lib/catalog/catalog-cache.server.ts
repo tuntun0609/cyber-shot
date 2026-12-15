@@ -3,7 +3,7 @@ import type { CatalogRow } from '@/db/schema'
 import { readItemTranslationSnapshots } from './translation-snapshots.server'
 import type { BrowseItemView } from './view'
 
-export const CATALOG_CACHE_TTL = 60_000
+export const CATALOG_CACHE_TTL = 5 * 60_000
 
 let cached: { expires: number; views: Promise<BrowseItemView[]> } | undefined
 
