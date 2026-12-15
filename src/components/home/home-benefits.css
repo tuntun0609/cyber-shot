@@ -1,0 +1,57 @@
+@media (prefers-reduced-motion: no-preference) {
+  .home-benefit {
+    transition:
+      background-color 200ms ease-out,
+      scale 160ms ease-out;
+
+    &:active {
+      scale: 0.985;
+    }
+
+    :is(
+        .folder-print,
+        .folder-cover,
+        .pose-frames,
+        .prompt-print,
+        .prompt-hair,
+        .prompt-light,
+        .prompt-cursor,
+        .benefit-arrow
+      ) {
+      transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    &:is(:hover, :focus-visible, :active) {
+      .folder-print:first-child {
+        transform: translate(-9px, -6px) rotate(-9deg);
+      }
+      .folder-print:nth-child(2) {
+        transform: translateY(-10px);
+      }
+      .folder-print:last-child {
+        transform: translate(9px, -6px) rotate(9deg);
+      }
+      .folder-cover {
+        transform: scaleY(0.9);
+      }
+      .pose-frames {
+        transform: translateX(-3.625rem);
+      }
+      .prompt-print {
+        transform: rotate(-8deg) scale(1.04);
+      }
+      .prompt-hair {
+        transform: translate(10px, 3px) rotate(6deg);
+      }
+      .prompt-light {
+        transform: translate(18px, -2px) rotate(-4deg);
+      }
+      .prompt-cursor {
+        transform: translate(15px, -8px);
+      }
+      .benefit-arrow {
+        transform: translate(2px, -2px);
+      }
+    }
+  }
+}

@@ -6,7 +6,9 @@ export type HomeItem = Pick<
   'id' | 'name' | 'names' | 'category'
 >
 export type HomeCard = HomeItem &
-  Pick<BrowseItemView, 'thumbSrc' | 'thumbAspectRatio'>
+  Pick<BrowseItemView, 'thumbSrc' | 'thumbAspectRatio'> & {
+    thumbHasSideFill?: boolean
+  }
 export interface HomePortrait {
   imageSrc: string
   item: HomeItem
@@ -121,43 +123,29 @@ export const gallery = [
   ),
 ]
 
-export const libraries = {
-  hair: {
-    items: [
-      card(
-        'hair',
-        113,
-        '湿感短碎发',
-        'Wet-Look Choppy Crop',
-        'ウェットな束感ショート',
-        '554e3119-2428-4c69-a578-0ca46f4abd99.webp'
-      ),
-      card(
-        'hair',
-        118,
-        '长发大弯内扣',
-        'Long Layers with Inward C-Curls',
-        '大きな内巻きのレイヤーロング',
-        '0dd5be27-0324-4ef4-9194-f9054bb9c4c1.webp'
-      ),
-      card(
-        'hair',
-        147,
-        '高位双半马尾',
-        'High Half-Up Twin Ponytails',
-        '高めのハーフツイン',
-        '82705b89-d6d8-47e4-b236-76e7818c7368.webp'
-      ),
-      card(
-        'hair',
-        145,
-        '短狼尾半丸子头',
-        'Half-Up Topknot on a Short Wolf Cut',
-        'ショートウルフのハーフアップお団子',
-        '81ba67f8-02ec-4f31-af74-5b487607d556.webp'
-      ),
-    ],
+// 首页案例与发型三视图共用同一条素材的名称和编号。
+function hairReference(id: number, file: string): HomeCard {
+  const match = gallery.find((entry) => entry.item.id === id)
+  if (!match) {
+    throw new Error(`Missing homepage portrait for hair ${id}`)
+  }
+  return { ...match.item, thumbAspectRatio: 0.5, thumbSrc: image(file) }
+}
+
+const hairReferences: HomeCard[] = [
+  {
+    ...hairReference(33, '7b04a5c1-c0b0-4838-826c-a01d7c58e546.webp'),
+    // 这张旧缩略图把 1:2 的正面图用模糊侧边补成了 4:5。
+    thumbAspectRatio: 4 / 5,
+    thumbHasSideFill: true,
   },
+  hairReference(59, '47236577-0c91-4a89-9af0-c128e811af74.webp'),
+  hairReference(111, '3b59d192-b6e8-49c4-abf6-84ce7d5ecad0.webp'),
+  hairReference(66, '0748ff84-e5cc-437e-ac3a-e3561068b0a2.webp'),
+]
+
+export const libraries = {
+  hair: { items: hairReferences },
   pose: {
     items: [
       card(
@@ -195,6 +183,18 @@ export const libraries = {
     ],
   },
 }
+
+export const colorSample = {
+  imageSrc:
+    gallery.find(({ item }) => item.id === 106)?.imageSrc ??
+    gallery[0].imageSrc,
+  palette: ['#191310', '#6D1E1E', '#9A6855', '#B98E76', '#CCA58F', '#E9DBD4'],
+}
+
+export const lensSamples = [
+  { label: '24mm', src: image('lens/focal-24mm-b1aa98df.webp') },
+  { label: '85mm', src: image('lens/focal-85mm-7aff4f61.webp') },
+]
 
 export const titlePhotos = [
   ...gallery.map(({ imageSrc, item }) => ({

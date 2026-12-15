@@ -1,4 +1,4 @@
-import { ArrowRightIcon, SearchIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, SearchIcon } from 'lucide-react'
 import type { FormEvent, MouseEvent, RefObject, SyntheticEvent } from 'react'
 import { useCallback, useState } from 'react'
 import { ItemImage } from '@/components/catalog/item-image'
@@ -91,7 +91,7 @@ export function HomeIntro({
   )
 
   return (
-    <div className='grid items-center gap-x-[6%] gap-y-6 py-3 text-center md:grid-cols-2 md:py-4 md:text-left lg:py-6'>
+    <div className='grid items-center gap-x-[6%] gap-y-8 pb-3 text-center md:grid-cols-2 md:pb-4 md:text-left lg:pb-6'>
       <div>
         <h1
           aria-label={subject + library}
@@ -104,9 +104,24 @@ export function HomeIntro({
           {photos.length > 0 && <TitlePhotos photos={photos} />}
           {library}
         </h1>
-        <p className='text-muted-foreground mt-4 text-sm leading-relaxed tracking-tight text-balance max-[375px]:text-xs md:mt-[min(1.8vw,22px)] md:text-[clamp(14px,1.35vw,17px)]'>
+        <p className='text-muted-foreground mt-5 text-sm leading-relaxed tracking-tight text-balance max-[375px]:text-xs md:mt-6 md:text-[clamp(14px,1.35vw,17px)] lg:mt-7'>
           {m.home_page_description()}
         </p>
+        <ul className='mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-medium max-[375px]:gap-x-2 md:mt-5 md:justify-start lg:mt-6 lg:gap-x-8 lg:text-sm'>
+          {[
+            m.home_page_free(),
+            m.home_page_no_login(),
+            m.home_page_reusable(),
+          ].map((label) => (
+            <li
+              className='flex items-center gap-1 whitespace-nowrap'
+              key={label}
+            >
+              <CheckIcon aria-hidden className='size-4' />
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
       <div className='@container min-w-0 md:translate-y-2'>
         <form
@@ -136,7 +151,7 @@ export function HomeIntro({
             <ArrowRightIcon className='size-5' />
           </Button>
         </form>
-        <div className='mt-3 flex flex-wrap items-center justify-center gap-1.5 md:mt-4 md:ml-1 md:justify-start lg:gap-2 @max-[310px]:gap-1'>
+        <div className='mt-4 flex flex-wrap items-center justify-center gap-1.5 md:mt-5 md:ml-1 md:justify-start lg:gap-2 @max-[310px]:gap-1'>
           <span
             className={cn(
               'text-muted-foreground mr-1 text-xs lg:text-sm',

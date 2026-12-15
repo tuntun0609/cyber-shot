@@ -30,13 +30,14 @@ function resource(
 }
 
 test('首页精选与画廊按固定顺序展示，静态配置不包含提示词或点赞数', () => {
-  expect(libraries.hair.items.map((item) => item.id)).toEqual([
-    113, 118, 147, 145,
-  ])
+  expect(libraries.hair.items.map((item) => item.id)).toEqual([33, 59, 111, 66])
   expect(libraries.pose.items.map((item) => item.id)).toEqual([49, 39, 55, 136])
   expect(gallery.map(({ item }) => item.id)).toEqual([
     80, 106, 64, 2, 59, 111, 22, 33, 66, 95,
   ])
+  for (const cover of libraries.hair.items) {
+    expect(gallery.some(({ item }) => item.id === cover.id)).toBe(true)
+  }
   const cards = [...libraries.hair.items, ...libraries.pose.items]
   for (const item of [...cards, ...gallery.map((row) => row.item)]) {
     expect(item.names?.en).toBeTruthy()
