@@ -1,0 +1,235 @@
+---
+title: "How to write an AI portrait prompt, starting with a photo by the sea"
+description: "You asked for Japanese film. Why does the result look like a dress ad? We’ll work through 12 portraits, changing the pose, light and color a few words at a time."
+date: '2026-12-16'
+category: 提示词
+cover: https://img.portraitbase.cc/portraitbase/blog/portrait-styles/film-cover-0cfeb581.webp
+coverAlt: "A woman turns in the sea breeze, another sits by a café window on a rainy night, and a third stands in a red polka-dot dress beside a convertible at a California motel."
+coverAspectRatio: 2
+tools:
+  - prompt
+  - color
+---
+
+import { PhotoPair, PhotoPrompt } from '@/components/blog/photo-prompt'
+
+export const base = "Vertical 4:5 candid photograph. Natural skin texture, no beauty filter, type, border or watermark."
+
+Say you want a summer portrait by the sea. What would you type?
+
+> A beautiful woman with long black hair in a white dress, standing by the sea. Light and natural, Japanese film look.
+
+I’d start there too. If you like what comes back, you’re done.
+
+But say the sea is blue, the woman looks lovely, and she’s standing square to the camera so you can see every inch of that dress from the neckline down to the hem. It looks suspiciously like a product page.
+
+Before adding “more atmosphere,” I’d have her turn around.
+
+## Give her a reason to turn
+
+Keep the rest of the prompt. Replace “standing by the sea” with this.
+
+> She’s leaning over the rail of a ferry, looking out at the water. Someone calls her name. She glances back, her arms still resting on the rail. Frame her from the waist up.
+
+That takes care of what to do with her hands, too. For the moment just before she smiles, try “lips gently closed, eyes on the camera.”
+
+Now for the film look. I’m thinking of the kind of midday glare that makes you squint on the boat, and how pale and soft the prints look when you get them back. Here’s how I’d describe it.
+
+> The sun is behind her. A few reflections on the water go completely white. Her face is in shade but you can see her eyes. Pale turquoise water, a hint of cyan in her black hair, low contrast.
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/01-sea-breeze-9dc29b61.webp"
+  alt="A woman in a white dress glances back at the ferry rail, her long hair and blue scarf blowing to the left."
+  caption="Japanese color film"
+  base={base}
+  prompt="A 24-year-old Chinese woman with almond eyes and long straight black hair in an ivory puff-sleeve dress. She’s leaning over the rail of a ferry, looking out at the water. Someone calls her name. She glances back, her arms still resting on the rail, lips gently closed, eyes on the camera. A pale blue scarf and her hair blow to the left. Eye-level waist-up shot. Japanese 400H color negative look. The sun is behind her. A few reflections on the water go completely white. Her face is in shade but you can see her eyes. A hint of cyan in her black hair, pale mint-blue sea, low contrast and fine grain."
+/>
+
+I slipped in a pale blue scarf. Take it out and the wind can still catch her hair, but you lose that big patch of blue in the lower left. If the colors are what you like here, keep the scarf while you try a different dress or haircut.
+
+Open “Full prompt” under the picture to see how it fits together. You can do that with any of the photos below.
+
+## Why does “vintage” turn everything yellow?
+
+Let’s move our ferry ride to late afternoon. A bit of warmth would be nice. Ask for a “warm vintage filter” and you might get yellow water, a yellow dress and a decidedly yellow face.
+
+Both of these photos use red and blue. At the motel the red takes up a whole dress and a stretch of leather upholstery. In the cycling shot it’s just a pair of shoes.
+
+<PhotoPair>
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/08-motel-5c6058c3.webp"
+    alt="A woman in a red polka-dot dress rests a hand on the door of a cream convertible outside a California motel. Her eyes are closed and the wind lifts her hair."
+    caption="Vintage Americana"
+    base={base}
+    prompt="A 1990s California road trip, outside a roadside motel at noon. A 25-year-old Chinese woman with long wavy black hair, small gold hoops and a cherry-red sundress with tiny white polka dots. She has just stepped out of a vintage cream convertible. One hand still rests on the open door. She tips her face up into the wind, eyes closed, lips relaxed, hair blowing to the right. Shoot from just outside the car at a slightly low angle with a 35mm lens, framed to the hips. The door cuts diagonally across the bottom of the frame with a sliver of red leather seat behind it. The motel roof casts a diagonal shadow across ivory walls and pale blue doors. Two palm trees rise into a cobalt sky. Hard midday sun catches the chrome trim in a single bright glint. Vintage Americana, Kodak Ektar 100 color negative film, vivid reds, cool shadows and fine grain."
+  />
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/07-paris-73ad6dae.webp"
+    alt="A cyclist in a floral dress and red shoes passes a yellow wall with daisies in her basket."
+    caption="French vintage"
+    base={base}
+    prompt="A 25-year-old Chinese woman with chestnut waves, blue floral dress and red Mary Janes rides a green bicycle left to right along a stone lane. Both hands on the bars, daisies in the basket, dress trailing behind. Full-length side view across the street, both wheels visible. Dappled tree shadows on yellow plaster, pale blue shutters, afternoon sun. Vintage French color negative film."
+  />
+</PhotoPair>
+
+My favorite detail in the motel photo is that little flash of white on the chrome. It’s bright enough to make me squint. Her eyes are closed, her hair’s blowing across her cheek and one hand is still on the car door.
+
+“Standing next to a convertible” tends to put the photographer halfway across the parking lot. For this shot I only wanted enough of the car to see the red leather behind her.
+
+> Shoot from just outside the car, slightly below eye level, framing her to the hips. The cream door cuts across the bottom of the frame. The motel roof casts a diagonal shadow across pale blue doors.
+
+I used Kodak Ektar 100 for this vintage American look. If the whole photo comes out yellow, swap “warm vintage filter” for “hard midday sun, ivory walls, pale blue doors and cool shadows.” The dress and the car seats already give the picture plenty of warmth.
+
+For the French vintage shot I did want to be across the street. Both wheels fit in the frame, right down to the red shoe on the pedal. A yellow wall fills most of the background, with two shades of blue in the shutters and the dress.
+
+Back on the ferry, let’s keep the sea blue and bring a little evening warmth into the picture. Replace the hint of cyan in her hair with this.
+
+> The setting sun warms only the loose ends of her hair and the shoulder nearest the sun. Her dress stays white in the shade. The water is still pale blue.
+
+## How bright should a face by a window be?
+
+For an indoor portrait I’ll often put someone by a window. It’s so easy to type “natural window light” and move on.
+
+Both of these pictures fit that description.
+
+<PhotoPair>
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/03-beauty-7ad62c82.webp"
+    alt="A woman with a bob peeks out from behind her hand on a white bed."
+    caption="Korean editorial"
+    base={base}
+    prompt="A 24-year-old Chinese woman with a chin-length black bob and round eyes in lilac cotton pajamas lies on her back on white sheets. Shoot straight down. Head near the lower left, knees bent. She holds a hand against the sun, one eye peeking out as she smiles. White headphones on the pillow. Morning light through a sheer curtain dapples her fingers. Korean editorial, white and lavender gray."
+  />
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/06-train-0ffec200.webp"
+    alt="A short-haired traveler with a canvas bag stands in profile at a train window at sunset."
+    caption="Film still"
+    base={base}
+    prompt="A 27-year-old Chinese woman with short black hair, dark denim jacket, worn canvas tote and white wired earphones stands by the window of an old passenger train. Back to the aisle, one hand on the sill, face in profile. Frame to the knees over a seat back, with rows of empty seats. Orange dusk light traces her nose and cheek, carriage in deep teal shadow. A 35mm film still."
+  />
+</PhotoPair>
+
+In the bedroom, look at her palm. It’s in bright sun, yet you can still see the eye underneath and the folds in the white sheets. For this soft Korean editorial look I’d describe what’s around the window, too.
+
+> Morning light comes through a sheer white curtain. White sheets, lilac pajamas. Her hand blocks some of the sun, with finger shadows on her face and a little light still in her eye.
+
+One line I’d hate to leave out is “shoot straight down from above the bed.” Try moving the camera to the bedside. That hand could easily cover her whole face.
+
+On the train I’d happily let her face go darker. The sun catches her nose and lashes, and you can just make out a few empty seats. Light up the whole carriage and I find myself counting seats.
+
+When I want a film still like this one, I say where I’m happy to lose detail.
+
+> Shoot her profile from the aisle over a seat back. The sunset reaches only the window side of her face. Leave her denim jacket and the rows behind her in shadow.
+
+## It’s getting dark. Would you turn on the flash?
+
+You’ve been out all day. You stop at a café and get a booth by the window. Your friend props her head on her hand to watch the rain. You reach for your camera.
+
+I’d leave the flash off. Look at the red along the edge of her hair.
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/02-neon-f4071b1d.webp"
+  alt="A woman rests her head against her hand by a rainy window. Red neon catches her curls, with green soda in the foreground."
+  caption="Hong Kong neon"
+  base={base}
+  prompt="A 26-year-old Chinese woman with side-parted black waves, red lips, fine gold earrings and a black square-neck dress sits by a café window late at night. Elbow on the table, knuckles at her temple, quietly watching the rain. Chest-up across the table, soda glass out of focus. 800T tungsten film look, red halation from the neon outside spilling into her hair, green light reflected in the glass. Warm light on her face, teal shadows, deep blacks and visible grain."
+/>
+
+That’s the sign outside reflected in her curls. If I just write “Hong Kong night scene, red and green neon,” I sometimes end up with one red cheek and one green one. I’d give those colors somewhere else to go.
+
+> Red neon from the street catches the ends of her hair. The green light behind her reflects in the soda glass. A little warm light from inside the café falls on her face.
+
+Zoom in on the upper left. The red light bleeds past the edge of the tube. If you like that, ask for “a soft red halo around the neon tube.” I’d be quite specific about the tube. She’s wearing enough blush.
+
+Outside at the amusement park, your friends want a photo with the Ferris wheel. This time I’d turn the flash on.
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/04-wheel-a8198693.webp"
+  alt="Under the lights of a Ferris wheel, one friend looks up at the camera while the other smiles down at an instant print."
+  caption="CCD flash"
+  base={base}
+  prompt="Two 24-year-old Chinese women shoulder to shoulder at an amusement park on a summer evening. On the left, a woman with long wavy black hair in a white puff-sleeve dress has just looked up at the camera. Her friend on the right wears her hair in a bun and a red sundress. She looks down with a small smile at a fresh white-bordered instant print in her hand. Relaxed, closed lips, a few loose strands in the breeze. Waist-up from five feet away. Direct flash from an old CCD compact slightly overexposes cheeks and white sleeves. Background two stops darker, deep blue sky, warm Ferris wheel lights streaking slightly in the upper left, color noise in the shadows."
+/>
+
+Half the charm of that old CCD compact look is in the sky. There’s still some blue left. A burst of flash makes the two faces much brighter than everything behind them. If the lights of the park are competing with your friends, take out “dazzling night scene” and try this.
+
+> Just after sunset, the sky is still deep blue. Light both faces with direct flash at close range. Keep the background dark with a few lights from the Ferris wheel in the upper left.
+
+## What if my friends look like they’re posing?
+
+Imagine someone calling “over here!” The woman in white has already looked up. Her friend in red is still looking at the photo they just took. Give it another second and they’ll both be looking at you.
+
+I like that second before they’re ready. Try swapping “two happy friends posing together” for “one has just looked up, the other is still looking down at the instant print in her hand.” What if they’re both looking at the same thing?
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/09-arcade-4b55e904.webp"
+  alt="Two friends at a claw machine, one intent on the claw, one covering her smile."
+  caption="Y2K wide angle"
+  base={base}
+  prompt="Two 23-year-old Chinese friends in an early 2000s arcade. Ultra-wide view from inside a claw machine between pink plush toys. The woman in black braids, silver clips and a pink track jacket leans in to watch the metal claw at top left. Her friend behind her has short brown hair, black glasses and a mint shirt, hand over her mouth laughing. Blue and magenta reflections, mild fisheye and starbursts."
+/>
+
+You can tell who put the money in. One woman looks ready to climb into the machine. Her friend is already trying not to laugh.
+
+The line to borrow for this Y2K shot is “put the camera inside the claw machine, looking out between the toys.” From behind the players you’d get all the pink and blue lights and miss both expressions. Once the camera is in place, add “ultra-wide angle, blue and pink reflections in the glass.”
+
+You can do something similar with one person. Catch her halfway through something.
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/05-instant-21502fd5.webp"
+  alt="A woman in a checked headband holds a bitten peach over one eye beside a fruit basket."
+  caption="Instant film"
+  base={base}
+  prompt="A round-faced 23-year-old Chinese woman with faint freckles, brown curls tied up in red gingham, striped T-shirt and denim overalls. She covers one eye with a peach missing a bite, cheeks full, holding back a laugh. Apricot kitchen tiles, a basket of peaches in the lower right. Instant camera flash at close range, creamy highlights, dark corners and gently faded paper colors. No white margin."
+/>
+
+That missing bite matters. Try replacing the bitten peach with “a perfectly ripe, plump peach” and have her smile into the camera. You’re halfway to a fruit ad.
+
+This instant print uses front flash too. A few changes from the Ferris wheel shot make quite a difference. Put her close enough to the wall to cast a shadow behind her, warm the whites and darken the corners. If you only want the colors of an instant print, add “fill the frame, no white paper border.”
+
+## What can you let go blurry?
+
+It’s easy to ask for “razor-sharp detail everywhere” and a swish of motion in a skirt in the same breath. Try taking out the first part. Pick one detail you absolutely want to see.
+
+<PhotoPair>
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/10-mono-3f04e677.webp"
+    alt="A dancer stretches her arms in front of tall windows, her toes on the floor and skirt in motion."
+    caption="Black-and-white film"
+    base={base}
+    prompt="A 26-year-old Chinese dancer with a long black braid, long-sleeved black top and flowing black skirt turns barefoot in an old rehearsal room. One arm reaches for a high window, the other extends back. Toes touch the floor, skirt fanned out. Low full-length view. Gridded window light on wood. Black-and-white silver gelatin print, clear profile, soft motion in the hem and braid."
+  />
+  <PhotoPrompt
+    image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/11-shutter-eaea55ad.webp"
+    alt="A short-haired woman lifts her chin against a red backdrop. Hair and a metallic earring trail off to the left."
+    caption="Slow-sync flash"
+    base={base}
+    prompt="A 27-year-old Chinese woman with short black hair, red lips, a wide silver earring and a black high neck. Tight head-and-shoulders crop on the right against vermilion. She lifts her chin and turns, lips closed, gaze steady. Simulate a 1/8-second exposure with rear-curtain flash. Hair streaks left, the earring draws thin lines of light, the final flash freezes the eyes and profile. Bold red and black contrast, only one face in focus."
+  />
+</PhotoPair>
+
+For the dancer, it’s the point where her toes touch the floor. First I’d write “low angle, full length, include her toes and the floor.” Then “keep her profile clear, with a little movement in the braid and hem.” In black and white, a dark skirt can disappear into a dark wall. Keep that bright window behind her.
+
+Against the red backdrop I want to see her eyes. I also want to know she’s just turned her head. How do you fit both into one photo?
+
+> Her eyes and the outline of her face are sharp. Her hair trails off to the left. The silver earring draws a few fine lines of light behind it.
+
+That’s the effect I’m after with slow-sync flash. Feel free to use those words without specifying a shutter speed. If a second pair of eyes turns up, replace “motion blur on the subject” with “motion trails only on the ends of her hair and the earring.”
+
+One last picture. There’s a little softness here, too. This time, look at the umbrella.
+
+<PhotoPrompt
+  image="https://img.portraitbase.cc/portraitbase/blog/portrait-styles/12-mist-14f7e4e4.webp"
+  alt="A woman with a side braid looks down among blue and lilac hydrangeas. Drops of rain glow on her clear umbrella."
+  caption="Soft mist"
+  base={base}
+  prompt="A 24-year-old Chinese woman with a loose black side braid and pale linen dress walks down stone steps after morning rain. She looks down at drops on a clear umbrella, a hint of a closed-mouth smile. Three-quarter portrait through blurred hydrangeas. Phone mist filter, violet-blue petals and cool green leaves. Backlight through the umbrella, milky bloom on highlights, lifted blacks and low contrast. Keep her brows, eyes and individual water drops clear."
+/>
+
+You can still count the drops along the edge. It’s the light around them that spreads. That’s what I like about a mist filter on a phone. If her eyebrows are disappearing, swap “dreamy blur throughout” for “only the backlit umbrella rim and drops have a white glow, eyes and brows stay clear.”
+
+Try it on the ferry photo we started with. Leave the woman, the dress and the scarf alone. Borrow the glow from the umbrella.
+
+> A thin white halo surrounds the brightest reflections on the water. Keep the nearer eye and the few strands of hair lifting in the wind sharp.
+
+Put the two versions side by side. Check the eyes, then the water. If you like the sea in the second and her face in the first, use the first picture as your reference and ask for just one edit. “Keep her exactly as she is. Change only the glints on the water behind her.”

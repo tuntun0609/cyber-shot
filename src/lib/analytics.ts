@@ -21,6 +21,7 @@ let googleInitialized = false
 let measuredPage: PageView | null = null
 
 export type PromptCopySource =
+  | 'blog'
   | 'catalog_card'
   | 'catalog_detail'
   | 'case_gallery'
