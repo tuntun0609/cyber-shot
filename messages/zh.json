@@ -1,6 +1,9 @@
 {
   "color_analysis_failed": "图片分析失败，请重新选择图片。",
   "catalog_detail_title": "{name} · {category}参考图与 AI 提示词",
+  "hair_detail_title": "{name} · 发型三视图与 AI 绘画提示词",
+  "hair_detail_site": "在 PortraitBase 下载发型三视图，复制 AI 提示词。",
+  "hair_detail_prompt": "发型描述与 AI 提示词",
   "catalog_detail_description": "查看「{name}」的 AI 绘画与人物写真参考图，支持下载高清原图并一键复制中英文 AI 人像提示词。",
   "seo_hair_title": "AI 绘画发型库：三视图参考与中英文提示词",
   "seo_pose_title": "AI 绘画人物姿势库：白模线稿参考与中英文提示词",

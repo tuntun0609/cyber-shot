@@ -162,7 +162,13 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
   return (
     <Card aria-labelledby='prompt-heading' role='region'>
       <CardHeader className='flex flex-wrap items-center justify-between gap-2'>
-        <CardTitle id='prompt-heading'>{m.case_gallery_prompt()}</CardTitle>
+        <CardTitle id='prompt-heading'>
+          {item.category === 'hair' ? (
+            <h2>{m.hair_detail_prompt()}</h2>
+          ) : (
+            m.case_gallery_prompt()
+          )}
+        </CardTitle>
         <CardAction>
           <ToggleGroup
             aria-label={m.item_detail_prompt_language()}

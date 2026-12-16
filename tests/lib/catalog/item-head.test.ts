@@ -3,6 +3,7 @@ import { absoluteUrl } from '@/lib/canonical'
 import { catalogItemHead } from '@/lib/catalog/item-head'
 import type { ItemView } from '@/lib/catalog/view'
 import { pageMeta, shareImageMeta } from '@/lib/site'
+import { paraglideMiddleware } from '@/paraglide/server'
 
 function makeItem(overrides: Partial<ItemView> = {}): ItemView {
   return {
@@ -19,6 +20,79 @@ function makeItem(overrides: Partial<ItemView> = {}): ItemView {
     ...overrides,
   }
 }
+
+async function localizedMeta(locale: string, item: ItemView) {
+  const response = await paraglideMiddleware(
+    new Request(
+      `https://portraitbase.cc/${locale}/${item.category}/${item.id}`
+    ),
+    () => Response.json(catalogItemHead({ loaderData: item }).meta)
+  )
+  return response.json()
+}
+
+test('发型详情用提示词生成搜索和分享摘要，保留完整正文', async () => {
+  const item = makeItem({ promptZh: '  高马尾，\n  发尾微卷。  ' })
+  const meta = await localizedMeta('zh', item)
+  const content =
+    '高马尾， 发尾微卷。 在 PortraitBase 下载发型三视图，复制 AI 提示词。'
+  expect(meta).toContainEqual({
+    title: '高马尾 · 发型三视图与 AI 绘画提示词 · PortraitBase',
+  })
+  expect(meta).toContainEqual({ content, name: 'description' })
+  expect(meta).toContainEqual({ content, property: 'og:description' })
+  expect(meta).toContainEqual({ content, name: 'twitter:description' })
+  expect(item.promptZh).toBe('  高马尾，\n  发尾微卷。  ')
+})
+
+test('三语超长提示词仅截断摘要，保留网站说明、完整字符和英文单词', async () => {
+  const item = makeItem({
+    promptEn: 'wavy ponytail '.repeat(20),
+    promptJa: '毛先にカールをつけたポニーテール。'.repeat(10),
+    promptZh: '发尾微卷💇'.repeat(40),
+  })
+  const [zh, ja, en] = await Promise.all([
+    localizedMeta('zh', item),
+    localizedMeta('ja', item),
+    localizedMeta('en', item),
+  ])
+  expect(zh).toContainEqual({
+    name: 'description',
+    content: `${'发尾微卷💇'.repeat(13)}… 在 PortraitBase 下载发型三视图，复制 AI 提示词。`,
+  })
+  expect(ja).toContainEqual({
+    name: 'description',
+    content: `${item.promptJa?.slice(0, 66)}… PortraitBaseで髪型の三面図とAIプロンプトを公開中。`,
+  })
+  expect(en).toContainEqual({
+    name: 'description',
+    content: `${'wavy ponytail '.repeat(6)}wavy… Get three-view hair references and AI prompts on PortraitBase.`,
+  })
+})
+
+test('日语提示词缺失时使用日文介绍，其他类别沿用原有标题和摘要', async () => {
+  const ja = await localizedMeta(
+    'ja',
+    makeItem({ names: { ja: 'ポニーテール' } })
+  )
+  expect(ja).toContainEqual({
+    content:
+      '「ポニーテール」のAIイラスト・人物生成向け参考画像を確認・ダウンロードできます。制作に使える中国語・英語のAIプロンプト付き。',
+    name: 'description',
+  })
+  const pose = await localizedMeta(
+    'zh',
+    makeItem({ category: 'pose', name: '托腮' })
+  )
+  expect(pose).toContainEqual({
+    title: '托腮 · 动作参考图与 AI 提示词 · PortraitBase',
+  })
+  expect(pose).toContainEqual({
+    content:
+      '查看「托腮」的 AI 绘画与人物写真参考图，支持下载高清原图并一键复制中英文 AI 人像提示词。',
+    name: 'description',
+  })
+})
 
 test('absoluteUrl keeps remote URLs intact and resolves relative paths against the site origin', () => {
   expect(absoluteUrl('https://img.portraitbase.cc/portraitbase/a.webp')).toBe(
