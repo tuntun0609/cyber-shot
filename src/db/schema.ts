@@ -78,6 +78,25 @@ export const catalogItems = sqliteTable(
 
 export type CatalogRow = typeof catalogItems.$inferSelect
 
+// 1 为发型，2 为姿势。卡片由触发器维护，排名只在影响相似度的字段变化时失效。
+export const recommendationSnapshots = sqliteTable(
+  'catalog_recommendation_snapshots',
+  {
+    id: integer('id').primaryKey(),
+    cards: text('cards').notNull(),
+    related: text('related'),
+    revision: integer('revision').notNull().default(0),
+  },
+  (t) => [
+    check('recommendation_snapshot_id_check', sql`${t.id} IN (1, 2)`),
+    check('recommendation_cards_check', sql`json_type(${t.cards}) = 'object'`),
+    check(
+      'recommendation_related_check',
+      sql`json_type(${t.related}) = 'object'`
+    ),
+  ]
+)
+
 // 仅保留 id = 1，计数由 catalog_items 上的触发器维护。
 export const catalogLibraryCounts = sqliteTable(
   'catalog_library_counts',

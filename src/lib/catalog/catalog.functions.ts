@@ -2,12 +2,13 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { getDb } from '../../db/client'
-import { getCatalogViews, getItem, toView } from '.'
+import { getCatalogViews, getItem, imageUrl, toView } from '.'
 import { getItemCases } from './cases.server'
 import {
   getCachedCatalogViews,
-  readCachedItemTranslations,
+  readCachedTranslator,
 } from './catalog-cache.server'
+import { getSimilarItems } from './recommendation-snapshots.server'
 import { isBrowseCategory, isCategory } from './view'
 
 export const loadCatalog = createServerFn().handler(() =>
@@ -36,13 +37,23 @@ export const loadCatalogItem = createServerFn()
       throw notFound()
     }
     const db = await getDb()
-    const [cases, translations] = await Promise.all([
+    const [cases, translate, similar] = await Promise.all([
       isBrowseCategory(item.category) ? getItemCases(db, item.id) : [],
-      readCachedItemTranslations(db, item),
+      readCachedTranslator(db, item),
+      getSimilarItems(db, item),
     ])
     return {
       ...toView(item),
-      ...translations,
+      ...translate(item),
+      similar: similar.map((card) => ({
+        ...translate(card),
+        category: item.category,
+        id: card.id,
+        name: card.name,
+        tags: card.tags,
+        thumbSrc: imageUrl(card.thumb),
+        thumbAspectRatio: card.thumbAspectRatio ?? undefined,
+      })),
       cases,
       likeCount: item.likeCount,
     }

@@ -1,11 +1,12 @@
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { adminMiddleware } from '@/lib/admin/auth/middleware'
 import { getBucket, getDb } from '../../db/client'
 import { catalogCases, catalogItems } from '../../db/schema'
 import { getCatalogViews, toView } from '../catalog'
 import { getAdminItemCases } from '../catalog/cases.server'
+import { refreshRecommendations } from '../catalog/recommendation-snapshots.server'
 import { readItemTranslations } from '../catalog/translations.server'
 import { isBrowseCategory } from '../catalog/view'
 import { getEnv } from '../env'
@@ -152,6 +153,7 @@ export const createItem = createServerFn({ method: 'POST' })
           updatedAt: now,
         })
         .returning({ id: catalogItems.id })
+      await refreshRecommendations(db, data.category)
       return { id: created.id }
     })
   )
@@ -206,6 +208,15 @@ export const updateItem = createServerFn({ method: 'POST' })
       })
       await db.batch([update, ...nameWrites])
 
+      if (!old.deprecated) {
+        const rerank =
+          old.gender !== data.gender ||
+          JSON.stringify(old.tags) !== JSON.stringify(data.tags)
+        if (rerank || old.name !== data.name || data.image) {
+          await refreshRecommendations(db, old.category, rerank)
+        }
+      }
+
       // 数据库已指向新图，再清理被替换的旧对象
       await deleteObjects(
         [
@@ -224,10 +235,19 @@ export const setDeprecated = createServerFn({ method: 'POST' })
   .handler(({ data }) =>
     logAdminOperation('item.set_deprecated', data, async () => {
       const db = await getDb()
-      await db
+      const [changed] = await db
         .update(catalogItems)
         .set({ deprecated: data.deprecated, updatedAt: new Date() })
-        .where(eq(catalogItems.id, data.id))
+        .where(
+          and(
+            eq(catalogItems.id, data.id),
+            eq(catalogItems.deprecated, !data.deprecated)
+          )
+        )
+        .returning({ category: catalogItems.category })
+      if (changed) {
+        await refreshRecommendations(db, changed.category)
+      }
       return { id: data.id }
     })
   )
@@ -236,7 +256,10 @@ export const deleteItem = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
   .validator((input: unknown) => deleteItemSchema.parse(input))
   .handler(({ data }) =>
-    logAdminOperation('item.delete', data, async () =>
-      deleteCatalogItem(await getDb(), data)
-    )
+    logAdminOperation('item.delete', data, async () => {
+      const db = await getDb()
+      const deleted = await deleteCatalogItem(db, data)
+      await refreshRecommendations(db, data.category)
+      return deleted
+    })
   )

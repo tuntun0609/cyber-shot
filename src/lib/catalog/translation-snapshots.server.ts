@@ -51,13 +51,17 @@ export async function readCatalogWithTranslations(
 }
 
 export async function readItemTranslationSnapshots(db: Db, item: CatalogRow) {
+  return (await readSnapshotTranslator(db))(item)
+}
+
+export async function readSnapshotTranslator(db: Db) {
   const snapshots = selectSnapshots(db)
   let dictionaries = await snapshots
   if (dictionaries.length < 2) {
     const [, fresh] = await db.batch([rebuildMissingSnapshots(db), snapshots])
     dictionaries = fresh
   }
-  return createTranslator(dictionaries)(item)
+  return createTranslator(dictionaries)
 }
 
 function createTranslator(
@@ -70,7 +74,7 @@ function createTranslator(
   }
   const byItem: Record<number, Translations> = JSON.parse(names.payload)
   const byName: Record<string, CatalogTag> = JSON.parse(tags.payload)
-  return (row: CatalogRow) => ({
+  return (row: Pick<CatalogRow, 'id' | 'tags'>) => ({
     names: byItem[row.id] ?? {},
     tagEntries: [...new Set(row.tags)].flatMap((zh) =>
       Object.hasOwn(byName, zh) ? [byName[zh]] : []

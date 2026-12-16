@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CaseGallery } from '@/components/catalog/case-gallery'
 import { ItemDetail } from '@/components/catalog/item-detail'
+import { SimilarItems } from '@/components/catalog/similar-items'
 import { SiteHeader } from '@/components/site/site-header'
 import {
   Breadcrumb,
@@ -60,8 +61,9 @@ function ItemPage() {
           </BreadcrumbList>
         </Breadcrumb>
         <div className='grid gap-6 md:gap-8'>
-          <ItemDetail item={item} />
+          <ItemDetail item={item} key={item.id} />
           <CaseGallery cases={item.cases} name={itemName(item)} />
+          <SimilarItems item={item} items={item.similar} />
         </div>
       </main>
     </>

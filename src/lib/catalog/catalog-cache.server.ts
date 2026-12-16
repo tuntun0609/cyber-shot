@@ -1,6 +1,6 @@
 import type { Db } from '@/db'
 import type { CatalogRow } from '@/db/schema'
-import { readItemTranslationSnapshots } from './translation-snapshots.server'
+import { readSnapshotTranslator } from './translation-snapshots.server'
 import type { BrowseItemView } from './view'
 
 export const CATALOG_CACHE_TTL = 5 * 60_000
@@ -38,15 +38,29 @@ export async function readCachedItemTranslations(
   item: CatalogRow,
   now = Date.now()
 ) {
-  const view =
+  return (await readCachedTranslator(db, item, now))(item)
+}
+
+// 详情和所有推荐卡片共用同一份翻译，禁止逐卡片查询。
+export async function readCachedTranslator(
+  db: Db,
+  item: CatalogRow,
+  now = Date.now()
+) {
+  const views =
     cached && cached.expires > now
-      ? await cached.views.then(
-          (views) => views.find((entry) => entry.id === item.id),
-          () => undefined
-        )
+      ? await cached.views.catch(() => undefined)
       : undefined
-  if (view?.names && view.tagEntries && sameTags(view.tags, item.tags)) {
-    return { names: view.names, tagEntries: view.tagEntries }
+  const find = (row: Pick<CatalogRow, 'id' | 'tags'>) =>
+    views?.find(
+      (entry) => entry.id === row.id && sameTags(entry.tags, row.tags)
+    )
+  const view = find(item)
+  if (view?.names && view.tagEntries) {
+    return (row: Pick<CatalogRow, 'id' | 'tags'>) => {
+      const entry = row.id === item.id ? view : find(row)
+      return { names: entry?.names ?? {}, tagEntries: entry?.tagEntries ?? [] }
+    }
   }
-  return readItemTranslationSnapshots(db, item)
+  return readSnapshotTranslator(db)
 }

@@ -83,6 +83,8 @@
   "copy_button_copied_to_clipboard": "クリップボードにコピーしました",
   "copy_button_copy_failed_select_the_text_and_copy_it_ma": "コピーできませんでした。テキストを選択してコピーしてください。",
   "copy_button_copied": "コピー済み",
+  "item_detail_similar": "似ている素材",
+  "item_detail_more": "もっと見る",
   "item_detail_preview_image": "プレビュー画像",
   "item_detail_original": "元画像",
   "item_detail_skeleton": "骨格図",
