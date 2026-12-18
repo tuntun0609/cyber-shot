@@ -31,7 +31,7 @@ export const loadCatalogItem = createServerFn()
   .handler(async ({ data }) => {
     const { category, id } = data
     const item = isCategory(category)
-      ? await getItem(category, Number(id))
+      ? await getItem(category, Number(id), 'detail')
       : undefined
     if (!item) {
       throw notFound()

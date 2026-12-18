@@ -35,7 +35,7 @@ const sameTags = (a: string[], b: string[]) =>
 // 列表缓存有效时复用其中的译文，不为单条请求触发全量加载；未命中或标签已变更时读取快照。
 export async function readCachedItemTranslations(
   db: Db,
-  item: CatalogRow,
+  item: Pick<CatalogRow, 'id' | 'tags'>,
   now = Date.now()
 ) {
   return (await readCachedTranslator(db, item, now))(item)
@@ -44,7 +44,7 @@ export async function readCachedItemTranslations(
 // 详情和所有推荐卡片共用同一份翻译，禁止逐卡片查询。
 export async function readCachedTranslator(
   db: Db,
-  item: CatalogRow,
+  item: Pick<CatalogRow, 'id' | 'tags'>,
   now = Date.now()
 ) {
   const views =

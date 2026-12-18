@@ -4,27 +4,35 @@ import * as m from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 import { itemName } from './translations'
 import type { ItemView } from './view'
-import { CATEGORY_LABELS, itemImageAlt, itemPrompts } from './view'
+import {
+  CATEGORY_LABELS,
+  hairDescription,
+  itemImageAlt,
+  itemPrompts,
+} from './view'
 
 const SENTENCE_END = /[。.!?！？…]$/u
 const TRAILING_PUNCTUATION = /[\s,，、。.!?！？]+$/u
 
-function hairDescription(item: ItemView, name: string) {
+function hairSummary(item: ItemView, name: string) {
   const locale = getLocale()
   const { selected } = itemPrompts(item, locale)
-  const prompt = selected.text.trim().replace(/\s+/gu, ' ')
-  if (selected.locale !== locale || !prompt) {
+  const source =
+    hairDescription(item, locale) ??
+    (selected.locale === locale ? selected.text.trim() : '')
+  if (!source) {
     return m.catalog_detail_description({ name })
   }
 
-  // 只截断提示词，给完整的网站介绍和分隔空格留出长度。
+  // 正文保持完整，摘要为网站说明和分隔空格预留空间。
+  const text = source.replace(/\s+/gu, ' ')
   const site = m.hair_detail_site()
   const available = (locale === 'en' ? 160 : 100) - Array.from(site).length - 1
-  const chars = Array.from(prompt)
+  const chars = Array.from(text)
   if (chars.length <= available) {
     const stop = locale === 'en' ? '.' : '。'
-    const complete = chars.length === available || SENTENCE_END.test(prompt)
-    return `${prompt}${complete ? '' : stop} ${site}`
+    const complete = chars.length === available || SENTENCE_END.test(text)
+    return `${text}${complete ? '' : stop} ${site}`
   }
 
   let end = available - 1
@@ -58,9 +66,7 @@ export function catalogItemHead({
             category: CATEGORY_LABELS[item.category],
             name,
           }),
-      hair
-        ? hairDescription(item, name)
-        : m.catalog_detail_description({ name }),
+      hair ? hairSummary(item, name) : m.catalog_detail_description({ name }),
       shareSrc ? { alt: itemImageAlt(item), src: shareSrc } : undefined
     ),
   }

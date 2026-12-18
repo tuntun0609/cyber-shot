@@ -14,7 +14,12 @@ import {
   getSimilarItems,
   refreshRecommendations,
 } from '@/lib/catalog/recommendation-snapshots.server'
-import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
+import {
+  createTestPlatform,
+  migrate,
+  migrationFiles,
+  seedLegacyItems,
+} from '../../db/platform'
 
 const item = {
   category: 'hair',
@@ -38,10 +43,8 @@ test('迁移回填分类快照，并发只补算一次，缓存过期按主键�
     const index = migrationFiles.indexOf('0015_recommendation_snapshots.sql')
     expect(index).toBeGreaterThan(0)
     await migrate(DB, migrationFiles.slice(0, index))
-    await db
-      .insert(catalogItems)
-      .values(Array.from({ length: 6 }, (_, i) => hair(i + 1)))
-    await db.insert(catalogItems).values([
+    await seedLegacyItems(DB, [
+      ...Array.from({ length: 6 }, (_, i) => hair(i + 1)),
       { ...hair(7), deprecated: true },
       { ...hair(8), category: 'pose' },
       { ...hair(9), category: 'body' },

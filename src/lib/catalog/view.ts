@@ -43,6 +43,9 @@ export const GENDER_LABELS: Record<ItemView['gender'], string> = {
 export interface ItemView extends TranslatedItem {
   category: Category
   deprecated: boolean
+  descriptionEn?: string
+  descriptionJa?: string
+  descriptionZh?: string
   gender: 'female' | 'male' | 'any'
   id: number
   imageAspectRatio?: number
@@ -73,6 +76,19 @@ export const COPY_PROMPT_LABELS = {
   ja: m.catalog_browser_copy_japanese,
   zh: m.catalog_browser_copy_chinese,
 } satisfies Record<Locale, () => string>
+
+// 介绍只展示当前语言，避免正文和搜索摘要混入其他语言。
+export function hairDescription(item: ItemView, locale: Locale) {
+  if (item.category !== 'hair') {
+    return
+  }
+  const descriptions = {
+    en: item.descriptionEn,
+    ja: item.descriptionJa,
+    zh: item.descriptionZh,
+  }
+  return descriptions[locale]?.trim() || undefined
+}
 
 export function itemPrompts(
   item: Pick<ItemView, 'promptEn' | 'promptJa' | 'promptZh'>,

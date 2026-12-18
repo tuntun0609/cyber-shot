@@ -11,7 +11,12 @@ import {
 import { getCatalogViews } from '@/lib/catalog'
 import { readItemTranslationSnapshots } from '@/lib/catalog/translation-snapshots.server'
 import { readItemTranslations } from '@/lib/catalog/translations.server'
-import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
+import {
+  createTestPlatform,
+  migrate,
+  migrationFiles,
+  seedLegacyItems,
+} from '../../db/platform'
 
 const item = {
   category: 'hair',
@@ -33,30 +38,10 @@ test('升级时聚合已有翻译，命中快照时只读在架素材和两行�
     expect(index).toBeGreaterThan(0)
     await migrate(DB, migrationFiles.slice(0, index))
     const db = createDb(DB)
-    // 当前 schema 含后续迁移新增的列，升级前的素材行按旧表结构写入。
-    const insertLegacyItem = (
-      id: number,
-      tags: string[],
-      deprecated: boolean
-    ) =>
-      DB.prepare(
-        'INSERT INTO catalog_items (id, category, gender, image, name, prompt_en, prompt_zh, tags, thumb, deprecated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      )
-        .bind(
-          id,
-          item.category,
-          item.gender,
-          item.image,
-          item.name,
-          item.promptEn,
-          item.promptZh,
-          JSON.stringify(tags),
-          item.thumb,
-          Number(deprecated)
-        )
-        .run()
-    await insertLegacyItem(1, [...item.tags], false)
-    await insertLegacyItem(2, [], true)
+    await seedLegacyItems(DB, [
+      { ...item, tags: [...item.tags] },
+      { ...item, id: 2, tags: [], deprecated: true },
+    ])
     await db.insert(itemTranslations).values([
       { itemId: 1, locale: 'en', name: 'Hair' },
       { itemId: 1, locale: 'ja', name: '髪型' },

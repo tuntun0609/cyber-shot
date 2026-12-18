@@ -11,10 +11,10 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { act, createRef } from 'react'
 import type { Root } from 'react-dom/client'
 import type {
-  PromptDraft,
-  PromptEditorHandle,
-} from '@/components/admin/item-prompt-editor'
-import { ItemPromptEditor } from '@/components/admin/item-prompt-editor'
+  ItemTextDraft,
+  TextEditorHandle,
+} from '@/components/admin/item-text-editor'
+import { ItemTextEditor } from '@/components/admin/item-text-editor'
 
 let host: HTMLDivElement
 let root: Root
@@ -38,16 +38,19 @@ afterAll(async () => {
   await GlobalRegistrator.unregister()
 })
 
-function setup(initial: PromptDraft) {
-  const ref = createRef<PromptEditorHandle>()
+function setup(
+  initial: ItemTextDraft,
+  kind: 'prompt' | 'description' = 'prompt'
+) {
+  const ref = createRef<TextEditorHandle>()
   let values = initial
-  const writes = mock((key: keyof PromptDraft, text: string) => {
+  const writes = mock((key: keyof ItemTextDraft, text: string) => {
     values = { ...values, [key]: text }
     render()
   })
   function render() {
     root.render(
-      <ItemPromptEditor onChange={writes} ref={ref} values={values} />
+      <ItemTextEditor kind={kind} onChange={writes} ref={ref} values={values} />
     )
   }
   act(render)
@@ -117,4 +120,27 @@ test('旧素材默认定位缺失的日译，保存校验可定位并聚焦隐�
   expect(field().required).toBe(true)
   expect(document.activeElement).toBe(field())
   expect(writes).not.toHaveBeenCalled()
+})
+
+test('发型介绍三语均可选填，切换时保留修改并允许清除单个译文', () => {
+  const { writes } = setup(
+    { descriptionZh: '轻盈的短发', descriptionJa: 'ショート' },
+    'description'
+  )
+  expect(field().name).toBe('descriptionEn')
+  expect(field().required).toBe(false)
+  expect(host.querySelector('aside p')?.textContent).toBe('轻盈的短发')
+  expect(host.querySelector('#prompt-ja-hint')).toBeNull()
+  edit('Light short hair')
+  select('日文')
+  expect(field().value).toBe('ショート')
+  edit('')
+  select('中文')
+  expect(field().required).toBe(false)
+  select('英文')
+  expect(field().value).toBe('Light short hair')
+  expect(writes.mock.calls).toEqual([
+    ['descriptionEn', 'Light short hair'],
+    ['descriptionJa', ''],
+  ])
 })

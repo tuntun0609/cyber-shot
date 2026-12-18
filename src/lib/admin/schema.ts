@@ -10,6 +10,7 @@ export type ImageExtension = (typeof IMAGE_EXTENSIONS)[number]
 export const NAME_MAX = 50
 export const TRANSLATED_NAME_MAX = 160
 export const PROMPT_MAX = 1000
+export const DESCRIPTION_MAX = 1000
 const TAG_MAX = 20
 const TAGS_MAX = 10
 
@@ -40,7 +41,18 @@ const uploadedImageSchema = z.object({
   key: uploadKeySchema,
 })
 
+// 未提交的语言保持不变，显式清空时写入 NULL。
+const description = z
+  .string()
+  .trim()
+  .max(DESCRIPTION_MAX)
+  .transform((text) => text || null)
+  .nullish()
+
 const fields = {
+  descriptionEn: description,
+  descriptionJa: description,
+  descriptionZh: description,
   gender: z.enum(['female', 'male', 'any']),
   name: requiredText(NAME_MAX),
   promptEn: requiredText(PROMPT_MAX),

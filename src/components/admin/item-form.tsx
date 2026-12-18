@@ -8,10 +8,10 @@ import type { UploadedImage } from '@/components/admin/image-field'
 import { ImageField } from '@/components/admin/image-field'
 import { ItemNameEditor } from '@/components/admin/item-name-editor'
 import type {
-  PromptDraft,
-  PromptEditorHandle,
-} from '@/components/admin/item-prompt-editor'
-import { ItemPromptEditor } from '@/components/admin/item-prompt-editor'
+  ItemTextDraft,
+  TextEditorHandle,
+} from '@/components/admin/item-text-editor'
+import { ItemTextEditor } from '@/components/admin/item-text-editor'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,6 +41,9 @@ import type { Locale } from '@/lib/i18n/routing'
 const TAG_SPLIT = /[,，]/u
 const TAG_SUGGESTION_LIMIT = 10
 const FIELD_LABELS: Record<string, string> = {
+  descriptionEn: '英文发型介绍',
+  descriptionJa: '日文发型介绍',
+  descriptionZh: '中文发型介绍',
   gender: '性别',
   image: '图片',
   name: '中文原名',
@@ -121,9 +124,10 @@ export function ItemForm({
   const [gender, setGender] = useState<Gender>(initial?.gender ?? 'any')
   const [name, setName] = useState(initial?.name ?? '')
   const [editedNames, setEditedNames] = useState<Translations>({})
-  const promptEditor = useRef<PromptEditorHandle | null>(null)
-  // 中英文每次提交；日文只在编辑后提交，以免覆盖其他管理员刚补的译文。
-  const [prompts, setPrompts] = useState<PromptDraft>({
+  const descriptionEditor = useRef<TextEditorHandle | null>(null)
+  const promptEditor = useRef<TextEditorHandle | null>(null)
+  // 只预填必填提示词，选填内容仅提交编辑过的语言，避免覆盖其他管理员的修改。
+  const [texts, setTexts] = useState<ItemTextDraft>({
     promptEn: initial?.promptEn,
     promptZh: initial?.promptZh,
   })
@@ -155,9 +159,9 @@ export function ItemForm({
       setEditedNames((draft) => ({ ...draft, [locale]: value }))
     }
   }, [])
-  const handlePrompt = useCallback(
-    (field: keyof PromptDraft, value: string) => {
-      setPrompts((draft) => ({ ...draft, [field]: value }))
+  const handleText = useCallback(
+    (field: keyof ItemTextDraft, value: string) => {
+      setTexts((draft) => ({ ...draft, [field]: value }))
     },
     []
   )
@@ -185,7 +189,7 @@ export function ItemForm({
   )
 
   const submit = useCallback(async () => {
-    const base = { gender, name, ...prompts, tags }
+    const base = { gender, name, ...texts, tags }
     if (!(initial || image)) {
       toast.error('请上传图片')
       return
@@ -206,6 +210,7 @@ export function ItemForm({
         })
     if (!parsed.success) {
       const field = String(parsed.error.issues[0]?.path[0] ?? '')
+      descriptionEditor.current?.focusField(field)
       promptEditor.current?.focusField(field)
       toast.error(`请检查「${FIELD_LABELS[field] ?? '表单'}」`)
       return
@@ -238,7 +243,7 @@ export function ItemForm({
     image,
     initial,
     name,
-    prompts,
+    texts,
     router,
     skeleton,
     tags,
@@ -337,12 +342,26 @@ export function ItemForm({
             </div>
           </CardContent>
         </Card>
-        <ItemPromptEditor
-          onChange={handlePrompt}
+        {category === 'hair' && (
+          <ItemTextEditor
+            kind='description'
+            onChange={handleText}
+            ref={descriptionEditor}
+            values={{
+              descriptionZh: initial?.descriptionZh,
+              descriptionEn: initial?.descriptionEn,
+              descriptionJa: initial?.descriptionJa,
+              ...texts,
+            }}
+          />
+        )}
+        <ItemTextEditor
+          kind='prompt'
+          onChange={handleText}
           ref={promptEditor}
           values={{
-            ...prompts,
-            promptJa: prompts.promptJa ?? initial?.promptJa,
+            ...texts,
+            promptJa: texts.promptJa ?? initial?.promptJa,
           }}
         />
         {children}

@@ -219,3 +219,38 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
     property: 'og:image:type',
   })
 })
+
+test('详情和搜索、分享摘要优先使用当前语言介绍，日语无需先有提示词', async () => {
+  const item = makeItem({
+    descriptionZh: '  高马尾，\n  发尾轻盈。 ',
+    descriptionJa: '毛先が軽いポニーテール。',
+    descriptionEn: 'A high ponytail with airy ends.',
+  })
+  await Promise.all(
+    [
+      ['zh', '高马尾， 发尾轻盈。'],
+      ['ja', '毛先が軽いポニーテール。'],
+      ['en', 'A high ponytail with airy ends.'],
+    ].map(async ([locale, lead]) => {
+      const meta = await localizedMeta(locale, item)
+      const content = expect.stringContaining(lead)
+      expect(meta).toContainEqual({ name: 'description', content })
+      expect(meta).toContainEqual({ property: 'og:description', content })
+      expect(meta).toContainEqual({ name: 'twitter:description', content })
+    })
+  )
+})
+
+test('缺译和空白介绍不借用其他语言，保留原提示词或默认摘要，姿势不展示发型介绍', async () => {
+  const item = makeItem({ descriptionZh: '仅中文', descriptionEn: '  \n ' })
+  await Promise.all(
+    ['en', 'ja'].map(async (locale) => {
+      expect(await localizedMeta(locale, item)).toEqual(
+        await localizedMeta(locale, makeItem())
+      )
+    })
+  )
+  expect(await localizedMeta('zh', { ...item, category: 'pose' })).toEqual(
+    await localizedMeta('zh', makeItem({ category: 'pose' }))
+  )
+})

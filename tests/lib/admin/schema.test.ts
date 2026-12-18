@@ -148,3 +148,27 @@ describe('updateItemSchema', () => {
     expect(okUpdate({ ...update, id: 1.5 })).toBe(false)
   })
 })
+
+test('发型介绍三语可独立提交，未提交保留，空白清除，过长拒绝', () => {
+  const created = createItemSchema.parse({
+    ...base,
+    category: 'hair',
+    descriptionZh: '  柔和的短发。  ',
+    descriptionEn: '  Soft short hair.  ',
+    descriptionJa: '  ショート。  ',
+  })
+  expect(created).toMatchObject({
+    descriptionZh: '柔和的短发。',
+    descriptionEn: 'Soft short hair.',
+    descriptionJa: 'ショート。',
+  })
+  const input = { ...base, id: 1, descriptionZh: ' ', descriptionJa: null }
+  const edited = updateItemSchema.parse(input)
+  expect(edited.descriptionEn).toBeUndefined()
+  expect(edited.descriptionZh).toBeNull()
+  expect(edited.descriptionJa).toBeNull()
+  expect(
+    updateItemSchema.safeParse({ ...input, descriptionEn: 'a'.repeat(1001) })
+      .success
+  ).toBe(false)
+})

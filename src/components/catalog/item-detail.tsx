@@ -23,6 +23,7 @@ import {
   COPY_PROMPT_LABELS,
   catalogTagLabel,
   GENDER_LABELS,
+  hairDescription,
   itemImageAlt,
   itemPrompts,
 } from '@/lib/catalog/view'
@@ -235,6 +236,7 @@ export function ItemDetail({
 }) {
   const locale = useLocale()
   const tags = itemFacetTags(item)
+  const description = hairDescription(item, locale)
   return (
     <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
       <ImagePanel item={item} portraitSrc={portraitSrc} />
@@ -310,6 +312,14 @@ export function ItemDetail({
           </ul>
         ) : null}
 
+        {description && (
+          <p
+            className='leading-relaxed wrap-anywhere whitespace-pre-line'
+            lang={LANGUAGE_TAG[locale]}
+          >
+            {description}
+          </p>
+        )}
         <PromptCard item={item} key={`${item.id}:${locale}`} locale={locale} />
         {children}
       </div>

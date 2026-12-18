@@ -4,6 +4,25 @@ import type { CatalogRow } from '@/db/schema'
 import { catalogItems, translationSnapshots } from '@/db/schema'
 import type { CatalogTag, Translations } from './translations'
 
+// 公开列表、后台列表和预览只读取卡片和快捷操作所需的列。
+export const catalogListColumns = {
+  category: catalogItems.category,
+  deprecated: catalogItems.deprecated,
+  gender: catalogItems.gender,
+  id: catalogItems.id,
+  image: catalogItems.image,
+  imageAspectRatio: catalogItems.imageAspectRatio,
+  likeCount: catalogItems.likeCount,
+  name: catalogItems.name,
+  promptEn: catalogItems.promptEn,
+  promptJa: catalogItems.promptJa,
+  promptZh: catalogItems.promptZh,
+  skeleton: catalogItems.skeleton,
+  tags: catalogItems.tags,
+  thumb: catalogItems.thumb,
+  thumbAspectRatio: catalogItems.thumbAspectRatio,
+}
+
 const ITEM_NAMES = 1
 const TAGS = 2
 
@@ -30,7 +49,7 @@ export async function readCatalogWithTranslations(
   scope: 'live' | 'all'
 ) {
   const items = db
-    .select()
+    .select(catalogListColumns)
     .from(catalogItems)
     .where(scope === 'live' ? eq(catalogItems.deprecated, false) : undefined)
     .orderBy(asc(catalogItems.id))

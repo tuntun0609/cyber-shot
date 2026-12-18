@@ -8,12 +8,14 @@ import { getCatalogViews, toView } from '../catalog'
 import { getAdminItemCases } from '../catalog/cases.server'
 import { refreshRecommendations } from '../catalog/recommendation-snapshots.server'
 import { readItemTranslations } from '../catalog/translations.server'
+import type { Category } from '../catalog/view'
 import { isBrowseCategory } from '../catalog/view'
 import { getEnv } from '../env'
 import { CONTENT_TYPES, createImageKey, sniffImageExtension } from './image'
 import { writeItemName } from './item-names.server'
 import { deleteCatalogItem } from './item-store.server'
 import { logAdminOperation, serializeError } from './logging.server'
+import type { CreateItemInput, UpdateItemInput } from './schema'
 import {
   createItemSchema,
   deleteItemSchema,
@@ -126,6 +128,17 @@ export const uploadImage = createServerFn({ method: 'POST' })
     )
   )
 
+function hairDescriptions(
+  category: Category,
+  data: UpdateItemInput | CreateItemInput
+) {
+  if (category !== 'hair') {
+    return {}
+  }
+  const { descriptionEn, descriptionJa, descriptionZh } = data
+  return { descriptionEn, descriptionJa, descriptionZh }
+}
+
 export const createItem = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
   .validator((input: unknown) => createItemSchema.parse(input))
@@ -139,6 +152,7 @@ export const createItem = createServerFn({ method: 'POST' })
         .values({
           category: data.category,
           createdAt: now,
+          ...hairDescriptions(data.category, data),
           gender: data.gender,
           image: data.image.key,
           imageAspectRatio: data.image.aspectRatio,
@@ -183,6 +197,7 @@ export const updateItem = createServerFn({ method: 'POST' })
       const update = db
         .update(catalogItems)
         .set({
+          ...hairDescriptions(old.category, data),
           gender: data.gender,
           name: data.name,
           promptEn: data.promptEn,

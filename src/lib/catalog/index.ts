@@ -4,7 +4,10 @@ import { getDb } from '../../db/client'
 import type { CatalogRow } from '../../db/schema'
 import { catalogItems, catalogLibraryCounts } from '../../db/schema'
 import { getEnv } from '../env'
-import { readCatalogWithTranslations } from './translation-snapshots.server'
+import {
+  catalogListColumns,
+  readCatalogWithTranslations,
+} from './translation-snapshots.server'
 import type { BrowseItemView, Category, ItemView } from './view'
 import { CATEGORIES } from './view'
 
@@ -27,11 +30,20 @@ export async function getLibraryCounts(db: Db) {
 // category 与行不一致时视为不存在，详情页据此返回 404
 export async function getItem(
   category: Category,
-  id: number
-): Promise<CatalogRow | undefined> {
+  id: number,
+  mode: 'preview' | 'detail' = 'preview'
+): Promise<ViewRow | undefined> {
   const db = await getDb()
   const [item] = await db
-    .select()
+    .select({
+      ...catalogListColumns,
+      ...(category === 'hair' &&
+        mode === 'detail' && {
+          descriptionEn: catalogItems.descriptionEn,
+          descriptionJa: catalogItems.descriptionJa,
+          descriptionZh: catalogItems.descriptionZh,
+        }),
+    })
     .from(catalogItems)
     .where(and(eq(catalogItems.id, id), eq(catalogItems.category, category)))
     .limit(1)
@@ -50,10 +62,19 @@ export function imageUrl(key: string): string {
   return `${base.replace(TRAILING_SLASH, '')}/${key}`
 }
 
-export function toView(item: CatalogRow): ItemView {
+type ViewRow = Pick<CatalogRow, keyof typeof catalogListColumns> &
+  Partial<Pick<CatalogRow, 'descriptionEn' | 'descriptionJa' | 'descriptionZh'>>
+
+export function toView(item: ViewRow): ItemView {
   return {
     category: item.category,
     deprecated: item.deprecated,
+    ...(item.category === 'hair' &&
+      'descriptionZh' in item && {
+        descriptionEn: item.descriptionEn?.trim() || undefined,
+        descriptionJa: item.descriptionJa?.trim() || undefined,
+        descriptionZh: item.descriptionZh?.trim() || undefined,
+      }),
     gender: item.gender,
     id: item.id,
     imageAspectRatio: item.imageAspectRatio ?? undefined,

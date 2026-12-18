@@ -1,18 +1,31 @@
-import { expect, test } from 'bun:test'
+import { expect, spyOn, test } from 'bun:test'
 import { eq } from 'drizzle-orm'
 import { createDb } from '@/db'
+import * as storage from '@/db/client'
 import {
   catalogItems,
   catalogTags,
   itemTranslations,
   tagTranslations,
 } from '@/db/schema'
-import { getCatalogViews, getLibraryCounts } from '@/lib/catalog'
+import {
+  getCatalogViews,
+  getItem,
+  getLibraryCounts,
+  toView,
+} from '@/lib/catalog'
+import { catalogItemHead } from '@/lib/catalog/item-head'
 import {
   readItemTranslations,
   readTags,
 } from '@/lib/catalog/translations.server'
-import { createTestPlatform, migrate, migrationFiles } from '../../db/platform'
+import { hairDescription } from '@/lib/catalog/view'
+import {
+  createTestPlatform,
+  migrate,
+  migrationFiles,
+  seedLegacyItems,
+} from '../../db/platform'
 
 const item = {
   gender: 'any',
@@ -56,7 +69,7 @@ test('迁移回填在架数量，分类、上架状态和删除操作只影响�
     expect(index).toBeGreaterThan(0)
     await migrate(DB, migrationFiles.slice(0, index))
     const db = createDb(DB)
-    await db.insert(catalogItems).values([
+    await seedLegacyItems(DB, [
       { ...item, id: 1, category: 'hair' },
       { ...item, id: 2, category: 'pose' },
       { ...item, id: 3, category: 'pose', deprecated: true },
@@ -98,7 +111,7 @@ test('升级时修正旧计数，覆盖迁移前的最大 ID 后首页仍只读�
     expect(index).toBeGreaterThan(0)
     await migrate(DB, migrationFiles.slice(0, index))
     const db = createDb(DB)
-    await db.insert(catalogItems).values([
+    await seedLegacyItems(DB, [
       { ...item, id: 1, category: 'hair' },
       { ...item, id: 9, category: 'pose' },
     ])
@@ -235,6 +248,71 @@ test('列表按素材标签顺序复用词典，编辑前后均与单条详情�
     const [edited] = await checkDetails()
     expect(edited.tagEntries?.map((tag) => tag.zh)).toEqual(['日常', '齐肩'])
   } finally {
+    await proxy.dispose()
+  }
+})
+
+test('三语介绍随单条详情读取，列表和预览 SQL 均不含介绍列', async () => {
+  const proxy = await createTestPlatform()
+  const { DB } = proxy.env
+  const queries: string[] = []
+  const db = createDb({
+    prepare(query: string) {
+      queries.push(query)
+      return DB.prepare(query)
+    },
+    batch: (statements: D1PreparedStatement[]) => DB.batch(statements),
+  } as D1Database)
+  const mockDb = spyOn(storage, 'getDb').mockResolvedValue(db)
+  try {
+    const index = migrationFiles.indexOf('0016_hair_descriptions.sql')
+    expect(index).toBeGreaterThan(0)
+    await migrate(DB, migrationFiles.slice(0, index))
+    await seedLegacyItems(DB, [{ ...item, category: 'hair', id: 1 }])
+    await migrate(DB, migrationFiles.slice(index))
+    const legacy = await getItem('hair', 1, 'detail')
+    expect(legacy).toMatchObject({
+      descriptionZh: null,
+      descriptionJa: null,
+      descriptionEn: null,
+    })
+    await db
+      .update(catalogItems)
+      .set({
+        descriptionZh: '  轻盈的短发。  ',
+        descriptionJa: '  ',
+        descriptionEn: 'A short cut.',
+      })
+      .where(eq(catalogItems.id, 1))
+    queries.length = 0
+    const publicList = await getCatalogViews(db)
+    const adminList = await getCatalogViews(db, 'all')
+    const preview = await getItem('hair', 1)
+    for (const view of [publicList[0], adminList[0], preview]) {
+      expect(view).not.toHaveProperty('descriptionZh')
+      expect(view).not.toHaveProperty('descriptionEn')
+      expect(view).not.toHaveProperty('descriptionJa')
+    }
+    expect(queries.join(' ')).not.toContain('description_')
+    queries.length = 0
+    const row = await getItem('hair', 1, 'detail')
+    if (!row) {
+      throw new Error('缺少发型详情')
+    }
+    const view = toView(row)
+    expect(hairDescription(view, 'zh')).toBe('轻盈的短发。')
+    expect(hairDescription(view, 'en')).toBe('A short cut.')
+    expect(hairDescription(view, 'ja')).toBeUndefined()
+    expect(catalogItemHead({ loaderData: view }).meta).toContainEqual({
+      name: 'description',
+      content: expect.stringContaining('轻盈的短发。'),
+    })
+    expect(queries).toHaveLength(1)
+    expect(queries[0]).toContain('description_zh')
+    const { meta } = await DB.prepare(queries[0]).bind(1, 'hair', 1).all()
+    expect(meta.rows_read).toBe(1)
+  } finally {
+    mockDb.mockRestore()
     await proxy.dispose()
   }
 })

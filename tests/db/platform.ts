@@ -28,3 +28,40 @@ export function migrate(db: D1Database, files = migrationFiles) {
     )
   )
 }
+
+// 旧版迁移测试必须只写当时已有的列，不能用最新 schema 补齐 INSERT 列表。
+export function seedLegacyItems(
+  db: D1Database,
+  items: {
+    id: number
+    category: string
+    gender: string
+    name: string
+    promptEn: string
+    promptZh: string
+    image: string
+    thumb: string
+    deprecated?: boolean
+    tags?: string[]
+  }[]
+) {
+  const insert = db.prepare(`INSERT INTO catalog_items
+    (id, category, gender, name, prompt_en, prompt_zh, image, thumb, deprecated, tags)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  return db.batch(
+    items.map((item) =>
+      insert.bind(
+        item.id,
+        item.category,
+        item.gender,
+        item.name,
+        item.promptEn,
+        item.promptZh,
+        item.image,
+        item.thumb,
+        Number(item.deprecated ?? false),
+        JSON.stringify(item.tags ?? [])
+      )
+    )
+  )
+}
