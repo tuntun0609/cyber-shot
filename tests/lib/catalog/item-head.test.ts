@@ -34,8 +34,7 @@ async function localizedMeta(locale: string, item: ItemView) {
 test('发型详情用提示词生成搜索和分享摘要，保留完整正文', async () => {
   const item = makeItem({ promptZh: '  高马尾，\n  发尾微卷。  ' })
   const meta = await localizedMeta('zh', item)
-  const content =
-    '高马尾， 发尾微卷。 在 PortraitBase 下载发型三视图，复制 AI 提示词。'
+  const content = '高马尾， 发尾微卷。'
   expect(meta).toContainEqual({
     title: '高马尾 · 发型三视图与 AI 绘画提示词 · PortraitBase',
   })
@@ -45,7 +44,7 @@ test('发型详情用提示词生成搜索和分享摘要，保留完整正文',
   expect(item.promptZh).toBe('  高马尾，\n  发尾微卷。  ')
 })
 
-test('三语超长提示词仅截断摘要，保留网站说明、完整字符和英文单词', async () => {
+test('没有发型介绍时，三语摘要完整使用同语言提示词，不追加后缀', async () => {
   const item = makeItem({
     promptEn: 'wavy ponytail '.repeat(20),
     promptJa: '毛先にカールをつけたポニーテール。'.repeat(10),
@@ -56,21 +55,15 @@ test('三语超长提示词仅截断摘要，保留网站说明、完整字符�
     localizedMeta('ja', item),
     localizedMeta('en', item),
   ])
-  expect(zh).toContainEqual({
-    name: 'description',
-    content: `${'发尾微卷💇'.repeat(13)}… 在 PortraitBase 下载发型三视图，复制 AI 提示词。`,
-  })
-  expect(ja).toContainEqual({
-    name: 'description',
-    content: `${item.promptJa?.slice(0, 66)}… PortraitBaseで髪型の三面図とAIプロンプトを公開中。`,
-  })
+  expect(zh).toContainEqual({ name: 'description', content: item.promptZh })
+  expect(ja).toContainEqual({ name: 'description', content: item.promptJa })
   expect(en).toContainEqual({
     name: 'description',
-    content: `${'wavy ponytail '.repeat(6)}wavy… Get three-view hair references and AI prompts on PortraitBase.`,
+    content: item.promptEn.trim(),
   })
 })
 
-test('日语提示词缺失时使用日文介绍，其他类别沿用原有标题和摘要', async () => {
+test('日语介绍和提示词都缺失时使用日文默认摘要，其他类别沿用原有标题和摘要', async () => {
   const ja = await localizedMeta(
     'ja',
     makeItem({ names: { ja: 'ポニーテール' } })
@@ -220,20 +213,19 @@ test('catalogItemHead populates og:image, summary_large_image card and relative 
   })
 })
 
-test('详情和搜索、分享摘要优先使用当前语言介绍，日语无需先有提示词', async () => {
+test('搜索和分享摘要完整使用当前语言的发型介绍，日语无需先有提示词', async () => {
+  const zh =
+    '侧编宽辫接短尾从中分线两边编出立体的反向加股辫，宽辫顺着耳朵上方绕到脑后。辫子在耳后用发圈收住，左右各留约五厘米的直发尾，衬出灰紫棕发间清楚的编节。'
+  const ja = '毛先が軽いポニーテール。'.repeat(10)
+  const en = 'A high ponytail with airy ends. '.repeat(6).trim()
   const item = makeItem({
-    descriptionZh: '  高马尾，\n  发尾轻盈。 ',
-    descriptionJa: '毛先が軽いポニーテール。',
-    descriptionEn: 'A high ponytail with airy ends.',
+    descriptionZh: zh,
+    descriptionJa: ja,
+    descriptionEn: en,
   })
   await Promise.all(
-    [
-      ['zh', '高马尾， 发尾轻盈。'],
-      ['ja', '毛先が軽いポニーテール。'],
-      ['en', 'A high ponytail with airy ends.'],
-    ].map(async ([locale, lead]) => {
+    Object.entries({ zh, ja, en }).map(async ([locale, content]) => {
       const meta = await localizedMeta(locale, item)
-      const content = expect.stringContaining(lead)
       expect(meta).toContainEqual({ name: 'description', content })
       expect(meta).toContainEqual({ property: 'og:description', content })
       expect(meta).toContainEqual({ name: 'twitter:description', content })
