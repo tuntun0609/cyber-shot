@@ -233,6 +233,15 @@ test('only a successful prompt copy on the same measured visit sends an event', 
   window.history.replaceState(null, '', `${path}?q=private#result`)
   const gtag = mock((...args: unknown[]) => args)
   window.gtag = gtag
+  const events: object[] = []
+  window.umami = {
+    track: (build) => {
+      const payload = build({ url: window.location.href })
+      if ('name' in payload) {
+        events.push(payload)
+      }
+    },
+  }
   const write = spyOn(navigator.clipboard, 'writeText')
   act(() =>
     root.render(
@@ -260,6 +269,15 @@ test('only a successful prompt copy on the same measured visit sends an event', 
     measurePage(id, path)
     await act(async () => permission.resolve())
     await act(async () => button.click())
+    expect(events).toEqual([
+      {
+        name: 'copy_prompt',
+        data: { copy_source: 'prompt_tool' },
+        url: 'https://example.test/en/tools/prompt',
+        referrer: '',
+        title: '',
+      },
+    ])
     expect(
       gtag.mock.calls.filter(([, name]) => name === 'copy_prompt')
     ).toEqual([
@@ -273,7 +291,57 @@ test('only a successful prompt copy on the same measured visit sends an event', 
       ],
     ])
   } finally {
+    window.umami = undefined
     write.mockRestore()
     measurePage(id, null)
+  }
+})
+
+test('Umami buffers current page actions and counts each recommendation once per view', () => {
+  const path = '/ja/hair/91'
+  window.history.replaceState(null, '', path)
+  const data = { source_id: 91, target_id: 67, position: 1 }
+  const events: object[] = []
+  const load = () => {
+    window.umami = {
+      track: (build) => {
+        const payload = build({})
+        if ('name' in payload) {
+          events.push(payload)
+        }
+      },
+    }
+    document
+      .querySelector('script[data-website-id]')
+      ?.dispatchEvent(new Event('load'))
+  }
+  try {
+    measurePage(null, path)
+    const track = getActionTracker()
+    track('similar_hair_impression', data)
+    track('similar_hair_impression', data)
+    load()
+    track('similar_hair_click', data)
+    track('reference_download_click', { image_kind: 'skeleton' })
+    measurePage(null, null)
+    track('similar_hair_click', data)
+    getActionTracker()('reference_download_click', { image_kind: 'photo' })
+    measurePage(null, path)
+    getActionTracker()('similar_hair_impression', data)
+    expect(events).toMatchObject([
+      { name: 'similar_hair_impression', data },
+      { name: 'similar_hair_click', data },
+      { name: 'reference_download_click', data: { image_kind: 'skeleton' } },
+      { name: 'similar_hair_impression', data },
+    ])
+    window.umami = undefined
+    getActionTracker()('similar_hair_click', data)
+    measurePage(null, null)
+    measurePage(null, '/en')
+    load()
+    expect(events).toHaveLength(4)
+  } finally {
+    measurePage(null, null)
+    window.umami = undefined
   }
 })

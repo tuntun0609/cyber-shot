@@ -446,7 +446,7 @@
   "privacy_clerk_privacy_policy": "Clerkのプライバシーポリシー",
   "privacy_google_optional_sign_in_plus_google_fonts_": "Google：選択時のログイン認証のほか、Google Fontsのフォント読み込み時にリクエストと技術情報を送信します。解析が有効な場合はGoogle Analyticsも上記アクセス情報を処理します。詳細：",
   "privacy_google_privacy_policy": "Googleのプライバシーポリシー",
-  "privacy_umami_cloud": "Umami Cloud：アクセス解析が有効な場合、公開ページの閲覧数、流入元、ブラウザの言語、画面サイズを集計します。詳細：",
+  "privacy_umami_cloud": "Umami Cloud：アクセス解析が有効な場合、公開ページの閲覧数、流入元、ブラウザの言語、画面サイズ、類似ヘアスタイルの表示・クリック数、プロンプトのコピー数、素材のダウンロードリンクのクリック数を集計します。詳細：",
   "privacy_umami_policy": "Umami のプライバシーポリシー",
   "privacy_cloudflare_hosting_delivery_security_logs_": "Cloudflare：ホスティング、配信、安全対策、ログ、素材データベース、画像保存。詳細：",
   "privacy_cloudflare_privacy_policy": "Cloudflareのプライバシーポリシー",

@@ -446,7 +446,7 @@
   "privacy_clerk_privacy_policy": "Clerk 隐私政策",
   "privacy_google_optional_sign_in_plus_google_fonts_": "Google：在你选择 Google 登录时提供身份验证；网站还使用 Google Fonts 加载字体，加载时会向 Google 发送网络请求及相关技术信息。访问统计开启时，Google Analytics 也会处理上述访问数据。详情见",
   "privacy_google_privacy_policy": "Google 隐私政策",
-  "privacy_umami_cloud": "Umami Cloud：访问统计开启时，统计公开页面的浏览量、访问来源、浏览器语言和屏幕尺寸。详情见",
+  "privacy_umami_cloud": "Umami Cloud：访问统计开启时，统计公开页面的浏览量、访问来源、浏览器语言、屏幕尺寸、相似发型推荐的曝光与点击、提示词复制次数和素材下载链接点击次数。详情见",
   "privacy_umami_policy": "Umami 隐私政策",
   "privacy_cloudflare_hosting_delivery_security_logs_": "Cloudflare：网站托管、网络分发、安全与日志，以及素材数据库和图片存储。 详情见",
   "privacy_cloudflare_privacy_policy": "Cloudflare 隐私政策",

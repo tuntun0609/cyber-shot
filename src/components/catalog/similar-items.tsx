@@ -1,5 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRightIcon } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { getActionTracker } from '@/lib/analytics'
 import { itemFacetTags } from '@/lib/catalog/browse/search'
 import { contentLanguage, itemName } from '@/lib/catalog/translations'
 import type { ItemView } from '@/lib/catalog/view'
@@ -26,6 +29,50 @@ export function SimilarItems({
   item: ItemView
   items: SimilarItem[]
 }) {
+  const list = useRef<HTMLUListElement>(null)
+  const trackCard = useCallback(
+    (name: 'similar_hair_impression' | 'similar_hair_click', index: number) => {
+      const card = items[index]
+      if (item.category === 'hair' && card) {
+        getActionTracker()(name, {
+          source_id: item.id,
+          target_id: card.id,
+          position: index + 1,
+        })
+      }
+    },
+    [item.category, item.id, items]
+  )
+  const trackClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      trackCard('similar_hair_click', Number(event.currentTarget.dataset.index))
+    },
+    [trackCard]
+  )
+  useEffect(() => {
+    if (
+      !list.current ||
+      item.category !== 'hair' ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return
+    }
+    const cards = Array.from(list.current.children)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            trackCard('similar_hair_impression', cards.indexOf(entry.target))
+          }
+        }
+      },
+      { threshold: 0.5 }
+    )
+    for (const card of cards) {
+      observer.observe(card)
+    }
+    return () => observer.disconnect()
+  }, [item.category, trackCard])
   const [first] = items
   if (!first) {
     return null
@@ -52,11 +99,13 @@ export function SimilarItems({
           <ArrowRightIcon aria-hidden='true' className='size-4' />
         </Link>
       </header>
-      <ul className='grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4'>
-        {items.map((card) => (
+      <ul className='grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4' ref={list}>
+        {items.map((card, index) => (
           <li className='min-w-0' key={card.id}>
             <Link
               className='ring-foreground/8 can-hover:hover:ring-foreground/20 can-hover:hover:-translate-y-0.5 bg-card block h-full overflow-hidden rounded-2xl ring-1 transition motion-reduce:transition-none'
+              data-index={index}
+              onClick={trackClick}
               params={{ category: card.category, id: String(card.id) }}
               to='/$category/$id'
             >

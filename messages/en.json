@@ -446,7 +446,7 @@
   "privacy_clerk_privacy_policy": "Clerk privacy policy",
   "privacy_google_optional_sign_in_plus_google_fonts_": "Google: optional sign-in, plus Google Fonts requests and related technical data. Google Analytics processes the access data described above when enabled. See the ",
   "privacy_google_privacy_policy": "Google privacy policy",
-  "privacy_umami_cloud": "Umami Cloud measures public page views, traffic sources, browser language and screen size when analytics is enabled. See the",
+  "privacy_umami_cloud": "When analytics is enabled, Umami Cloud records public page views, traffic sources, browser language, screen size, impressions and clicks on similar hairstyles, prompt copies and clicks on asset download links. See the",
   "privacy_umami_policy": "Umami Privacy Policy",
   "privacy_cloudflare_hosting_delivery_security_logs_": "Cloudflare: hosting, delivery, security, logs, resource database and image storage. See the ",
   "privacy_cloudflare_privacy_policy": "Cloudflare privacy policy",

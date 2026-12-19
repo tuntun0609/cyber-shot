@@ -4,7 +4,7 @@ declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
     umami?: {
-      track: (build: (defaults: object) => object) => void
+      track: (build: (defaults: object) => object) => unknown
     }
     [key: `ga-disable-${string}`]: boolean
   }
@@ -28,7 +28,14 @@ export type PromptCopySource =
   | 'prompt_tool'
   | 'lens_tool'
 
+interface Recommendation {
+  position: number
+  source_id: number
+  target_id: number
+}
+
 type Action =
+  | ['similar_hair_impression' | 'similar_hair_click', Recommendation]
   | ['copy_prompt', { copy_source: PromptCopySource }]
   | ['copy_reference_image']
   | ['reference_download_click', { image_kind: 'photo' | 'skeleton' }]
@@ -47,6 +54,19 @@ export function getActionTracker() {
         `${window.location.origin}${window.location.pathname}`
     ) {
       return
+    }
+    if (name === 'similar_hair_impression' || name === 'similar_hair_click') {
+      if (name === 'similar_hair_impression') {
+        if (seenHair.has(params.target_id)) {
+          return
+        }
+        seenHair.add(params.target_id)
+      }
+      sendUmami(page, { name, data: params })
+      return
+    }
+    if (name === 'copy_prompt' || name === 'reference_download_click') {
+      sendUmami(page, { name, data: params })
     }
     try {
       window.gtag?.('event', name, {
@@ -67,15 +87,41 @@ function referringOrigin() {
   return origin === window.location.origin ? '' : origin
 }
 
-function sendUmamiPage() {
-  const page = measuredPage
-  if (page) {
-    window.umami?.track((defaults) => ({
+interface UmamiEvent {
+  data: object
+  name: string
+}
+
+const seenHair = new Set<number>()
+const pendingEvents: UmamiEvent[] = []
+
+async function sendUmami(page: PageView, event?: UmamiEvent) {
+  if (!window.umami) {
+    if (event && pendingEvents.length < 32) {
+      pendingEvents.push(event)
+    }
+    return
+  }
+  try {
+    await window.umami.track((defaults) => ({
       ...defaults,
       url: page.page_location,
       referrer: page.page_referrer,
       title: page.page_title,
+      ...event,
     }))
+  } catch {
+    // A blocked tracker must not interfere with the action or GA.
+  }
+}
+
+function sendUmamiPage() {
+  if (!(measuredPage && window.umami)) {
+    return
+  }
+  sendUmami(measuredPage)
+  for (const event of pendingEvents.splice(0)) {
+    sendUmami(measuredPage, event)
   }
 }
 
@@ -107,12 +153,14 @@ export function measurePage(
   if (measurementId) {
     window[`ga-disable-${measurementId}`] = !pathname
   }
-  if (!pathname) {
-    measuredPage = null
+  const page = pathname && `${location.origin}${pathname}`
+  if (page && measuredPage?.page_location === page) {
     return
   }
-  const page = `${location.origin}${pathname}`
-  if (measuredPage?.page_location === page) {
+  seenHair.clear()
+  pendingEvents.length = 0
+  if (!page) {
+    measuredPage = null
     return
   }
   const fields = {
