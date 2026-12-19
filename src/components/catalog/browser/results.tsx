@@ -168,15 +168,18 @@ export function ResultsContent({
 
   if (groupedSections.length > 0) {
     return (
-      <div className='grid gap-[clamp(2.25rem,4vw,3.5rem)]'>
+      <div>
         {groupedSections.map((section) => (
-          <section className='grid gap-3' key={section.key}>
+          <section
+            className='grid gap-3 not-last:[&>ul]:mb-6'
+            key={section.key}
+          >
             {section.label !== '' && (
-              <h2 className='flex items-baseline gap-2.5 text-[clamp(1.3125rem,1.7vw,1.5rem)] leading-tight font-medium'>
+              <h2 className='bg-background sticky top-(--catalog-top) z-10 -mx-1 flex h-11 items-center gap-2 border-b px-1 text-base font-semibold md:h-12 md:text-lg'>
                 {section.label}
-                <span className='text-muted-foreground text-xs font-normal tabular-nums'>
+                <Badge className='tabular-nums' variant='secondary'>
                   {section.items.length} {m.catalog_browser_items()}
-                </span>
+                </Badge>
               </h2>
             )}
             <ItemsGrid items={section.items} search={search} />

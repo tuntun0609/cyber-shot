@@ -1,5 +1,5 @@
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { SiteHeader } from '@/components/site/site-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -54,12 +54,15 @@ const VIEW_LABELS: Record<CatalogView, string> = {
   },
 }
 
-function sidebarPosition(isHair: boolean) {
+const SIDEBAR_POSITION =
+  'top-(--catalog-top) h-[calc(100svh-var(--catalog-top))]'
+
+function catalogPosition(isHair: boolean) {
   return cn(
-    'top-(--sidebar-top) h-[calc(100svh-var(--sidebar-top))]',
+    '[--catalog-top:calc(var(--site-header-height)+var(--toolbar-height))]',
     isHair
-      ? '[--sidebar-top:calc(var(--site-header-height)+3.5rem+1px)]'
-      : '[--sidebar-top:calc(var(--site-header-height)+3.75rem+1px)]'
+      ? '[--toolbar-height:calc(5.5rem+1px)] md:[--toolbar-height:calc(3.5rem+1px)]'
+      : '[--toolbar-height:calc(3.75rem+1px)]'
   )
 }
 
@@ -73,8 +76,26 @@ export function CatalogBrowser({
   const isHair = category === 'hair'
   const locale = useLocale()
   const sidebarId = useId()
+  const toolbarRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const toggleSidebar = useCallback(() => setSidebarOpen((open) => !open), [])
+
+  useEffect(() => {
+    const toolbar = toolbarRef.current
+    const content = contentRef.current
+    if (!(toolbar && content)) {
+      return
+    }
+
+    // 窄屏下工具栏会随语言和筛选条件换行，侧栏和分组标题共用实际高度。
+    const observer = new ResizeObserver(() => {
+      content.style.setProperty('--toolbar-height', `${toolbar.offsetHeight}px`)
+    })
+    observer.observe(toolbar)
+    return () => observer.disconnect()
+  }, [])
+
   const {
     activeConditions,
     clearAll,
@@ -160,7 +181,10 @@ export function CatalogBrowser({
   return (
     <>
       <SiteHeader />
-      <div className='bg-background/85 sticky top-(--site-header-height) z-20 border-b backdrop-blur-md'>
+      <div
+        className='bg-background/85 sticky top-(--site-header-height) z-20 border-b backdrop-blur-md'
+        ref={toolbarRef}
+      >
         <div
           className={cn(
             'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:flex-nowrap md:gap-4 md:px-6',
@@ -284,14 +308,18 @@ export function CatalogBrowser({
       </div>
 
       <div
-        className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:data-[collapsed=true]:grid-cols-[0_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'
+        className={cn(
+          'md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:data-[collapsed=true]:grid-cols-[0_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]',
+          catalogPosition(isHair)
+        )}
         data-collapsed={!sidebarOpen}
+        ref={contentRef}
       >
         <aside
           aria-label={m.catalog_browser_filters()}
           className={cn(
             'bg-sidebar text-sidebar-foreground sticky hidden min-h-0 min-w-0 flex-col border-r data-[collapsed=true]:border-r-0 md:flex',
-            sidebarPosition(isHair)
+            SIDEBAR_POSITION
           )}
           data-collapsed={!sidebarOpen}
         >
@@ -412,11 +440,16 @@ export function CatalogBrowserFallback({
           </div>
         </div>
       </div>
-      <div className='md:grid md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]'>
+      <div
+        className={cn(
+          'md:grid md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)]',
+          catalogPosition(isHair)
+        )}
+      >
         <div
           className={cn(
             'bg-sidebar sticky hidden flex-col border-r md:flex',
-            sidebarPosition(isHair)
+            SIDEBAR_POSITION
           )}
         >
           <div className='flex h-12 shrink-0 items-center justify-between border-b px-3'>
