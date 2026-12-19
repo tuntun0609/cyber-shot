@@ -11,6 +11,8 @@ import type { BrowseCategory } from '@/lib/catalog/view'
 const POSE_PATH = /^\/(?:catalog-modal\/)?pose(?:\/|$)/u
 
 export const Route = createFileRoute('/_catalog')({
+  // 占位和列表共用 CatalogBrowser 模块，随素材路由一起加载。
+  codeSplitGroupings: [['component', 'pendingComponent']],
   component: CatalogLayout,
   loader: () => loadCatalog(),
   pendingComponent: CatalogPending,
