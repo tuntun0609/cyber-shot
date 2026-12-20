@@ -13,7 +13,7 @@ export function SiteFooter() {
   return (
     <footer className='border-t'>
       <div className='text-muted-foreground mx-auto grid max-w-6xl gap-x-6 gap-y-3 px-4 py-8 text-sm sm:px-6 md:grid-cols-[1fr_auto]'>
-        <div className='flex flex-col gap-3 md:col-start-1 md:row-span-2 md:self-center'>
+        <div className='flex flex-col gap-3 md:col-start-1 md:row-span-2 md:self-start'>
           <span>
             {SITE_NAME} {m.site_footer_portrait_resource_library()}
           </span>
