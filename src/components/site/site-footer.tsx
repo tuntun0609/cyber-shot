@@ -5,6 +5,8 @@ import * as m from '@/paraglide/messages'
 
 const PRODUCT_HUNT_BADGE =
   'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1358406'
+const BETTER_LAUNCH_BADGE =
+  'https://betterlaunch.app/api/badges/portraitbase?kind=featured&v=4'
 
 export function SiteFooter() {
   useLocale()
@@ -62,27 +64,50 @@ export function SiteFooter() {
             {m.site_footer_privacy_policy()}
           </Link>
         </nav>
-        <a
-          className='focus-visible:ring-ring w-52 max-w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center'
-          href='https://www.producthunt.com/products/portraitbase?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-portraitbase'
-          rel='noopener noreferrer'
-          target='_blank'
-        >
-          {['light', 'dark'].map((theme) => (
-            <img
-              alt={m.site_footer_product_hunt({ name: SITE_NAME })}
-              className={
-                theme === 'light' ? 'dark:hidden' : 'hidden dark:block'
-              }
-              height={54}
-              key={theme}
-              loading='lazy'
-              referrerPolicy='no-referrer'
-              src={`${PRODUCT_HUNT_BADGE}&theme=${theme}`}
-              width={250}
-            />
-          ))}
-        </a>
+        <div className='flex max-w-full flex-col items-start gap-3 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center'>
+          <a
+            className='focus-visible:ring-ring w-52 max-w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2'
+            href='https://www.producthunt.com/products/portraitbase?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-portraitbase'
+            rel='noopener noreferrer'
+            target='_blank'
+          >
+            {['light', 'dark'].map((theme) => (
+              <img
+                alt={m.site_footer_product_hunt({ name: SITE_NAME })}
+                className={
+                  theme === 'light' ? 'dark:hidden' : 'hidden dark:block'
+                }
+                height={54}
+                key={theme}
+                loading='lazy'
+                referrerPolicy='no-referrer'
+                src={`${PRODUCT_HUNT_BADGE}&theme=${theme}`}
+                width={250}
+              />
+            ))}
+          </a>
+          <a
+            className='focus-visible:ring-ring max-w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2'
+            href='https://betterlaunch.app/p/portraitbase'
+            rel='noopener noreferrer'
+            target='_blank'
+          >
+            {['light', 'dark'].map((theme) => (
+              <img
+                alt={m.site_footer_better_launch({ name: SITE_NAME })}
+                className={
+                  theme === 'light' ? 'dark:hidden' : 'hidden dark:block'
+                }
+                height={72}
+                key={theme}
+                loading='lazy'
+                referrerPolicy='no-referrer'
+                src={`${BETTER_LAUNCH_BADGE}&theme=${theme}`}
+                width={196}
+              />
+            ))}
+          </a>
+        </div>
       </div>
     </footer>
   )
