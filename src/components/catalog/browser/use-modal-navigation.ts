@@ -66,4 +66,5 @@ export function useModalNavigation(
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [displayItems, modalItemId, navigate, search])
+  return modalItemId
 }

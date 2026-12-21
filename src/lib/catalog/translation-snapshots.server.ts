@@ -49,7 +49,7 @@ export async function readCatalogWithTranslations(
   scope: 'live' | 'all'
 ) {
   const items = db
-    .select(catalogListColumns)
+    .select({ ...catalogListColumns, createdAt: catalogItems.createdAt })
     .from(catalogItems)
     .where(scope === 'live' ? eq(catalogItems.deprecated, false) : undefined)
     .orderBy(asc(catalogItems.id))

@@ -7,6 +7,7 @@ import {
 import type { CatalogSearch, Filters } from '@/lib/catalog/browse/search'
 import {
   DEFAULT_FILTERS,
+  isCatalogView,
   isGenderFilter,
   readFilters,
   writeFilters,
@@ -124,7 +125,7 @@ export function useCatalogFilters(
   )
   const handleView = useCallback(
     ([first]: unknown[]) => {
-      if (first === 'flat' || first === 'grouped') {
+      if (isCatalogView(first)) {
         update((prev) => ({ ...prev, view: first }))
       }
     },

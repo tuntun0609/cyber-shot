@@ -246,3 +246,54 @@ test('缺译和空白介绍不借用其他语言，保留原提示词或默认�
     await localizedMeta('zh', makeItem({ category: 'pose' }))
   )
 })
+
+test('精选发型页按语言展示专用摘要，保留原标题和介绍，改名或下架后回退', async () => {
+  const item = makeItem({
+    id: 29,
+    name: '碎盖',
+    names: { en: 'Textured mop top', ja: '束感マッシュ' },
+    descriptionEn: 'Original description',
+    descriptionZh: '原始介绍',
+  })
+  const en = await localizedMeta('en', item)
+  expect(en).toContainEqual({
+    title:
+      'Textured mop top · Three-View Hair Reference & AI Prompt · PortraitBase',
+  })
+  expect(en).toContainEqual({
+    name: 'description',
+    content: expect.stringContaining('front, side and back'),
+  })
+  expect(item.descriptionEn).toBe('Original description')
+  expect(await localizedMeta('ja', item)).toContainEqual({
+    name: 'description',
+    content: expect.stringContaining('束感マッシュ'),
+  })
+  expect(await localizedMeta('zh', item)).toContainEqual({
+    name: 'description',
+    content: '原始介绍',
+  })
+  const fallback = await Promise.all(
+    [{ name: '改名' }, { deprecated: true }].map((change) =>
+      localizedMeta('en', { ...item, ...change })
+    )
+  )
+  for (const meta of fallback) {
+    expect(meta).toContainEqual({
+      name: 'description',
+      content: item.descriptionEn,
+    })
+  }
+  const chinese = await Promise.all(
+    [
+      { id: 27, name: '栗子头' },
+      { id: 95, name: '薄齐刘海贴颊长卷发' },
+    ].map((change) => localizedMeta('zh', { ...item, ...change }))
+  )
+  for (const meta of chinese) {
+    expect(meta).toContainEqual({
+      name: 'description',
+      content: expect.stringContaining('中英文 AI'),
+    })
+  }
+})

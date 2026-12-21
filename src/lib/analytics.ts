@@ -28,6 +28,8 @@ export type PromptCopySource =
   | 'prompt_tool'
   | 'lens_tool'
 
+export type CopyPosition = 'image' | 'prompt' | 'bilingual'
+
 interface Recommendation {
   position: number
   source_id: number
@@ -36,7 +38,14 @@ interface Recommendation {
 
 type Action =
   | ['similar_hair_impression' | 'similar_hair_click', Recommendation]
-  | ['copy_prompt', { copy_source: PromptCopySource }]
+  | [
+      'copy_prompt' | 'copy_prompt_failed',
+      { copy_source: PromptCopySource; copy_position?: CopyPosition },
+    ]
+  | [
+      'prompt_view' | 'copy_button_view',
+      { copy_source: 'catalog_card' | 'catalog_detail' },
+    ]
   | ['copy_reference_image']
   | ['reference_download_click', { image_kind: 'photo' | 'skeleton' }]
   | ['color_analysis_complete']
@@ -55,15 +64,20 @@ export function getActionTracker() {
     ) {
       return
     }
-    if (name === 'similar_hair_impression' || name === 'similar_hair_click') {
-      if (name === 'similar_hair_impression') {
-        if (seenHair.has(params.target_id)) {
-          return
-        }
-        seenHair.add(params.target_id)
-      }
-      sendUmami(page, { name, data: params })
-      return
+    switch (name) {
+      case 'similar_hair_impression':
+        sendImpression(page, { name, data: params }, String(params.target_id))
+        return
+      case 'prompt_view':
+      case 'copy_button_view':
+        sendImpression(page, { name, data: params }, params.copy_source)
+        return
+      case 'similar_hair_click':
+      case 'copy_prompt_failed':
+        sendUmami(page, { name, data: params })
+        return
+      default:
+        break
     }
     if (name === 'copy_prompt' || name === 'reference_download_click') {
       sendUmami(page, { name, data: params })
@@ -92,7 +106,16 @@ interface UmamiEvent {
   name: string
 }
 
-const seenHair = new Set<number>()
+const seenImpressions = new Set<string>()
+
+function sendImpression(page: PageView, event: UmamiEvent, target: string) {
+  const key = `${event.name}:${target}`
+  if (!seenImpressions.has(key)) {
+    seenImpressions.add(key)
+    sendUmami(page, event)
+  }
+}
+
 const pendingEvents: UmamiEvent[] = []
 
 async function sendUmami(page: PageView, event?: UmamiEvent) {
@@ -157,7 +180,7 @@ export function measurePage(
   if (page && measuredPage?.page_location === page) {
     return
   }
-  seenHair.clear()
+  seenImpressions.clear()
   pendingEvents.length = 0
   if (!page) {
     measuredPage = null

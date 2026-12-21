@@ -226,7 +226,7 @@ test('旧版选择关闭统计的用户在升级后不会上报访问', async ()
   localStorage.clear()
 })
 
-test('only a successful prompt copy on the same measured visit sends an event', async () => {
+test('Umami separates copy failures from successes and ignores stale or unmeasured actions', async () => {
   act(() => root.render(null))
   const id = 'G-TEST'
   const path = '/en/tools/prompt'
@@ -270,6 +270,13 @@ test('only a successful prompt copy on the same measured visit sends an event', 
     await act(async () => permission.resolve())
     await act(async () => button.click())
     expect(events).toEqual([
+      {
+        name: 'copy_prompt_failed',
+        data: { copy_source: 'prompt_tool' },
+        url: 'https://example.test/en/tools/prompt',
+        referrer: '',
+        title: '',
+      },
       {
         name: 'copy_prompt',
         data: { copy_source: 'prompt_tool' },
@@ -340,6 +347,46 @@ test('Umami buffers current page actions and counts each recommendation once per
     measurePage(null, '/en')
     load()
     expect(events).toHaveLength(4)
+  } finally {
+    measurePage(null, null)
+    window.umami = undefined
+  }
+})
+
+test('Umami counts visible prompts and buttons once per page and source, respecting opt-out', () => {
+  const path = '/zh/hair/27'
+  window.history.replaceState(null, '', path)
+  const events: object[] = []
+  window.umami = {
+    track: (build) => {
+      const payload = build({})
+      if ('name' in payload) {
+        events.push(payload)
+      }
+    },
+  }
+  const detail = { copy_source: 'catalog_detail' } as const
+  const card = { copy_source: 'catalog_card' } as const
+  try {
+    measurePage(null, path)
+    const track = getActionTracker()
+    track('copy_button_view', detail)
+    track('copy_button_view', detail)
+    track('prompt_view', detail)
+    track('prompt_view', detail)
+    track('copy_button_view', card)
+    track('copy_button_view', card)
+    measurePage(null, null)
+    getActionTracker()('copy_button_view', card)
+    measurePage(null, path)
+    track('prompt_view', detail)
+    getActionTracker()('prompt_view', detail)
+    expect(events).toMatchObject([
+      { name: 'copy_button_view', data: detail },
+      { name: 'prompt_view', data: detail },
+      { name: 'copy_button_view', data: card },
+      { name: 'prompt_view', data: detail },
+    ])
   } finally {
     measurePage(null, null)
     window.umami = undefined

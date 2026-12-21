@@ -103,6 +103,7 @@ export async function getCatalogViews(
     .map((row) => ({
       ...toView(row),
       ...translate(row),
+      createdAt: row.createdAt.getTime(),
       likeCount: row.likeCount,
     }))
 }

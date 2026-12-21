@@ -21,9 +21,11 @@ import { HAIR_LENGTHS, hairLengthOf } from '@/lib/catalog/browse/hair-facets'
 import type { CatalogView } from '@/lib/catalog/browse/search'
 import {
   GENDER_FILTERS,
+  HAIR_VIEWS,
   itemFacetTags,
   matchesGender,
   matchesItemQuery,
+  orderHair,
 } from '@/lib/catalog/browse/search'
 import type { BrowseCategory, BrowseItemView } from '@/lib/catalog/view'
 import { CATEGORY_LABELS, GENDER_LABELS } from '@/lib/catalog/view'
@@ -35,6 +37,7 @@ import { LengthFilter } from './browser/length-filter'
 import { ActiveFilter, ResultsContent } from './browser/results'
 import { useCatalogFilters } from './browser/use-catalog-filters'
 import { useModalNavigation } from './browser/use-modal-navigation'
+import { observePromptViews } from './prompt-views'
 
 const BROWSER_TITLES: Record<BrowseCategory, string> = {
   get hair() {
@@ -46,6 +49,12 @@ const BROWSER_TITLES: Record<BrowseCategory, string> = {
 }
 
 const VIEW_LABELS: Record<CatalogView, string> = {
+  get popular() {
+    return m.hair_most_liked()
+  },
+  get newest() {
+    return m.hair_newest()
+  },
   get flat() {
     return m.catalog_browser_grid()
   },
@@ -131,16 +140,20 @@ export function CatalogBrowser({
       ),
     [categoryLive, gender, query]
   )
-  const { counts, visible } = useMemo(
+  const { counts, visible: matched } = useMemo(
     () => filterByTags(baseMatched, tags, category),
     [baseMatched, tags, category]
+  )
+  const visible = useMemo(
+    () => (isHair ? orderHair(matched, view) : matched),
+    [isHair, matched, view]
   )
   const groups = useMemo(
     () => facetGroups(categoryLive, category, locale),
     [categoryLive, category, locale]
   )
   const groupedSections = useMemo(() => {
-    if (!isHair || view === 'flat') {
+    if (!isHair || view !== 'grouped') {
       return []
     }
     return [
@@ -165,7 +178,13 @@ export function CatalogBrowser({
     [groupedSections, visible]
   )
 
-  useModalNavigation(category, displayItems, search)
+  const modalId = useModalNavigation(category, displayItems, search)
+  const results = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (isHair && displayItems.length && modalId === undefined) {
+      return observePromptViews(results.current, 'catalog_card')
+    }
+  }, [isHair, displayItems, modalId])
   const panelProps = {
     category,
     dictionary,
@@ -342,6 +361,7 @@ export function CatalogBrowser({
         <main
           className='grid min-w-0 content-start gap-4 px-4 py-4 md:px-6 md:py-5 md:data-[collapsed=true]:pl-10'
           data-collapsed={!sidebarOpen}
+          ref={results}
         >
           <div className='flex min-h-8 flex-wrap items-center gap-2'>
             <p aria-live='polite' className='text-muted-foreground text-sm'>
@@ -351,6 +371,11 @@ export function CatalogBrowser({
               </span>{' '}
               {m.catalog_browser_items()}
             </p>
+            {isHair && !hasFilters && visible.length > 0 && (
+              <p className='text-muted-foreground order-last w-full text-xs xl:order-none xl:w-auto'>
+                {m.hair_card_hint()}
+              </p>
+            )}
             {activeConditions.map((condition) => (
               <ActiveFilter
                 key={condition.key}
@@ -377,7 +402,7 @@ export function CatalogBrowser({
                 value={[view]}
                 variant='outline'
               >
-                {(['grouped', 'flat'] as const).map((value) => (
+                {HAIR_VIEWS.map((value) => (
                   <ToggleGroupItem
                     className='text-xs'
                     key={value}

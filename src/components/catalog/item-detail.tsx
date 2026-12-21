@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { DownloadIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import {
@@ -35,6 +35,13 @@ import * as m from '@/paraglide/messages'
 import { CopyButton } from './copy-button'
 import { ItemImage } from './item-image'
 import { ItemLikeButton } from './item-like-button'
+import { observePromptViews } from './prompt-views'
+
+const QUICK_COPY_LABELS = {
+  en: m.hair_copy_prompt_en,
+  ja: m.hair_copy_prompt_ja,
+  zh: m.hair_copy_prompt_zh,
+}
 
 type ImageKind = 'photo' | 'skeleton'
 
@@ -78,9 +85,11 @@ function DownloadLink({
 }
 
 function ImagePanel({
+  copyAction,
   item,
   portraitSrc,
 }: {
+  copyAction: ReactNode
   item: ItemView
   portraitSrc?: string
 }) {
@@ -135,30 +144,46 @@ function ImagePanel({
             ) : null}
           </ToggleGroup>
         ) : null}
-        {portrait ? null : (
-          <div className='flex flex-wrap gap-2'>
-            <DownloadLink
-              href={item.imageSrc}
-              kind='photo'
-              label={m.item_detail_download_original()}
-            />
-            {item.skeletonSrc ? (
+        <div
+          className={cn(
+            'flex flex-wrap gap-2',
+            copyAction &&
+              'max-sm:w-full max-sm:*:h-11 max-sm:*:grow max-sm:*:px-2'
+          )}
+        >
+          {copyAction}
+          {portrait ? null : (
+            <>
               <DownloadLink
-                href={item.skeletonSrc}
-                kind='skeleton'
-                label={m.item_detail_download_skeleton()}
+                href={item.imageSrc}
+                kind='photo'
+                label={m.item_detail_download_original()}
               />
-            ) : null}
-          </div>
-        )}
+              {item.skeletonSrc ? (
+                <DownloadLink
+                  href={item.skeletonSrc}
+                  kind='skeleton'
+                  label={m.item_detail_download_skeleton()}
+                />
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
 }
 
-function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
-  const lang = useSegment(locale)
-  const { options, selected } = itemPrompts(item, lang.value)
+function PromptCard({
+  item,
+  lang,
+  prompts,
+}: {
+  item: ItemView
+  lang: ReturnType<typeof useSegment<Locale>>
+  prompts: ReturnType<typeof itemPrompts>
+}) {
+  const { options, selected } = prompts
 
   return (
     <Card aria-labelledby='prompt-heading' role='region'>
@@ -201,6 +226,7 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
             'leading-relaxed',
             selected.locale === 'en' ? 'text-[15px]' : 'text-base'
           )}
+          data-prompt-text=''
           lang={LANGUAGE_TAG[selected.locale]}
         >
           {selected.text}
@@ -208,7 +234,9 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
       </CardContent>
       <CardFooter className='flex-wrap gap-2'>
         <CopyButton
+          key={selected.locale}
           label={COPY_PROMPT_LABELS[selected.locale]()}
+          position='prompt'
           promptSource='catalog_detail'
           size='lg'
           text={selected.text}
@@ -216,6 +244,7 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
         />
         <CopyButton
           label={m.item_detail_copy_chinese_and_english()}
+          position='bilingual'
           promptSource='catalog_detail'
           size='lg'
           text={`${item.promptEn}\n${item.promptZh}`}
@@ -225,21 +254,59 @@ function PromptCard({ item, locale }: { item: ItemView; locale: Locale }) {
   )
 }
 
-export function ItemDetail({
+interface ItemDetailProps {
+  children?: ReactNode
+  item: BrowseItemView
+  portraitSrc?: string
+}
+
+export function ItemDetail(props: ItemDetailProps) {
+  const locale = useLocale()
+  return (
+    <DetailContent
+      key={`${props.item.id}:${locale}`}
+      locale={locale}
+      {...props}
+    />
+  )
+}
+
+function DetailContent({
   children,
   item,
   portraitSrc,
-}: {
-  portraitSrc?: string
-  children?: ReactNode
-  item: BrowseItemView
-}) {
-  const locale = useLocale()
+  locale,
+}: ItemDetailProps & { locale: Locale }) {
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => observePromptViews(root.current, 'catalog_detail'), [])
+  const promptLanguage = useSegment(locale)
+  const prompts = itemPrompts(item, promptLanguage.value)
+  const { selected } = prompts
   const tags = itemFacetTags(item)
   const description = hairDescription(item, locale)
   return (
-    <div className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'>
-      <ImagePanel item={item} portraitSrc={portraitSrc} />
+    <div
+      className='grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8'
+      ref={root}
+    >
+      <ImagePanel
+        copyAction={
+          item.category === 'hair' ? (
+            <CopyButton
+              className='pointer-coarse:h-11'
+              key={selected.locale}
+              label={QUICK_COPY_LABELS[selected.locale]()}
+              position='image'
+              promptSource='catalog_detail'
+              size='lg'
+              text={selected.text}
+              variant='default'
+            />
+          ) : null
+        }
+        item={item}
+        portraitSrc={portraitSrc}
+      />
 
       <div className='grid content-start gap-5'>
         {item.deprecated ? (
@@ -312,6 +379,7 @@ export function ItemDetail({
           </ul>
         ) : null}
 
+        <PromptCard item={item} lang={promptLanguage} prompts={prompts} />
         {description && (
           <p
             className='leading-relaxed wrap-anywhere whitespace-pre-line'
@@ -320,7 +388,6 @@ export function ItemDetail({
             {description}
           </p>
         )}
-        <PromptCard item={item} key={`${item.id}:${locale}`} locale={locale} />
         {children}
       </div>
     </div>

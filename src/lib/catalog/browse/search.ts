@@ -1,12 +1,31 @@
 import { searchAliases } from '@/lib/catalog/translations'
-import type { ItemView } from '@/lib/catalog/view'
+import type { BrowseItemView, ItemView } from '@/lib/catalog/view'
 import { hairFacetTags } from './hair-facets'
 
 const WHITESPACE_PATTERN = /\s+/u
 
 export const GENDER_FILTERS = ['all', 'female', 'male'] as const
 export type GenderFilter = (typeof GENDER_FILTERS)[number]
-export type CatalogView = 'grouped' | 'flat'
+export const HAIR_VIEWS = ['grouped', 'flat', 'popular', 'newest'] as const
+export type CatalogView = (typeof HAIR_VIEWS)[number]
+
+export function isCatalogView(value: unknown): value is CatalogView {
+  return HAIR_VIEWS.some((view) => value === view)
+}
+
+export function orderHair<
+  T extends Pick<BrowseItemView, 'id' | 'createdAt' | 'likeCount'>,
+>(items: T[], view: CatalogView) {
+  if (view === 'popular') {
+    return [...items].sort((a, b) => b.likeCount - a.likeCount)
+  }
+  if (view === 'newest') {
+    return [...items].sort(
+      (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0) || b.id - a.id
+    )
+  }
+  return items
+}
 
 export interface Filters {
   gender: GenderFilter
@@ -53,7 +72,7 @@ export function readFilters(search: CatalogSearch): Filters {
     gender: isGenderFilter(gender) ? gender : DEFAULT_FILTERS.gender,
     query: query ?? '',
     tags: tags?.split(',').filter(Boolean) ?? [],
-    view: view === 'flat' ? 'flat' : DEFAULT_FILTERS.view,
+    view: isCatalogView(view) ? view : DEFAULT_FILTERS.view,
   }
 }
 
@@ -62,7 +81,7 @@ export function writeFilters(filters: Filters): CatalogSearch {
     g: filters.gender === 'all' ? undefined : filters.gender,
     q: filters.query || undefined,
     t: filters.tags.length > 0 ? filters.tags.join(',') : undefined,
-    v: filters.view === 'flat' ? 'flat' : undefined,
+    v: filters.view === DEFAULT_FILTERS.view ? undefined : filters.view,
   }
 }
 

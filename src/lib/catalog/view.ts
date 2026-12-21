@@ -68,6 +68,7 @@ export interface CaseView {
 }
 
 export interface BrowseItemView extends ItemView {
+  createdAt?: number
   likeCount: number
 }
 

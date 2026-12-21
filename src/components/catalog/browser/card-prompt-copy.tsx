@@ -12,12 +12,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { itemPrompts } from '@/lib/catalog/view'
 import { COPY_PROMPT_LABELS } from '@/lib/catalog/view'
+import { cn } from '@/lib/utils'
 import * as m from '@/paraglide/messages'
 
 export function CardPromptCopy({
+  alwaysVisible,
   options,
   selected,
-}: ReturnType<typeof itemPrompts>) {
+}: ReturnType<typeof itemPrompts> & { alwaysVisible: boolean }) {
   const [language, setLanguage] = useState(selected.locale)
   const { copied, copy } = useCopy('catalog_card')
   const current =
@@ -40,11 +42,15 @@ export function CardPromptCopy({
   return (
     <ButtonGroup
       aria-label={m.prompt_tool_copy_prompt()}
-      className='bg-popover text-popover-foreground ring-foreground/8 can-hover:pointer-events-none can-hover:opacity-0 absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full shadow-sm ring-1 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-aria-expanded:opacity-100 motion-safe:transition-opacity'
+      className={cn(
+        'bg-popover text-popover-foreground ring-foreground/8 absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full shadow-sm ring-1 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-has-focus-visible/card:opacity-100 has-aria-expanded:opacity-100 motion-safe:transition-opacity',
+        !alwaysVisible && 'can-hover:pointer-events-none can-hover:opacity-0'
+      )}
     >
       <Button
         className='data-copied:text-success h-8 min-w-0 shrink px-2.5 pointer-coarse:h-11'
         data-copied={copied || undefined}
+        data-copy-source={alwaysVisible ? 'catalog_card' : undefined}
         onClick={handleCopy}
         size='xs'
         title={label}
